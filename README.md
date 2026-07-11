@@ -1,2 +1,2 @@
 # Yoru
-A Astro Blog Theme 
+A Astro Blog Theme in Develop
