@@ -1,0 +1,12 @@
+---
+import Greeting from '../components/Greeting.tsx';
+import BasicLayout from '../layouts/BaseLayout.astro';
+---
+
+<BasicLayout name="Yoru" description="A simple and elegant theme for Astro.">
+  <main>
+    <h1>Welcome to Yoru</h1>
+    <p>This is a simple and elegant theme for Astro.</p>
+    <Greeting name="Yoru" client:load />
+  </main>
+</BasicLayout>

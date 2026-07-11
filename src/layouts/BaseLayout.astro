@@ -1,0 +1,44 @@
+---
+export interface Props {
+  name: string;
+  description?: string;
+}
+
+const { name, description } = Astro.props;
+---
+<!doctype html>
+<html lang="zh">
+  <head>
+    <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css" />
+    <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
+    <style>
+      :root {
+        --mdui-state-layer-hover: 0.08;
+        --mdui-state-layer-focus: 0.12;
+        --mdui-state-layer-pressed: 0.12;
+        --mdui-state-layer-dragged: 0.16;
+      }
+    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{name}</title>
+    {description && <meta name="description" content={description} />}  
+  </head>
+
+  <body>
+    <header>
+      <mdui-button href="/" class="outset">Home</mdui-button>
+      <mdui-button href="/about" class="outset">About</mdui-button>
+    </header>
+    <div>
+      <main>
+        <slot />  
+      </main>
+    </div>
+    <footer>
+      <h4>Powered by Astro</h4>
+      <a href="https://github.com/Welcomewrl/Yoru">Theme is Yoru by Shino Aoi</a>
+    </footer>
+  </body>
+</html>
+
