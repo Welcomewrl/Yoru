@@ -1,35 +1,27 @@
 ---
+/*BaseLayout.astro*/
 export interface Props {
   name: string;
   description?: string;
 }
 
 const { name, description } = Astro.props;
+import Nav from '../components/Nav.astro';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 ---
 <!doctype html>
 <html lang="zh">
   <head>
-    <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css" />
-    <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
-    <style>
-      :root {
-        --mdui-state-layer-hover: 0.08;
-        --mdui-state-layer-focus: 0.12;
-        --mdui-state-layer-pressed: 0.12;
-        --mdui-state-layer-dragged: 0.16;
-      }
-    </style>
+    <ClientRouter />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{name}</title>
     {description && <meta name="description" content={description} />}  
   </head>
 
-  <body>
-    <header>
-      <mdui-button href="/" class="outset">Home</mdui-button>
-      <mdui-button href="/about" class="outset">About</mdui-button>
-    </header>
+  <body style="background-image: url('/images/bk.png'); background-size: cover; background-position: center; min-height: 100vh;">
+    <Nav />
     <div>
       <main>
         <slot />  

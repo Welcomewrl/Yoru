@@ -1,0 +1,455 @@
+---
+import { navLinks } from '../config';
+import 'mdui/mdui.css'
+import { siteConfig } from "../config";
+import { RenderNav } from './DynamicNav.tsx';
+---
+
+<header id="header-wrapper">
+  <nav id="navbar-base">
+    <div id="navbar-top-controls">
+      <a href="/" class="logo">{siteConfig.title}</a>
+    </div>
+    <div id="navbar-bottom-controls">
+      <RenderNav client:load />
+    </div>
+    <div id="navbar-tools">
+      <slot name="tools" />
+      <mdui-icon-menu id="hamburger-btn" class="hamburger"></mdui-icon-menu>
+    </div>
+    <div id="mobile-menu" class="mobile-menu">
+      <ul>
+        {navLinks.map(link => (
+          <li>
+            <a href={link.url}>{link.name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<style>
+  :global(#navbar-bottom-controls a),
+  :global(.dropdown-trigger),
+  :global(.dropdown-menu li a),
+  .logo,
+  nav a,
+  .mobile-menu li a {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  :global(#navbar-bottom-controls) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  :global(#navbar-bottom-controls a) {
+    text-decoration: none;
+    color: #6C88AF;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.5rem;
+  }
+
+  @media (hover: hover) {
+    :global(#navbar-bottom-controls a):hover {
+      background: rgba(244, 162, 97, 0.25);
+      box-shadow: 0 0 0 6px rgba(244, 162, 97, 0.08);
+      transform: scale(1.02) translateY(-1px);
+    }
+  }
+
+  :global(.dynamic-nav-wrapper) {
+    position: relative;
+    display: inline-block;
+  }
+
+  :global(.dropdown-menu) {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 150px;
+    background: rgba(247, 225, 192, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(108, 136, 175, 0.18);
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    padding: 0.5rem 0;
+    list-style: none;
+    margin: 0;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  :global(.dropdown-menu.open) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  :global(.dropdown-menu li a) {
+    display: block;
+    padding: 0.5rem 1.2rem;
+    color: #6C88AF;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-radius: 0.4rem;
+    margin: 0.1rem 0.3rem;
+  }
+
+  @media (hover: hover) {
+    :global(.dropdown-menu li a):hover {
+      background: rgba(244, 162, 97, 0.25);
+      color: #1a1a1a;
+      transform: scale(1.02);
+    }
+  }
+
+  :global(.dropdown-trigger) {
+    background: transparent;
+    border: none;
+    font: inherit;
+    color: #6C88AF;
+    cursor: pointer;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  @media (hover: hover) {
+    :global(.dropdown-trigger):hover {
+      background: rgba(244, 162, 97, 0.25);
+      box-shadow: 0 0 0 6px rgba(244, 162, 97, 0.08);
+      transform: scale(1.02) translateY(-1px);
+    }
+  }
+
+  header {
+    position: sticky;
+    top: 15px;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: var(--page-width);
+    margin: auto;
+    background: transparent;
+  }
+
+  nav {
+    position: relative;
+    padding: 0.8rem 0;
+    padding-left: 1.8rem;
+    margin: 0 auto;
+    max-width: var(--page-width);
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    background-color: rgba(247, 225, 192, 0.4);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(108, 136, 175, 0.18);
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.12);
+    pointer-events: auto;
+  }
+
+  nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle 80px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(255, 255, 255, 0.45) 0%,
+      transparent 80%
+    );
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #header-wrapper:hover nav::after {
+    opacity: 1;
+  }
+
+  #navbar-top-controls,
+  #navbar-bottom-controls,
+  #navbar-tools {
+    position: relative;
+    z-index: 1;
+  }
+
+  #navbar-top-controls {
+    justify-self: start;
+  }
+
+  #navbar-bottom-controls {
+    justify-self: center;
+  }
+
+  #navbar-tools {
+    justify-self: end;
+    min-width: 80px;
+  }
+
+  .logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: #4FBCE3;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 0.75rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    margin-left: -1rem;
+    min-width: 80px;
+    padding: 0.5rem 0.8rem;
+  }
+  @media (hover: hover) {
+    .logo:hover {
+      background: rgba(244, 162, 97, 0.25);
+      box-shadow: 0 0 0 6px rgba(244, 162, 97, 0.08);
+      transform: scale(1.02) translateY(-1px);
+    }
+  }
+  .logo:active {
+    transform: scale(0.95);
+  }
+
+  nav a {
+    text-decoration: none;
+    color: #6C88AF;
+    font-size: 0.95rem;
+    padding: 0.5rem 0;
+    border-radius: 0.5rem;
+  }
+  @media (hover: hover) {
+    nav a:hover {
+      background: rgba(244, 162, 97, 0.25);
+      box-shadow: 0 0 0 6px rgba(244, 162, 97, 0.08);
+      transform: scale(1.02) translateY(-1px);
+      color: #1a1a1a;
+      border-bottom: none;
+    }
+  }
+
+  .hamburger {
+    display: none;
+  }
+  #hamburger {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6C88AF;
+    margin-top: 0.5rem;
+    margin-right: 0.5rem;
+    text-decoration: none;
+    gap: 0.5rem;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    top: 86px;
+    right: 16px;
+    background-color: rgba(247, 225, 192, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    border: 1px solid rgba(108, 136, 175, 0.18);
+    border-radius: 0.75rem;
+    pointer-events: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .mobile-menu.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mobile-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mobile-menu li a {
+    display: block;
+    text-decoration: none;
+    color: #6C88AF;
+    font-size: 0.95rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+  }
+  @media (hover: hover) {
+    .mobile-menu li a:hover {
+      background: rgba(244, 162, 97, 0.25);
+      color: #1a1a1a;
+      transform: scale(1.02);
+    }
+  }
+
+  @keyframes fadeSlideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  nav.animate-in {
+    animation: fadeSlideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @media (max-width: 768px) {
+    :global(#navbar-bottom-controls) {
+      display: none;
+    }
+    .hamburger {
+      display: flex;
+    }
+    nav {
+      grid-template-columns: auto 1fr auto;
+    }
+    #navbar-tools {
+      justify-self: end;
+    }
+  }
+</style>
+
+<script type="module">
+  import '@mdui/icons/menu.js';
+
+  let controller = new AbortController();
+  let cleanupResize = null;
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+  }
+
+  function closeAllMenus() {
+    closeAllDropdowns();
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenu?.classList.remove('open');
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    closeAllMenus();
+    controller.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    if (cleanupResize) {
+      cleanupResize();
+      cleanupResize = null;
+    }
+
+    const btn = document.getElementById('hamburger-btn');
+    const menu = document.getElementById('mobile-menu');
+    const nav = document.querySelector('nav');
+    const header = document.querySelector('header');
+
+    if (btn && menu) {
+      const mq = window.matchMedia('(min-width: 768px)');
+      const resizeHandler = () => {
+        if (mq.matches) menu.classList.remove('open');
+      };
+      mq.addEventListener('change', resizeHandler);
+      cleanupResize = () => mq.removeEventListener('change', resizeHandler);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('open');
+      }, { signal });
+
+      menu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          menu.classList.remove('open');
+        }, { signal });
+      });
+
+      document.addEventListener('click', (event) => {
+        const path = event.composedPath();
+        if (!path.includes(btn) && !path.includes(menu)) {
+          menu.classList.remove('open');
+        }
+      }, { signal });
+    }
+
+    const dropdownToggles = document.querySelectorAll('[data-dropdown-toggle]');
+    dropdownToggles.forEach(toggle => {
+      const dropdownMenu = toggle.nextElementSibling;
+      if (!(dropdownMenu instanceof HTMLElement) || !dropdownMenu.classList.contains('dropdown-menu')) return;
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.dropdown-menu.open').forEach(m => {
+          if (m !== dropdownMenu) m.classList.remove('open');
+        });
+        dropdownMenu.classList.toggle('open');
+      }, { signal });
+
+      dropdownMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          dropdownMenu.classList.remove('open');
+        }, { signal });
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      const path = event.composedPath();
+      document.querySelectorAll('.dropdown-menu.open').forEach(dropdown => {
+        const toggle = dropdown.previousElementSibling;
+        if (!path.includes(dropdown) && (!toggle || !path.includes(toggle))) {
+          dropdown.classList.remove('open');
+        }
+      });
+    }, { signal });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeAllMenus();
+      }
+    }, { signal });
+
+    if (header && nav) {
+      const handleMouseMove = (e) => {
+        const navRect = nav.getBoundingClientRect();
+        const x = Math.max(0, Math.min(e.clientX - navRect.left, navRect.width));
+        const y = Math.max(0, Math.min(e.clientY - navRect.top, navRect.height));
+        nav.style.setProperty('--mouse-x', `${x}px`);
+        nav.style.setProperty('--mouse-y', `${y}px`);
+      };
+      header.addEventListener('mousemove', handleMouseMove, { signal, passive: true });
+      nav.style.setProperty('--mouse-x', '50%');
+      nav.style.setProperty('--mouse-y', '50%');
+    }
+
+    if (nav) {
+      try {
+        const hasVisited = sessionStorage.getItem('visited');
+        if (!hasVisited) {
+          nav.classList.add('animate-in');
+          sessionStorage.setItem('visited', 'true');
+          nav.addEventListener('animationend', () => nav.classList.remove('animate-in'), { once: true });
+        }
+      } catch {
+        nav.classList.add('animate-in');
+        nav.addEventListener('animationend', () => nav.classList.remove('animate-in'), { once: true });
+      }
+    }
+  });
+</script>

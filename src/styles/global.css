@@ -1,0 +1,15 @@
+/* src/styles/global.css */
+
+
+/* 2. 全局 CSS 变量 */
+:root {
+
+  --page-width: 75rem;
+  /* 自定义间距单位 */
+  --space-unit: 0px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
