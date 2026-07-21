@@ -1,0 +1,47 @@
+:root {
+  /* === 原组件内定义的变量（保持不变） === */
+  --color-text: #1a1a1a;
+  --color-primary: #4FBCE3;
+  --color-hover-bg: rgba(79, 188, 227, 0.15);
+  --color-hover-shadow: rgba(79, 188, 227, 0.08);
+  --color-nav-bg: rgba(255, 255, 255, 0.4);
+  --color-border: rgba(108, 136, 175, 0.18);
+  --color-glow: rgba(255, 255, 255, 0.45);
+  --color-shadow: rgba(0, 0, 0, 0.12);
+  --menu-min-width: 100px;
+  --hamburger-offset-y: 0px;
+  --mobile-menu-top: 58px;
+
+  /* === 新增提取的通用数值 === */
+  --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --nav-gap: 2rem;
+  --nav-link-font-size: 0.95rem;
+  --nav-link-padding: 0.5rem 0.8rem;
+  --nav-link-border-radius: 0.5rem;
+  --dropdown-font-size: 0.9rem;
+  --dropdown-padding: 0.5rem 1.2rem;
+  --dropdown-margin: 0.1rem 0.3rem;
+  --dropdown-border-radius: 0.4rem;
+  --dropdown-offset: 8px;
+  --mobile-item-padding: 0.75rem 1rem;
+  --mobile-item-font-size: 0.95rem;
+  --nav-padding-y: 0.8rem;
+  --nav-padding-left: 1.8rem;
+  --logo-margin-left: -1rem;
+  --logo-min-width: 80px;
+  --tools-min-width: 80px;
+  --hamburger-font-size: 1.5rem;
+  --mobile-right: 16px;
+  --header-top: 15px;
+  --menu-z-index: 200;
+  --nav-blur: saturate(180%) blur(20px);
+  --menu-padding-y: 0.5rem;
+  --menu-padding-x: 0;
+  --shadow-nav: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
+  --shadow-hover: 0 0 0 6px var(--color-hover-shadow);
+  --transform-hover: scale(1.02) translateY(-1px);
+  --transform-active: scale(0.95);
+  --glow-circle: circle 80px at var(--mouse-x, 50%) var(--mouse-y, 50%);
+  --anim-duration: 0.4s;
+  --anim-easing: cubic-bezier(0.4, 0, 0.2, 1);
+}

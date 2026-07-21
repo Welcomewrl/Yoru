@@ -1,15 +1,35 @@
-/* src/styles/global.css */
+/* ===== src/styles/global.css ===== */
 
-
-/* 2. 全局 CSS 变量 */
 :root {
+  /* 网站基础变量 */
+  --page-width: 1200px;
 
-  --page-width: 75rem;
-  /* 自定义间距单位 */
-  --space-unit: 0px;
+  /* ---------- 导航组件尺寸变量 ---------- */
+  --nav-menu-min-width: 100px;
+  --nav-hamburger-offset-y: 0px;
+  --nav-mobile-menu-top: 58px;
+  --nav-mobile-menu-right: 16px;
+  --nav-box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
+  --nav-hover-ring-width: 6px;
+  --nav-border-width: 1px;
+  --nav-dropdown-gap: 8px;
+  --nav-glow-radius: 80px;
+  --nav-hover-lift: -1px;
+  --nav-dropdown-offset: -4px;
+  --nav-anim-slide-distance: -12px;
+  --nav-top-offset: 15px;
+  --nav-block-min-width: 80px;
+
+  /* ---------- 导航颜色变量（从 Nav.astro 迁移至此） ---------- */
+  --color-text: #cc0f0f;
+  --text-size: 16px
+  --color-primary: #4FBCE3;
+  --color-hover-bg: rgba(79, 188, 227, 0.15);
+  --color-hover-shadow: rgba(79, 188, 227, 0.08);
+  --color-nav-bg: rgba(255, 255, 255, 0.4);
+  --color-border: rgba(108, 136, 175, 0.18);
+  --color-glow: rgba(255, 255, 255, 0.45);
+  --color-shadow: rgba(0, 0, 0, 0.12);
 }
 
-body {
-  margin: 0;
-  padding: 0;
-}
+/* 其他全局样式（如果有）保持不变 */
