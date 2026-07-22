@@ -5,31 +5,46 @@ import { siteConfig } from "../config";
 import { RenderNav } from './DynamicNav.tsx';
 ---
 
-<header id="header-wrapper">
-  <nav id="navbar-base">
-    <div id="navbar-top-controls">
-      <a href="/" class="logo">{siteConfig.title}</a>
+
+<header class="sticky top-15px z-100 flex justify-center items-center max-w-[var(--page-width)] m-auto bg-transparent" id="header-wrapper">
+  <nav class="relative px-0 py-0.8rem pl-1.8rem mx-auto my-0 max-w-[var(--page-width)] w-[100%] grid grid-cols-[auto_1fr_auto] items-center bg-[var(--color-nav-bg)] backdrop-saturate-180%) blur(20px backdrop-saturate-180%) blur(20px border-1px border-solid border-[var(--color-border)] rounded-[0.75rem] shadow-[0_4px_12px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.12)] pointer-events-auto" id="navbar-base">
+    <div class="relative z-1 justify-self-start" id="navbar-top-controls">
+      <a href="/" class="logo flex justify-center items-center gap-0.5rem no-underline text-[var(--color-text)] font-700 text-0.95rem rounded-[0.5rem] bg-transparent border-none cursor-pointer ml--1rem min-w-80px px-0 py-0.5rem [&:hover]-bg-[var(--color-hover-bg)] [&:hover]-shadow-[0_0_0_6px_var(--color-hover-shadow)] [&:hover]-scale='102' [&:hover]-translate='y--1px' [&:hover]-text-[var(--color-text)] [&:hover]-border-b-none [&:active]-scale='95'">{siteConfig.title}</a>
     </div>
-    <div id="navbar-bottom-controls">
+    <div class="relative z-1 justify-self-center" id="navbar-bottom-controls">
       <RenderNav client:load />
     </div>
-    <div id="navbar-tools">
+    <div class="relative z-1 justify-self-end min-w-80px flex items-center" id="navbar-tools">
       <slot name="tools" />
-      <mdui-icon-menu id="hamburger-btn" class="hamburger"></mdui-icon-menu>
+      <mdui-icon-menu id="hamburger-btn" class="hamburger flex text-1.5rem cursor-pointer text-[var(--color-text)] items-center justify-center translate-y-[var(--hamburger-offset-y)]"></mdui-icon-menu>
     </div>
-    <div id="mobile-menu" class="mobile-menu">
-      <ul>
+    <div id="mobile-menu" class="mobile-menu fixed top-[var(--mobile-menu-top)] right-16px min-w-[var(--menu-min-width)] bg-[var(--color-nav-bg)] backdrop-saturate-180%) blur(20px backdrop-saturate-180%) blur(20px border-1px border-solid border-[var(--color-border)] rounded-[0.75rem] shadow-[0_4px_12px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.12)] op-0 translate-y--4px pointer-events-none transition-opacity transition-duration-0.2s transition-ease,transform transition-delay-0.2s transition-ease-[ease] z-200 px-0 py-0.5rem">
+      <ul class="list-none m-0 p-0 relative z-1">
         {navLinks.map(link => (
           <li>
-            <a href={link.url}>{link.name}</a>
+            <a class="no-underline text-[var(--color-text)] text-0.95rem px-1rem py-0.75rem rounded-[0.5rem] [&:hover]-bg-[var(--color-hover-bg)] [&:hover]-shadow-[0_0_0_6px_var(--color-hover-shadow)] [&:hover]-scale='102' [&:hover]-text-[var(--color-text)] [&:hover]-border-b-none block" href={link.url}>{link.name}</a>
           </li>
         ))}
       </ul>
     </div>
   </nav>
 </header>
-
 <style>
+  :global(:root) {
+    --color-text: #1a1a1a;
+    --color-primary: #4FBCE3;
+    --color-hover-bg: rgba(79, 188, 227, 0.15);
+    --color-hover-shadow: rgba(79, 188, 227, 0.08);
+    --color-nav-bg: rgba(255, 255, 255, 0.4);
+    --color-border: rgba(108, 136, 175, 0.18);
+    --color-glow: rgba(255, 255, 255, 0.45);
+    --color-shadow: rgba(0, 0, 0, 0.12);
+
+    --menu-min-width: 100px;
+    --hamburger-offset-y: 0px;
+    --mobile-menu-top: 58px;
+  }
+
   :global(#navbar-bottom-controls a),
   :global(.dropdown-trigger),
   :global(.dropdown-menu li a),
@@ -48,7 +63,7 @@ import { RenderNav } from './DynamicNav.tsx';
   :global(#navbar-bottom-controls a) {
     text-decoration: none;
     color: var(--color-text);
-    font-size: calc(var(--text-size) * 0.95);
+    font-size: 0.95rem;
     padding: 0.5rem 0.8rem;
     border-radius: 0.5rem;
   }
@@ -56,8 +71,8 @@ import { RenderNav } from './DynamicNav.tsx';
   @media (hover: hover) {
     :global(#navbar-bottom-controls a):hover {
       background: var(--color-hover-bg);
-      box-shadow: 0 0 0 var(--nav-hover-ring-width) var(--color-hover-shadow);
-      transform: scale(1.02) translateY(var(--nav-hover-lift));
+      box-shadow: 0 0 0 6px var(--color-hover-shadow);
+      transform: scale(1.02) translateY(-1px);
     }
   }
 
@@ -82,7 +97,7 @@ import { RenderNav } from './DynamicNav.tsx';
     z-index: 0;
     border-radius: inherit;
     background: radial-gradient(
-      circle var(--nav-glow-radius) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      circle 80px at var(--mouse-x, 50%) var(--mouse-y, 50%),
       var(--color-glow) 0%,
       transparent 80%
     );
@@ -99,22 +114,22 @@ import { RenderNav } from './DynamicNav.tsx';
   /* 下拉菜单 */
   :global(.dropdown-menu) {
     position: absolute;
-    top: calc(100% + var(--nav-dropdown-gap));
+    top: calc(100% + 8px);
     left: 0;
-    min-width: var(--nav-menu-min-width);
+    min-width: var(--menu-min-width);
     background-color: var(--color-nav-bg);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: var(--nav-border-width) solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
-    box-shadow: var(--nav-box-shadow);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
     padding: 0.5rem 0;
     list-style: none;
     margin: 0;
     z-index: 200;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(var(--nav-dropdown-offset));
+    transform: translateY(-4px);
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   :global(.dropdown-menu.open) {
@@ -127,7 +142,7 @@ import { RenderNav } from './DynamicNav.tsx';
     padding: 0.5rem 1.2rem;
     color: var(--color-text);
     text-decoration: none;
-    font-size: calc(var(--text-size) * 0.9);
+    font-size: 0.9rem;
     border-radius: 0.4rem;
     margin: 0.1rem 0.3rem;
     transform: none !important;
@@ -150,21 +165,21 @@ import { RenderNav } from './DynamicNav.tsx';
     padding: 0.5rem 0.8rem;
     border-radius: 0.5rem;
     text-decoration: none;
-    font-size: calc(var(--text-size) * 0.95);
+    font-size: 0.95rem;
     line-height: 1;
   }
 
   @media (hover: hover) {
     :global(.dropdown-trigger):hover {
       background: var(--color-hover-bg);
-      box-shadow: 0 0 0 var(--nav-hover-ring-width) var(--color-hover-shadow);
-      transform: scale(1.02) translateY(var(--nav-hover-lift));
+      box-shadow: 0 0 0 6px var(--color-hover-shadow);
+      transform: scale(1.02) translateY(-1px);
     }
   }
 
   header {
     position: sticky;
-    top: var(--nav-top-offset);
+    top: 15px;
     z-index: 100;
     display: flex;
     justify-content: center;
@@ -187,9 +202,9 @@ import { RenderNav } from './DynamicNav.tsx';
     background-color: var(--color-nav-bg);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    border: var(--nav-border-width) solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
-    box-shadow: var(--nav-box-shadow);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
     pointer-events: auto;
   }
 
@@ -210,7 +225,7 @@ import { RenderNav } from './DynamicNav.tsx';
 
   #navbar-tools {
     justify-self: end;
-    min-width: var(--nav-block-min-width);
+    min-width: 80px;
     display: flex;
     align-items: center;
   }
@@ -223,20 +238,20 @@ import { RenderNav } from './DynamicNav.tsx';
     text-decoration: none;
     color: var(--color-primary);
     font-weight: 700;
-    font-size: calc(var(--text-size) * 1.1);
+    font-size: 1.1rem;
     border-radius: 0.75rem;
     background: transparent;
     border: none;
     cursor: pointer;
     margin-left: -1rem;
-    min-width: var(--nav-block-min-width);
+    min-width: 80px;
     padding: 0.5rem 0.8rem;
   }
   @media (hover: hover) {
     .logo:hover {
       background: var(--color-hover-bg);
-      box-shadow: 0 0 0 var(--nav-hover-ring-width) var(--color-hover-shadow);
-      transform: scale(1.02) translateY(var(--nav-hover-lift));
+      box-shadow: 0 0 0 6px var(--color-hover-shadow);
+      transform: scale(1.02) translateY(-1px);
     }
   }
   .logo:active {
@@ -246,15 +261,15 @@ import { RenderNav } from './DynamicNav.tsx';
   nav a {
     text-decoration: none;
     color: var(--color-text);
-    font-size: calc(var(--text-size) * 0.95);
+    font-size: 0.95rem;
     padding: 0.5rem 0;
     border-radius: 0.5rem;
   }
   @media (hover: hover) {
     nav a:hover {
       background: var(--color-hover-bg);
-      box-shadow: 0 0 0 var(--nav-hover-ring-width) var(--color-hover-shadow);
-      transform: scale(1.02) translateY(var(--nav-hover-lift));
+      box-shadow: 0 0 0 6px var(--color-hover-shadow);
+      transform: scale(1.02) translateY(-1px);
       color: var(--color-text);
       border-bottom: none;
     }
@@ -264,28 +279,28 @@ import { RenderNav } from './DynamicNav.tsx';
     display: none;
   }
   #hamburger-btn {
-    font-size: calc(var(--text-size) * 1.5);
+    font-size: 1.5rem;
     cursor: pointer;
     color: var(--color-text);
     display: none;
     align-items: center;
     justify-content: center;
-    transform: translateY(var(--nav-hamburger-offset-y));
+    transform: translateY(var(--hamburger-offset-y));
   }
 
   .mobile-menu {
     position: fixed;
-    top: var(--nav-mobile-menu-top);
-    right: var(--nav-mobile-menu-right);
-    min-width: var(--nav-menu-min-width);
+    top: var(--mobile-menu-top);
+    right: 16px;
+    min-width: var(--menu-min-width);
     background-color: var(--color-nav-bg);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: var(--nav-border-width) solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
-    box-shadow: var(--nav-box-shadow);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
     opacity: 0;
-    transform: translateY(var(--nav-dropdown-offset));
+    transform: translateY(-4px);
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 200;
@@ -307,7 +322,7 @@ import { RenderNav } from './DynamicNav.tsx';
     display: block;
     text-decoration: none;
     color: var(--color-text);
-    font-size: calc(var(--text-size) * 0.95);
+    font-size: 0.95rem;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
     transform: none !important;
@@ -321,7 +336,7 @@ import { RenderNav } from './DynamicNav.tsx';
   }
 
   @keyframes fadeSlideDown {
-    from { opacity: 0; transform: translateY(var(--nav-anim-slide-distance)); }
+    from { opacity: 0; transform: translateY(-12px); }
     to { opacity: 1; transform: translateY(0); }
   }
   nav.animate-in {
@@ -447,7 +462,7 @@ import { RenderNav } from './DynamicNav.tsx';
       if (event.key === 'Escape') closeAllMenus();
     }, { signal });
 
-    // 无极光晕跟随（桌面端）
+    // 鼠标光晕跟随（桌面端）
     if (nav && !coarseQuery.matches) {
       const handleMouseMove = (e) => {
         const containers = [

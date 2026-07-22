@@ -14,12 +14,14 @@
   "dependencies": {
     "@astrojs/react": "^6.0.1",
     "@mdui/icons": "^1.0.3",
+    "@stylify/astro": "^0.6.2",
     "@tailwindcss/cli": "^4.3.2",
     "@tailwindcss/vite": "^4.3.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "astro": "^7.0.7",
     "mdui": "^2.1.4",
+    "pnpm": "^11.15.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
@@ -27,6 +29,9 @@
     "esbuild@0.28.1": true
   },
   "devDependencies": {
-    "tailwindcss": "^4.3.2"
+    "@unocss/astro": "^66.7.5",
+    "@unocss/reset": "^66.7.5",
+    "transform-to-unocss": "0.1.24-beta.4",
+    "unocss": "^66.7.5"
   }
 }
