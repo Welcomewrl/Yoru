@@ -3,6 +3,7 @@ import { navLinks } from '../config';
 import 'mdui/mdui.css';
 import { siteConfig } from "../config";
 import { RenderNav } from './DynamicNav.tsx';
+import MobileMenuPanel from './widget/MobileMenuPanel.astro';
 ---
 
 <header
@@ -34,16 +35,8 @@ import { RenderNav } from './DynamicNav.tsx';
       <slot name="tools" />
       <mdui-icon-menu id="hamburger-btn" class="hamburger-btn"></mdui-icon-menu>
     </div>
+    <MobileMenuPanel/>
 
-    <div id="mobile-menu" class="mobile-menu">
-      <ul class="list-none m-0 p-0 relative z-1">
-        {navLinks.map(link => (
-          <li>
-            <a href={link.url} class="mobile-menu-item">{link.name}</a>
-          </li>
-        ))}
-      </ul>
-    </div>
   </nav>
 </header>
 
@@ -107,9 +100,11 @@ import { RenderNav } from './DynamicNav.tsx';
     const header = document.getElementById('header-wrapper');
     if (!header) return;
     const isTouch = window.matchMedia('(any-pointer: coarse)').matches;
-    isTouch
-      ? header.setAttribute('data-touch', '')
-      : header.removeAttribute('data-touch');
+    if (isTouch) {
+      header.setAttribute('data-touch', '');
+    } else {
+      header.removeAttribute('data-touch');
+    }
   }
 
   document.addEventListener('astro:page-load', () => {
@@ -158,14 +153,15 @@ import { RenderNav } from './DynamicNav.tsx';
       }, { signal });
     }
 
-    // 下拉菜单
+    // 下拉菜单 —— 从父容器中查找 .dropdown-menu
     document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
-      const wrapper = toggle.closest('.dynamic-nav-wrapper, .relative');
+      const wrapper = toggle.closest('.dynamic-nav-wrapper');
       const dropdownMenu = wrapper?.querySelector('.dropdown-menu');
       if (!dropdownMenu) return;
 
       toggle.addEventListener('click', (e) => {
         e.stopPropagation();
+        // 关闭其他下拉菜单
         document.querySelectorAll('.dropdown-menu-open').forEach(m => {
           if (m !== dropdownMenu) m.classList.remove('dropdown-menu-open');
         });
@@ -177,19 +173,19 @@ import { RenderNav } from './DynamicNav.tsx';
       });
     });
 
-    // 外部点击关闭所有
+    // 外部点击关闭所有菜单
     document.addEventListener('click', (event) => {
       const path = event.composedPath();
       document.querySelectorAll('.dropdown-menu-open, .mobile-menu-open').forEach(popup => {
-        const toggle = popup.closest('.dynamic-nav-wrapper, .relative')?.querySelector('[data-dropdown-toggle]');
+        const toggle = popup.closest('.dynamic-nav-wrapper')?.querySelector('[data-dropdown-toggle]');
         if (!path.includes(popup) && (!toggle || !path.includes(toggle))) {
           popup.classList.remove('dropdown-menu-open', 'mobile-menu-open');
         }
       });
     }, { signal });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllMenus();
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAllMenus();
     }, { signal });
 
     // 鼠标光晕跟随（桌面端）

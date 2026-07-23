@@ -1,0 +1,12 @@
+---
+import { navLinks } from '../../config';
+---
+<div id="mobile-menu" class="mobile-menu">
+    <ul class="list-none m-0 p-0 relative z-1">
+    {navLinks.map(link => (
+        <li>
+        <a href={link.url} class="mobile-menu-item">{link.name}</a>
+        </li>
+        ))}
+      </ul>
+</div>

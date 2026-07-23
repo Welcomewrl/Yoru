@@ -7,7 +7,7 @@ export function DynamicNav() {
   if (excessNavLinks.length === 0) return null;
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block dynamic-nav-wrapper">
       <button data-dropdown-toggle className="dropdown-trigger">
         更多 ▾
       </button>
