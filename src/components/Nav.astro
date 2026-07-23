@@ -1,92 +1,71 @@
 ---
 import { navLinks } from '../config';
-import 'mdui/mdui.css'
+import 'mdui/mdui.css';
 import { siteConfig } from "../config";
 import { RenderNav } from './DynamicNav.tsx';
 ---
 
-
-<header class="sticky top-15px z-100 flex justify-center items-center max-w-[var(--page-width)] m-auto bg-transparent" id="header-wrapper">
-  <nav class="relative px-0 py-0.8rem pl-1.8rem mx-auto my-0 max-w-[var(--page-width)] w-[100%] grid grid-cols-[auto_1fr_auto] items-center bg-[var(--color-nav-bg)] backdrop-saturate-180%) blur(20px backdrop-saturate-180%) blur(20px border-1px border-solid border-[var(--color-border)] rounded-[0.75rem] shadow-[0_4px_12px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.12)] pointer-events-auto" id="navbar-base">
-    <div class="relative z-1 justify-self-start" id="navbar-top-controls">
-      <a href="/" class="logo flex justify-center items-center gap-0.5rem no-underline text-[var(--color-text)] font-700 text-0.95rem rounded-[0.5rem] bg-transparent border-none cursor-pointer ml--1rem min-w-80px px-0 py-0.5rem [&:hover]-bg-[var(--color-hover-bg)] [&:hover]-shadow-[0_0_0_6px_var(--color-hover-shadow)] [&:hover]-scale='102' [&:hover]-translate='y--1px' [&:hover]-text-[var(--color-text)] [&:hover]-border-b-none [&:active]-scale='95'">{siteConfig.title}</a>
+<header
+  id="header-wrapper"
+  class="sticky top-[15px] z-100 flex justify-center items-center max-w-[var(--page-width)] mx-auto bg-transparent"
+>
+  <nav
+    id="navbar-base"
+    class="
+      relative px-0 pt-[0.8rem] pb-[0.8rem] pl-[1.8rem] mx-auto max-w-[var(--page-width)] w-full
+      grid grid-cols-[auto_1fr_auto] items-center
+      bg-[var(--color-nav-bg)] backdrop-blur-[20px] backdrop-saturate-[180%]
+      border border-[var(--color-border)] rounded-[0.75rem]
+      shadow-[0_4px_12px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.12)]
+    "
+  >
+    <div id="navbar-top-controls" class="relative z-1 justify-self-start">
+      <a href="/" class="logo-base" id="logo">{siteConfig.title}</a>
     </div>
-    <div class="relative z-1 justify-self-center" id="navbar-bottom-controls">
+
+    <div
+      id="navbar-bottom-controls"
+      class="relative z-1 justify-self-center flex items-center justify-center gap-8 lt-md:hidden"
+    >
       <RenderNav client:load />
     </div>
-    <div class="relative z-1 justify-self-end min-w-80px flex items-center" id="navbar-tools">
+
+    <div id="navbar-tools" class="relative z-1 justify-self-end min-w-20 flex items-center">
       <slot name="tools" />
-      <mdui-icon-menu id="hamburger-btn" class="hamburger flex text-1.5rem cursor-pointer text-[var(--color-text)] items-center justify-center translate-y-[var(--hamburger-offset-y)]"></mdui-icon-menu>
+      <mdui-icon-menu id="hamburger-btn" class="hamburger-btn"></mdui-icon-menu>
     </div>
-    <div id="mobile-menu" class="mobile-menu fixed top-[var(--mobile-menu-top)] right-16px min-w-[var(--menu-min-width)] bg-[var(--color-nav-bg)] backdrop-saturate-180%) blur(20px backdrop-saturate-180%) blur(20px border-1px border-solid border-[var(--color-border)] rounded-[0.75rem] shadow-[0_4px_12px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.12)] op-0 translate-y--4px pointer-events-none transition-opacity transition-duration-0.2s transition-ease,transform transition-delay-0.2s transition-ease-[ease] z-200 px-0 py-0.5rem">
+
+    <div id="mobile-menu" class="mobile-menu">
       <ul class="list-none m-0 p-0 relative z-1">
         {navLinks.map(link => (
           <li>
-            <a class="no-underline text-[var(--color-text)] text-0.95rem px-1rem py-0.75rem rounded-[0.5rem] [&:hover]-bg-[var(--color-hover-bg)] [&:hover]-shadow-[0_0_0_6px_var(--color-hover-shadow)] [&:hover]-scale='102' [&:hover]-text-[var(--color-text)] [&:hover]-border-b-none block" href={link.url}>{link.name}</a>
+            <a href={link.url} class="mobile-menu-item">{link.name}</a>
           </li>
         ))}
       </ul>
     </div>
   </nav>
 </header>
+
 <style>
-  :global(:root) {
-    --color-text: #1a1a1a;
-    --color-primary: #4FBCE3;
-    --color-hover-bg: rgba(79, 188, 227, 0.15);
-    --color-hover-shadow: rgba(79, 188, 227, 0.08);
-    --color-nav-bg: rgba(255, 255, 255, 0.4);
-    --color-border: rgba(108, 136, 175, 0.18);
-    --color-glow: rgba(255, 255, 255, 0.45);
-    --color-shadow: rgba(0, 0, 0, 0.12);
-
-    --menu-min-width: 100px;
-    --hamburger-offset-y: 0px;
-    --mobile-menu-top: 58px;
+  /* ===== 动画 ===== */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :global(nav.animate-in) {
+    animation: fadeSlideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
-  :global(#navbar-bottom-controls a),
-  :global(.dropdown-trigger),
-  :global(.dropdown-menu li a),
-  .logo,
-  nav a,
-  .mobile-menu li a {
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  /* ===== Logo hover (精细控制) ===== */
+  #logo:hover {
+    background: var(--color-hover-bg);
+    box-shadow: 0 0 0 6px var(--color-hover-shadow);
+    transform: scale(1.02) translateY(-1px);
   }
 
-  :global(#navbar-bottom-controls) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-  }
-  :global(#navbar-bottom-controls a) {
-    text-decoration: none;
-    color: var(--color-text);
-    font-size: 0.95rem;
-    padding: 0.5rem 0.8rem;
-    border-radius: 0.5rem;
-  }
-
-  @media (hover: hover) {
-    :global(#navbar-bottom-controls a):hover {
-      background: var(--color-hover-bg);
-      box-shadow: 0 0 0 6px var(--color-hover-shadow);
-      transform: scale(1.02) translateY(-1px);
-    }
-  }
-
-  :global(#navbar-bottom-controls a):active,
-  :global(.dropdown-trigger):active {
-    transform: scale(0.95);
-  }
-
-  :global(.dynamic-nav-wrapper) {
-    position: relative;
-    display: inline-block;
-  }
-
-  /* 统一光晕伪元素 */
+  /* ===== 光效（统一伪元素） ===== */
+  /* nav 自身的光效 */
   nav::after,
   :global(.dropdown-menu)::after,
   .mobile-menu::after {
@@ -105,257 +84,11 @@ import { RenderNav } from './DynamicNav.tsx';
     transition: opacity 0.2s;
   }
 
+  /* 保证菜单内容在光效之上 */
   :global(.dropdown-menu) > *,
   .mobile-menu > * {
     position: relative;
     z-index: 1;
-  }
-
-  /* 下拉菜单 */
-  :global(.dropdown-menu) {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    min-width: var(--menu-min-width);
-    background-color: var(--color-nav-bg);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
-    padding: 0.5rem 0;
-    list-style: none;
-    margin: 0;
-    z-index: 200;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-4px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  :global(.dropdown-menu.open) {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
-  :global(.dropdown-menu li a) {
-    display: block;
-    padding: 0.5rem 1.2rem;
-    color: var(--color-text);
-    text-decoration: none;
-    font-size: 0.9rem;
-    border-radius: 0.4rem;
-    margin: 0.1rem 0.3rem;
-    transform: none !important;
-  }
-
-  @media (hover: hover) {
-    :global(.dropdown-menu li a):hover {
-      background: var(--color-hover-bg);
-      color: var(--color-text);
-      transform: scale(1.02);
-    }
-  }
-
-  :global(.dropdown-trigger) {
-    background: transparent;
-    border: none;
-    font: inherit;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: 0.5rem 0.8rem;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    font-size: 0.95rem;
-    line-height: 1;
-  }
-
-  @media (hover: hover) {
-    :global(.dropdown-trigger):hover {
-      background: var(--color-hover-bg);
-      box-shadow: 0 0 0 6px var(--color-hover-shadow);
-      transform: scale(1.02) translateY(-1px);
-    }
-  }
-
-  header {
-    position: sticky;
-    top: 15px;
-    z-index: 100;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    max-width: var(--page-width);
-    margin: auto;
-    background: transparent;
-  }
-
-  nav {
-    position: relative;
-    padding: 0.8rem 0;
-    padding-left: 1.8rem;
-    margin: 0 auto;
-    max-width: var(--page-width);
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    background-color: var(--color-nav-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
-    pointer-events: auto;
-  }
-
-  #navbar-top-controls,
-  #navbar-bottom-controls,
-  #navbar-tools {
-    position: relative;
-    z-index: 1;
-  }
-
-  #navbar-top-controls {
-    justify-self: start;
-  }
-
-  #navbar-bottom-controls {
-    justify-self: center;
-  }
-
-  #navbar-tools {
-    justify-self: end;
-    min-width: 80px;
-    display: flex;
-    align-items: center;
-  }
-
-  .logo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    text-decoration: none;
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 1.1rem;
-    border-radius: 0.75rem;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    margin-left: -1rem;
-    min-width: 80px;
-    padding: 0.5rem 0.8rem;
-  }
-  @media (hover: hover) {
-    .logo:hover {
-      background: var(--color-hover-bg);
-      box-shadow: 0 0 0 6px var(--color-hover-shadow);
-      transform: scale(1.02) translateY(-1px);
-    }
-  }
-  .logo:active {
-    transform: scale(0.95);
-  }
-
-  nav a {
-    text-decoration: none;
-    color: var(--color-text);
-    font-size: 0.95rem;
-    padding: 0.5rem 0;
-    border-radius: 0.5rem;
-  }
-  @media (hover: hover) {
-    nav a:hover {
-      background: var(--color-hover-bg);
-      box-shadow: 0 0 0 6px var(--color-hover-shadow);
-      transform: scale(1.02) translateY(-1px);
-      color: var(--color-text);
-      border-bottom: none;
-    }
-  }
-
-  .hamburger {
-    display: none;
-  }
-  #hamburger-btn {
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: var(--color-text);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    transform: translateY(var(--hamburger-offset-y));
-  }
-
-  .mobile-menu {
-    position: fixed;
-    top: var(--mobile-menu-top);
-    right: 16px;
-    min-width: var(--menu-min-width);
-    background-color: var(--color-nav-bg);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.12);
-    opacity: 0;
-    transform: translateY(-4px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 200;
-    padding: 0.5rem 0;
-  }
-  .mobile-menu.open {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-  .mobile-menu ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    position: relative;
-    z-index: 1;
-  }
-  .mobile-menu li a {
-    display: block;
-    text-decoration: none;
-    color: var(--color-text);
-    font-size: 0.95rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-    transform: none !important;
-  }
-  @media (hover: hover) {
-    .mobile-menu li a:hover {
-      background: var(--color-hover-bg);
-      color: var(--color-text);
-      transform: scale(1.02);
-    }
-  }
-
-  @keyframes fadeSlideDown {
-    from { opacity: 0; transform: translateY(-12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  nav.animate-in {
-    animation: fadeSlideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  @media (max-width: 768px) {
-    :global(#navbar-bottom-controls) {
-      display: none;
-    }
-    #hamburger-btn {
-      display: flex;
-    }
-    nav {
-      grid-template-columns: auto 1fr auto;
-    }
-    #navbar-tools {
-      justify-self: end;
-    }
   }
 </style>
 
@@ -366,19 +99,17 @@ import { RenderNav } from './DynamicNav.tsx';
   let cleanupResize = null;
 
   function closeAllMenus() {
-    document.querySelectorAll('.dropdown-menu.open, .mobile-menu.open')
-      .forEach(m => m.classList.remove('open'));
+    document.querySelectorAll('.dropdown-menu-open, .mobile-menu-open')
+      .forEach(m => m.classList.remove('dropdown-menu-open', 'mobile-menu-open'));
   }
 
   function updateTouchMode() {
     const header = document.getElementById('header-wrapper');
     if (!header) return;
     const isTouch = window.matchMedia('(any-pointer: coarse)').matches;
-    if (isTouch) {
-      header.setAttribute('data-touch', '');
-    } else {
-      header.removeAttribute('data-touch');
-    }
+    isTouch
+      ? header.setAttribute('data-touch', '')
+      : header.removeAttribute('data-touch');
   }
 
   document.addEventListener('astro:page-load', () => {
@@ -405,61 +136,60 @@ import { RenderNav } from './DynamicNav.tsx';
     if (btn && menu) {
       const mq = window.matchMedia('(min-width: 768px)');
       const resizeHandler = () => {
-        if (mq.matches) menu.classList.remove('open');
+        if (mq.matches) menu.classList.remove('mobile-menu-open');
       };
       mq.addEventListener('change', resizeHandler);
       cleanupResize = () => mq.removeEventListener('change', resizeHandler);
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        menu.classList.toggle('open');
+        menu.classList.toggle('mobile-menu-open');
       }, { signal });
 
       menu.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => menu.classList.remove('open'), { signal });
+        link.addEventListener('click', () => menu.classList.remove('mobile-menu-open'), { signal });
       });
 
       document.addEventListener('click', (event) => {
         const path = event.composedPath();
         if (!path.includes(btn) && !path.includes(menu)) {
-          menu.classList.remove('open');
+          menu.classList.remove('mobile-menu-open');
         }
       }, { signal });
     }
 
-    // 下拉菜单 —— 从父容器中查找 .dropdown-menu
+    // 下拉菜单
     document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
-      const wrapper = toggle.closest('.dynamic-nav-wrapper');
+      const wrapper = toggle.closest('.dynamic-nav-wrapper, .relative');
       const dropdownMenu = wrapper?.querySelector('.dropdown-menu');
       if (!dropdownMenu) return;
 
       toggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        // 关闭其他下拉菜单
-        document.querySelectorAll('.dropdown-menu.open').forEach(m => {
-          if (m !== dropdownMenu) m.classList.remove('open');
+        document.querySelectorAll('.dropdown-menu-open').forEach(m => {
+          if (m !== dropdownMenu) m.classList.remove('dropdown-menu-open');
         });
-        dropdownMenu.classList.toggle('open');
+        dropdownMenu.classList.toggle('dropdown-menu-open');
       }, { signal });
 
       dropdownMenu.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => dropdownMenu.classList.remove('open'), { signal });
+        link.addEventListener('click', () => dropdownMenu.classList.remove('dropdown-menu-open'), { signal });
       });
     });
 
-    // 外部点击关闭所有菜单
+    // 外部点击关闭所有
     document.addEventListener('click', (event) => {
       const path = event.composedPath();
-      document.querySelectorAll('.dropdown-menu.open, .mobile-menu.open').forEach(popup => {
-        const toggle = popup.closest('.dynamic-nav-wrapper')?.querySelector('[data-dropdown-toggle]');
+      document.querySelectorAll('.dropdown-menu-open, .mobile-menu-open').forEach(popup => {
+        const toggle = popup.closest('.dynamic-nav-wrapper, .relative')?.querySelector('[data-dropdown-toggle]');
         if (!path.includes(popup) && (!toggle || !path.includes(toggle))) {
-          popup.classList.remove('open');
+          popup.classList.remove('dropdown-menu-open', 'mobile-menu-open');
         }
       });
     }, { signal });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeAllMenus();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllMenus();
     }, { signal });
 
     // 鼠标光晕跟随（桌面端）
@@ -467,7 +197,7 @@ import { RenderNav } from './DynamicNav.tsx';
       const handleMouseMove = (e) => {
         const containers = [
           nav,
-          ...document.querySelectorAll('.dropdown-menu.open, .mobile-menu.open')
+          ...document.querySelectorAll('.dropdown-menu-open, .mobile-menu-open')
         ];
         let activeContainer = null;
 
