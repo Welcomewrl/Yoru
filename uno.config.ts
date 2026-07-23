@@ -20,7 +20,6 @@ export default defineConfig({
           --mobile-menu-top: 58px;
         }
 
-        /* ========== 光晕伪元素 ========== */
         nav::after,
         .dropdown-menu::after,
         .mobile-menu::after {
@@ -39,7 +38,7 @@ export default defineConfig({
           transition: opacity 0.2s;
         }
 
-        /* 保证菜单内容在光晕上方 */
+  
         .dropdown-menu > *,
         .mobile-menu > * {
           position: relative;
