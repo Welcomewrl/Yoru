@@ -1,12 +1,5 @@
 ---
-import Greeting from '../components/Greeting.tsx';
-import BasicLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { posts } from '../config';
 ---
-
-<BasicLayout name="Yoru" description="A simple and elegant theme for Astro.">
-  <main>
-    <h1>Welcome to Yoru</h1>
-    <p>This is a simple and elegant theme for Astro.</p>
-    <Greeting name="Yoru" client:load />
-  </main>
-</BasicLayout>
+<BaseLayout name="首页"><main><section class="hero"><div><div class="eyebrow">独立设计师 · 开发者 · 观察者</div><h1>把好奇心，<br /><em>写成日常。</em></h1><p>这里是 Yoru 的个人角落。记录关于设计、代码，以及那些让生活变得更有趣的微小发现。</p><div class="actions"><a class="button primary" href="#posts">读读我的文章</a><a class="button" href="/about">认识我 →</a></div></div></section><section id="posts" class="container content-grid"><aside class="sidebar"><div class="card" data-reveal><div class="profile-mark">Y</div><h3>你好，我是 Yoru</h3><p class="muted">在屏幕前思考，在生活里采集灵感。偶尔做产品，常常写东西。</p><a class="read" href="/about">更多关于我 →</a></div><div class="card" data-reveal><span class="eyebrow">现在在做</span><p>探索个人创作与小型产品之间的可能性。</p></div></aside><div><div class="eyebrow" data-reveal>最近更新</div><div class="post-list">{posts.map((post, i) => <article class={`post delay-${i % 3}`} data-reveal><div class="post-meta">{post.category}<br />{post.date}</div><div><h3>{post.title}</h3><p>{post.excerpt}</p></div><span class="read">{post.read} →</span></article>)}</div></div></section></main></BaseLayout>

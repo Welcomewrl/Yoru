@@ -1,36 +1,18 @@
 ---
-/*BaseLayout.astro*/
-export interface Props {
-  name: string;
-  description?: string;
-}
-
-const { name, description } = Astro.props;
 import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import { siteConfig } from '../config';
+export interface Props { name?: string; description?: string; }
+const { name = siteConfig.title, description = siteConfig.description } = Astro.props;
 ---
 <!doctype html>
-<html lang="zh">
-  <head>
-    <ClientRouter />
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{name}</title>
-    {description && <meta name="description" content={description} />}  
-  </head>
-
-  <body style="background-image: url('/images/bk.png'); background-size: cover; background-position: center; min-height: 100vh;">
-    <Nav />
-    <div>
-      <main>
-        <slot />  
-      </main>
-    </div>
-    <footer>
-      <h4>Powered by Astro</h4>
-      <a href="https://github.com/Welcomewrl/Yoru">Theme is Yoru by Shino Aoi</a>
-    </footer>
-  </body>
+<html lang="zh-CN" data-theme="light">
+  <head><ClientRouter /><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#f5f5f0" /><title>{name} · Yoru</title><meta name="description" content={description} /></head>
+  <body><div class="site-shell"><Nav /><slot /></div><footer><div class="container"><span>© 2024 Yoru · 记录正在发生的事</span><span>Made with curiosity.</span></div></footer></body>
 </html>
-
+<script is:inline>
+  const saved = localStorage.getItem('yoru-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  document.addEventListener('astro:page-load', () => { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .12 }); document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el)); });
+</script>
