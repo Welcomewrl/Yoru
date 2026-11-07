@@ -171,7 +171,6 @@ samp {
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-float), var(--shadow-inset-bottom), inset 0 1px 0 var(--color-edge);
   backdrop-filter: blur(var(--sheet-blur)) saturate(var(--sheet-saturate));
-  -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(var(--sheet-saturate));
 }
 
 /* Refraction: two soft brand gradients, accent <= 8%, brighter with the glow. */
@@ -197,7 +196,6 @@ samp {
   border-color: color-mix(in srgb, var(--color-edge-soft) 55%, var(--color-edge));
   border-radius: var(--radius-raised);
   backdrop-filter: blur(var(--sheet-blur-raised)) saturate(var(--sheet-saturate));
-  -webkit-backdrop-filter: blur(var(--sheet-blur-raised)) saturate(var(--sheet-saturate));
 }
 
 /* Interactive sheets: spring transform + pointer glow.
