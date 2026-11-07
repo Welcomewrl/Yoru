@@ -1,0 +1,53 @@
+---
+/**
+ * Minimal post page: title, date, tags and the rendered body.
+ * The content pipeline task replaces this file with the full renderer, TOC,
+ * previous/next navigation and comments integration.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+import siteConfig from '../../config/site.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !(import.meta.env.PROD && data.draft));
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+type Props = { post: CollectionEntry<'posts'> };
+
+const { post }: Props = Astro.props;
+const { Content } = await render(post);
+const { site } = siteConfig;
+
+const dateFormatter = new Intl.DateTimeFormat(site.lang, { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} ogType="article">
+  <article class="page-container py-[var(--space-section)]">
+    <header class="prose">
+      <p class="meta text-fg-muted">
+        <time datetime={post.data.pubDate.toISOString()}>{dateFormatter.format(post.data.pubDate)}</time>
+      </p>
+      <h1 class="title-h1 mt-3">{post.data.title}</h1>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <li class="acrylic rounded-pill px-3 py-1 text-fg-soft [font-size:var(--text-xs)]" data-acrylic>
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose mt-[var(--space-block)]">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

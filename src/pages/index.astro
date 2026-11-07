@@ -1,17 +1,50 @@
 ---
+/**
+ * Minimal home page: latest post titles + dates.
+ * The home task replaces this file with the full hero/editorial list/sidebar layout.
+ */
+import { getCollection } from 'astro:content';
 
+import siteConfig from '../config/site.config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { site, posts: postConfig } = siteConfig;
+
+const allPosts = await getCollection('posts', ({ data }) => !(import.meta.env.PROD && data.draft));
+const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const latestPosts = sortedPosts.slice(0, postConfig.perPage);
+
+const dateFormatter = new Intl.DateTimeFormat(site.lang, { dateStyle: 'medium', timeZone: 'UTC' });
+const formatDate = (date: Date): string => dateFormatter.format(date);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <div class="page-container py-[var(--space-section)]">
+    <header data-enter>
+      <p class="meta text-fg-muted">{site.title}</p>
+      <h1 class="title-h1 mt-3">{site.title}</h1>
+      <p class="mt-4 text-fg-soft">{site.subtitle}</p>
+    </header>
+
+    <ul class="mt-[var(--space-block)] grid gap-5">
+      {
+        latestPosts.map((post) => (
+          <li data-reveal>
+            <a
+              href={`/posts/${post.id}/`}
+              class="acrylic acrylic--interactive block p-5 focus-ring"
+              data-acrylic
+            >
+              <h2 class="title-h3">{post.data.title}</h2>
+              <p class="meta mt-2 text-fg-muted">
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {latestPosts.length === 0 && <p class="empty-state mt-[var(--space-block)]">还没有文章。</p>}
+  </div>
+</BaseLayout>
