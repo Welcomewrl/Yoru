@@ -6,6 +6,12 @@ dist/
 # dependencies
 node_modules/
 
+# local build caches (npm cache/logs used by the project contract)
+.tmp/
+
+# AgentTeams runtime state (never part of the deliverable)
+.agent-teams/
+
 # logs
 npm-debug.log*
 yarn-debug.log*
