@@ -1,0 +1,518 @@
+/**
+ * Global chrome stylesheet for the navigation, theme toggle and footer
+ * (see docs/design-language.md §5, §6.1, §6.6, §10.2).
+ *
+ * Why a plain stylesheet instead of UnoCSS utilities in the React islands:
+ * Astro scoped <style> blocks cannot reach markup rendered by a hydrated React
+ * component, so the interactive chrome needs global classes. They are
+ * namespace-prefixed (`nav-`, `theme-`) to keep the page scope clean.
+ *
+ * Every colour, radius, shadow, blur, duration and easing below comes from
+ * src/styles/tokens.css (directly or through the BaseLayout-injected
+ * `--titlebar-*` custom properties). Only structural layout facts that are not
+ * design tokens (navbar height, breakpoint) are declared as literals; the
+ * navbar height is exposed as `--nav-height` because full-bleed sections and
+ * in-page anchors need it.
+ */
+
+:root {
+  /* Navbar height (§6.1: 56–64px); full-bleed sections start at the viewport
+   * top and every other page offsets its content by this value. */
+  --nav-height: 64px;
+  /* Collapsed sheet (§5): max width, side inset and downward shift. */
+  --nav-sheet-max-width: 60rem;
+  --nav-sheet-inset: var(--space-3);
+  --nav-sheet-drop: 10px;
+}
+
+/* In-page anchors (TOC, headings) must clear the fixed bar. */
+html {
+  scroll-padding-top: calc(var(--nav-height) + var(--space-4));
+}
+
+/* ------------------------------------------------------------------ */
+/* Shell + collapsing sheet (§5 "导航收拢")                            */
+/* ------------------------------------------------------------------ */
+
+.nav-shell {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: var(--z-header);
+  color: var(--titlebar-text);
+  /* The bar floats over the hero: only the sheet itself takes pointer input. */
+  pointer-events: none;
+}
+
+.nav-bar {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  border-radius: var(--radius-raised);
+  transform: translate3d(0, 0, 0);
+  transition:
+    width var(--motion-nav) var(--ease-out),
+    max-width var(--motion-nav) var(--ease-out),
+    transform var(--motion-nav) var(--ease-out);
+  pointer-events: auto;
+}
+
+/* Fill, edge light and blur live on their own layer: the design forbids
+ * transitioning backdrop-filter, so only this layer's opacity animates. */
+.nav-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--sheet-edge-width) solid var(--color-edge-soft);
+  border-radius: inherit;
+  background-color: color-mix(in srgb, var(--titlebar-bg) calc(var(--titlebar-opacity) * 100%), transparent);
+  box-shadow: var(--shadow-float), inset 0 1px 0 var(--color-edge);
+  /* Only the standard property is declared: the CSS pipeline collapses a
+   * `backdrop-filter` + `-webkit-backdrop-filter` pair into the prefixed one
+   * alone, which would silently drop the blur in Firefox. */
+  backdrop-filter: blur(var(--titlebar-blur)) saturate(var(--sheet-saturate));
+  opacity: 0;
+  transition: opacity var(--motion-nav) var(--ease-out);
+  pointer-events: none;
+}
+
+[data-collapsed='true'] .nav-bar {
+  width: calc(100% - 2 * var(--nav-sheet-inset));
+  max-width: var(--nav-sheet-max-width);
+  transform: translate3d(0, var(--nav-sheet-drop), 0);
+}
+
+[data-collapsed='true'] .nav-bar::before {
+  opacity: 1;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--nav-height);
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-block: var(--space-3);
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 560;
+  letter-spacing: var(--tracking-tight);
+}
+
+.nav-brand-meta {
+  color: color-mix(in srgb, var(--titlebar-text) 60%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: 400;
+  letter-spacing: var(--tracking-meta);
+}
+
+/* Hairline separating brand from navigation (§v2: mono meta + hairlines). */
+.nav-divider {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background-color: var(--hairline);
+}
+
+.nav-links {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Nav links and dropdown triggers (§6.1)                             */
+/* ------------------------------------------------------------------ */
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: color-mix(in srgb, var(--titlebar-text) 72%, transparent);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.nav-link:hover {
+  color: var(--titlebar-text);
+}
+
+/* Current route: primary tint fill + primary text, no underline stacking. */
+.nav-link[data-active='true'],
+.nav-link[aria-expanded='true'] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.nav-link-external {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  opacity: 0.6;
+}
+
+.nav-dropdown-trigger svg {
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.nav-dropdown-trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dropdowns: L3 sheet, 14px radius, 8px padding, 40px rows (§6.1)     */
+/* ------------------------------------------------------------------ */
+
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Outer-scope specificity so the L3 primitive keeps its material but takes the
+ * dropdown geometry (the acrylic shortcut sets position/overflow/radius). */
+.nav-dropdown .nav-dropdown-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  z-index: 1;
+  min-width: 12rem;
+  max-width: 16rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-dropdown);
+  animation: nav-menu-in var(--motion-fast) var(--ease-out) both;
+}
+
+.nav-dropdown[data-variant='custom'] .nav-dropdown-panel {
+  left: 0;
+}
+
+.nav-dropdown[data-variant='more'] .nav-dropdown-panel {
+  right: 0;
+}
+
+.nav-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sheet-sm);
+  color: color-mix(in srgb, var(--titlebar-text) 78%, transparent);
+  font-size: var(--text-sm);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.nav-menu-item:hover,
+.nav-menu-item:focus-visible {
+  background-color: var(--color-primary-soft);
+  color: var(--titlebar-text);
+}
+
+.nav-menu-item[data-active='true'] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Second level rows (children of a dropdown entry) are indented, not nested. */
+.nav-menu-item[data-depth='1'] {
+  padding-inline-start: calc(var(--space-3) * 2);
+  color: color-mix(in srgb, var(--titlebar-text) 68%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mobile drawer (§6.6)                                               */
+/* ------------------------------------------------------------------ */
+
+.nav-drawer {
+  display: inline-flex;
+}
+
+.nav-drawer-trigger,
+.nav-drawer-expand,
+.nav-drawer-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.nav-drawer-trigger:hover,
+.nav-drawer-expand:hover,
+.nav-drawer-close:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.nav-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: color-mix(in srgb, var(--color-bg) 46%, transparent);
+  animation: nav-scrim-in var(--motion-fast) var(--ease-out) both;
+}
+
+.nav-drawer .nav-drawer-panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, calc(100vw - var(--space-12)));
+  padding: var(--space-4);
+  /* Anchored right, so the inner (left) edge is the rounded one. */
+  border-radius: var(--radius-raised) 0 0 var(--radius-raised);
+  overflow: hidden auto;
+  animation: nav-drawer-in var(--motion-nav) var(--ease-out) both;
+}
+
+.nav-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-2);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.nav-drawer-title {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+}
+
+.nav-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-3) 0;
+  list-style: none;
+}
+
+.nav-drawer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.nav-drawer-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sheet-sm);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  font-size: var(--text-sm);
+  letter-spacing: -0.01em;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.nav-drawer-link:hover {
+  color: var(--color-text);
+  background-color: var(--color-primary-soft);
+}
+
+.nav-drawer-link[aria-current='page'] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.nav-drawer-expand svg {
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.nav-drawer-expand[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.nav-drawer-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 var(--space-1) var(--space-8);
+  list-style: none;
+}
+
+.nav-drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--hairline);
+}
+
+.nav-drawer-foot-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme toggle (§10.3)                                               */
+/* ------------------------------------------------------------------ */
+
+.theme-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.theme-toggle svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Theme switch crossfade (§10.3): only painted colour properties animate,
+ * never layout or blur; 200ms sits inside the 180–220ms budget. */
+body,
+.theme-surface {
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    border-color var(--motion-base) var(--ease-out),
+    color var(--motion-base) var(--ease-out);
+}
+
+/* ------------------------------------------------------------------ */
+/* Appearance animations                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nav-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Breakpoints and accessibility fallbacks                            */
+/* ------------------------------------------------------------------ */
+
+/* Desktop navigation from 768px up; the drawer trigger takes over below it. */
+@media (max-width: 767.98px) {
+  .nav-links,
+  .nav-divider,
+  .nav-theme,
+  .nav-brand-meta {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .nav-drawer-slot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav-bar::before {
+    background-color: var(--titlebar-bg);
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-bar::before {
+    background-color: var(--titlebar-bg);
+  }
+}

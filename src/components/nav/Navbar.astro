@@ -1,0 +1,107 @@
+---
+/**
+ * Navbar: configuration-driven top navigation (docs/design-language.md §5, §6.1).
+ *
+ * - Entries come from `siteConfig.nav.items`; `partitionNavItems` decides which
+ *   ones stay inline and which move into the "more" dropdown.
+ * - A top-level item with children renders as a custom dropdown island, the
+ *   overflow renders as a second, independent "more" dropdown island.
+ * - The bar is transparent at the top of the page and collapses into a centred
+ *   acrylic sheet at scrollY >= 24 (fill opacity and blur come from
+ *   `siteConfig.theme.titleBar`).
+ * - Below 768px the inline links are replaced by the drawer island.
+ *
+ * All classes live in src/components/common/chrome.css, because Astro scoped
+ * styles cannot reach markup rendered by the hydrated islands.
+ */
+import siteConfig from '../../config/site.config';
+import { partitionNavItems, toMenuEntries, toNavEntries } from '../../lib/nav';
+import ThemeToggle from '../theme/ThemeToggle';
+import '../common/chrome.css';
+import NavDropdown from './NavDropdown';
+import NavDrawer from './NavDrawer';
+import NavLink from './NavLink.astro';
+
+const { site, nav } = siteConfig;
+const pathname = Astro.url.pathname;
+const { visible, overflow } = partitionNavItems(nav.items, nav.moreThreshold);
+
+const visibleEntries = toNavEntries(visible, pathname);
+const overflowEntries = toNavEntries(overflow, pathname);
+// The drawer is the mobile navigation, so it lists every top-level entry.
+const drawerEntries = [...visibleEntries, ...overflowEntries];
+---
+
+<header class="nav-shell" data-navbar data-collapsed="false">
+  <div class="nav-bar theme-surface">
+    <div class="nav-inner">
+      <a class="nav-brand" href="/">
+        <span>{site.title}</span>
+        <span class="nav-brand-meta" aria-hidden="true">{site.subtitle}</span>
+      </a>
+      <span class="nav-divider" aria-hidden="true"></span>
+
+      <nav class="nav-links" aria-label="主导航">
+        {
+          visibleEntries.map((entry) =>
+            entry.children.length > 0 ? (
+              <NavDropdown
+                label={entry.label}
+                items={toMenuEntries([entry])}
+                variant="custom"
+                client:idle
+              />
+            ) : (
+              <NavLink
+                label={entry.label}
+                href={entry.href}
+                external={entry.external}
+                active={entry.active}
+              />
+            )
+          )
+        }
+        {
+          overflowEntries.length > 0 && (
+            <NavDropdown
+              label={nav.moreLabel}
+              items={toMenuEntries(overflowEntries)}
+              variant="more"
+              client:idle
+            />
+          )
+        }
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-theme">
+          <ThemeToggle client:idle />
+        </div>
+        <div class="nav-drawer-slot">
+          <NavDrawer items={drawerEntries} client:idle />
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  /** scrollY at which the bar collapses into a sheet (design-language §5). */
+  const COLLAPSE_OFFSET = 24;
+
+  const header = document.querySelector<HTMLElement>('[data-navbar]');
+  if (header) {
+    let frame = 0;
+    const sync = (): void => {
+      frame = 0;
+      header.dataset.collapsed = window.scrollY >= COLLAPSE_OFFSET ? 'true' : 'false';
+    };
+    const schedule = (): void => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(sync);
+      }
+    };
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+  }
+</script>
