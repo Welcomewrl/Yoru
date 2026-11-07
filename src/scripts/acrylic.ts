@@ -140,10 +140,16 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
     if (rect.width === 0 || rect.height === 0) {
       return;
     }
-    const x = ((pointerX - rect.left) / rect.width) * 100;
-    const y = ((pointerY - rect.top) / rect.height) * 100;
-    glowTarget.style.setProperty('--mx', `${x.toFixed(2)}%`);
-    glowTarget.style.setProperty('--my', `${y.toFixed(2)}%`);
+    const localX = (pointerX - rect.left) / rect.width;
+    const localY = (pointerY - rect.top) / rect.height;
+    // Percentages drive the glow; normalized -0.5..0.5 coordinates drive cover
+    // parallax so cards never write their own pointer logic.
+    const px = Math.min(Math.max(localX - 0.5, -0.5), 0.5);
+    const py = Math.min(Math.max(localY - 0.5, -0.5), 0.5);
+    glowTarget.style.setProperty('--mx', `${(localX * 100).toFixed(2)}%`);
+    glowTarget.style.setProperty('--my', `${(localY * 100).toFixed(2)}%`);
+    glowTarget.style.setProperty('--px', px.toFixed(3));
+    glowTarget.style.setProperty('--py', py.toFixed(3));
     glowTarget.style.setProperty('--glow', '1');
   }
 
@@ -154,8 +160,18 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
     }
     if (glowTarget) {
       glowTarget.style.setProperty('--glow', '0');
+      glowTarget.style.setProperty('--px', '0');
+      glowTarget.style.setProperty('--py', '0');
       glowTarget = null;
     }
+  }
+
+  /** Touch and reduced-motion never move the glow: pin the parallax inputs to 0. */
+  function resetPointerVars(): void {
+    doc.querySelectorAll<HTMLElement>('[data-acrylic]').forEach((element) => {
+      element.style.setProperty('--px', '0');
+      element.style.setProperty('--py', '0');
+    });
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -210,6 +226,10 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
   function onPointerLeave(): void {
     clearGlow();
     releaseAll();
+  }
+
+  if (reduceMotion || coarsePointer) {
+    resetPointerVars();
   }
 
   doc.addEventListener('pointermove', onPointerMove, { passive: true });
