@@ -434,6 +434,8 @@ hero: {
 --hairline: color-mix(in srgb, var(--color-text) 10%, transparent);
 ```
 
+- 全站导航 `position: fixed`，高 `64px`（暴露为 `--nav-height`）：Hero 从视口顶部起算；**Hero 之外的任何页面/区块容器顶部留白 ≥ `var(--nav-height)`**。基础层已在 `html` 上设置 `scroll-padding-top: var(--nav-height)`，模板不要自己再加重复 offset。
+
 **共享版式组件**（t4 实现，供首页与页面模板复用）：
 
 - `SectionHeader.astro`：`[01]` mono 序号（muted）+ 标题 + 右侧可选链接（mono、带箭头）；标题与右侧之间用 1px 发丝线（`--hairline`）填满。
@@ -516,4 +518,31 @@ hero: {
 - 字号只有两级、间距只有一两档、层级靠加粗而非字号/字距/留白。
 - 整页同一种模糊、同一种圆角、同一种透明度（失去空间层）。
 - 满屏动画或滚动劫持。
+
+---
+
+## 11. 路由与搜索契约（v2 追加）
+
+### 11.1 分类 / 标签 / 归档（必须是可用功能，不是占位）
+
+- 路由：
+  - `/categories/` 分类总览：薄片网格（名称 + 计数），点击进入单分类。
+  - `/categories/[category]/` 单分类文章列表（复用 PostCard）。
+  - `/tags/` 标签云（按数量分三档尺寸/透明度）+ 分组文章列表。
+  - `/tags/[tag]/` 单标签文章列表（复用 PostCard）。
+  - `/archives/` 时间轴：年份 mono 轨道 + 月份分组条目（标题 + 日期）。
+- slug 规则：统一调用 `src/lib/taxonomy.ts` 的 `toTaxonomySlug(name)`（NFKC → trim → 小写 → 空白转 `-` → 去掉 `/ ? # % \` 与首尾点；保留中文；空结果回退 `item`），链接用 `toTaxonomyPath(kind, name)`。链接与路由参数必须同源，禁止各写各的。
+- 文章页与卡片的标签/分类**可点击**，指向对应详情路由；`getStaticPaths` 只产出真实存在的分类/标签，因此不会 404。
+- 数据一律来自 `src/lib/blog.ts`（`getAllTags` / `getAllCategories` / `getPostsByTag` / `getPostsByCategory` / `getArchiveGroups`），页面层不得重复 `getCollection`。
+- 空状态：无分类/标签时显示 mono 说明，不渲染空网格；无文章的分组不生成路由。
+
+### 11.2 站内搜索
+
+- 索引：构建期静态端点 `/search-index.json`（Astro endpoint），字段 `url, title, description, tags, category, date, headings`（标题/小标题为纯文本）；只为已发布文章生成。
+- 入口：导航栏搜索按钮（≥44px，`aria-label="搜索"`）+ 快捷键 `Ctrl/Cmd+K` 与 `/`；移动端抽屉内也提供入口。
+- UI：L3 亚克力薄片对话框（桌面居中宽 640px；移动端底部升起全宽），输入框 + 结果列表（最多 12 条）+ 加载 / 空 / 无结果状态；结果项显示标题、日期、分类与命中片段。
+- 无障碍：`role="dialog" aria-modal="true"`、焦点圈定、Esc 关闭并还焦、输入框 combobox + listbox、↑↓ 选择、Enter 打开、`aria-selected`、打开时锁定 body 滚动。
+- 搜索行为：查询做小写 + NFKC 归一化，按空白分词；中文支持子串匹配；评分 title 5 / tags 3 / headings 2 / description 1，多词 AND；120ms 防抖；不做搜索历史持久化。
+- 实现约束：不引入第三方搜索依赖；索引在首次打开对话框时懒加载并缓存；索引请求失败显示可重试错误；高亮用纯文本分段，禁止 `innerHTML`。
+
 
