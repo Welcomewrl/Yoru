@@ -18,7 +18,9 @@
  * - site.subtitle：首页标题区的副标题句式；默认 "夜色为纸，代码为光。"
  * - site.description：全站默认 meta description 与分享摘要；文章页会被文章自身 description 覆盖
  * - site.favicon：浏览器标签图标；把文件放到 public/ 后改这里，默认 "/favicon.svg"
- * - site.author.name / bio / avatar：首页侧栏与页脚署名；avatar 默认用站点图标占位
+ * - 换首屏图/视频 → 改 hero.media.src：文件放 public/ 或写绝对 URL；video 还要配 hero.media.poster
+ * - site.author.name / bio：首页侧栏与页脚署名
+ * - 换头像 → 改 site.author.avatar：图片放 public/images/ 后改这一行即可，或直接写绝对 URL
  * - site.author.socials：首页侧栏社交链接（label + href），空数组则不渲染
  * - footer.text / links / showCopyright / since：页脚文案、链接、版权行与起始年份
  * - comments.provider：全站评论；"none" 时零容器零脚本，可选 "giscus" | "waline"
@@ -74,8 +76,8 @@ export interface AuthorProfile {
    */
   bio: string;
   /**
-   * 首页侧栏圆形头像地址；默认用站点图标占位。
-   * 类型：string；默认 "/favicon.svg"（用站点图标占位，换成自己的头像即可）。
+   * 换头像的唯一字段：图片放 public/images/ 后改这一行即可，或直接写绝对 URL。
+   * 类型：string；默认 "/images/avatar.svg"（主题自带中性 demo 头像）。
    * 首页侧栏按圆形裁切展示。
    */
   avatar: string;
@@ -304,7 +306,7 @@ export interface HeroMedia {
    */
   type: HeroMediaType;
   /**
-   * 媒体地址：public 内路径（/images/hero/demo-photo.jpg）或绝对 URL。
+   * 换首屏图/视频的唯一字段：文件放 public/ 或写绝对 URL；type="video" 时必须配 poster。
    * 类型：string；必填；空字符串表示不使用媒体，退回 tokens.css 的 --gradient-hero 渐变。
    */
   src: string;
@@ -417,6 +419,31 @@ export interface LayoutConfig {
 /* ------------------------------------------------------------------ */
 
 /**
+ * 文章封面行为：文章首图同时用于文章页头图与列表封面。
+ */
+export interface PostCoverConfig {
+  /**
+   * 列表/文章首图的裁切方式（object-fit）。
+   * 类型："cover" | "contain" | "fill"；默认 "cover"。
+   * 单篇文章可用 frontmatter 的 coverFit 覆盖。
+   */
+  fit: 'cover' | 'contain' | 'fill';
+  /**
+   * 封面裁切焦点（object-position）。
+   * 类型："center" | "top" | "bottom"；默认 "center"。
+   */
+  position: 'center' | 'top' | 'bottom';
+  /**
+   * 列表封面的指针交互效果。
+   * 类型："parallax" | "zoom" | "none"；默认 "parallax"。
+   * - parallax：图片在裁切框内随指针反向位移（最大 8px，基于归一化坐标 --px/--py）；
+   * - zoom：悬停放大至 1.03；
+   * - none：静止；
+   * 三者都尊重 prefers-reduced-motion。
+   */
+  effect: 'parallax' | 'zoom' | 'none';
+}
+/**
  * 文章相关配置：列表分页、文章页导航与目录。
  */
 export interface PostConfig {
@@ -443,6 +470,12 @@ export interface PostConfig {
      */
     enabled: boolean;
   };
+  /**
+   * 列表与文章首图的封面行为（裁切方式、焦点、指针效果）。
+   * 类型：PostCoverConfig；默认 { fit: "cover", position: "center", effect: "parallax" }。
+   * 单篇文章可用 frontmatter 的 coverFit 覆盖 fit。
+   */
+  cover: PostCoverConfig;
 }
 
 /* ------------------------------------------------------------------ */
@@ -824,12 +857,31 @@ const siteConfig: SiteConfig = {
       name: 'Yoru',
       bio: '记录夜色里的代码、光与文字。',
       // 用站点图标占位，换成自己的头像图片即可。
-      avatar: '/favicon.svg',
+      avatar: '/images/avatar.svg',
       // 占位社交入口：换成自己的主页地址与邮箱。
       socials: [
         { label: 'GitHub', href: 'https://github.com/' },
         { label: '邮箱', href: 'mailto:hello@example.com' },
       ],
+    },
+  },
+
+  hero: {
+    title: 'Yoru',
+    subtitle: '把夜色写成光。',
+    media: {
+      type: 'image',
+      src: '/images/hero/demo-photo.jpg',
+    },
+    overlay: {
+      ambient: 0.12,
+      scrim: 'bottom',
+      strength: 0.55,
+      vignette: 0.25,
+    },
+    cta: {
+      label: '开始阅读',
+      href: '/posts',
     },
   },
 
@@ -907,25 +959,6 @@ const siteConfig: SiteConfig = {
     moreThreshold: 3,
   },
 
-  hero: {
-    title: 'Yoru',
-    subtitle: '把夜色写成光。',
-    media: {
-      type: 'image',
-      src: '/images/hero/demo-photo.jpg',
-    },
-    overlay: {
-      ambient: 0.12,
-      scrim: 'bottom',
-      strength: 0.55,
-      vignette: 0.25,
-    },
-    cta: {
-      label: '开始阅读',
-      href: '/posts',
-    },
-  },
-
   layout: {
     maxWidth: '70rem',
     sidebarPosition: 'right',
@@ -937,6 +970,11 @@ const siteConfig: SiteConfig = {
     showPrevNext: true,
     toc: {
       enabled: true,
+    },
+    cover: {
+      fit: 'cover',
+      position: 'center',
+      effect: 'parallax',
     },
   },
 
