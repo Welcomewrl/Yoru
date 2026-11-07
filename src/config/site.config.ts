@@ -12,6 +12,21 @@
  * - 注释里的「默认值」指本文件中的初始取值，改掉即生效；每个字段都写明了类型、
  *   可选值、默认值与影响范围，不需要再反查组件实现。
  * - 每个字段都有真实消费者；新增字段前请先确认有组件或构建流程读取它。
+ *
+ * ## 快速上手（90% 的定制只改这里）
+ * - site.title：浏览器标题后缀、导航左上角 Logo 文案、og:site_name；默认 "Yoru"
+ * - site.subtitle：首页标题区的副标题句式；默认 "夜色为纸，代码为光。"
+ * - site.description：全站默认 meta description 与分享摘要；文章页会被文章自身 description 覆盖
+ * - site.favicon：浏览器标签图标；把文件放到 public/ 后改这里，默认 "/favicon.svg"
+ * - site.author.name / bio / avatar：首页侧栏与页脚署名；avatar 默认用站点图标占位
+ * - site.author.socials：首页侧栏社交链接（label + href），空数组则不渲染
+ * - footer.text / links / showCopyright / since：页脚文案、链接、版权行与起始年份
+ * - comments.provider：全站评论；"none" 时零容器零脚本，可选 "giscus" | "waline"
+ * - markdown.renderer："astro" 用内置管线，"mdx" 启用 MDX 集成（需重启 dev）
+ * - 内容位置：文章 src/content/posts/*.md，页面 src/content/pages/<目录>/
+ *
+ * 其余字段属于进阶配置（主题/导航/首页/布局/文章机制/公式/注入/页面图标），
+ * 改前先读 docs/customization.md。
  */
 
 /* ------------------------------------------------------------------ */
@@ -49,23 +64,23 @@ export interface SocialLink {
  */
 export interface AuthorProfile {
   /**
-   * 博主昵称；同时用于页脚版权行的署名。
+   * 博主昵称，用于首页侧栏与页脚版权署名。
    * 类型：string；默认 "Yoru"。
    */
   name: string;
   /**
-   * 一句话简介，展示在首页侧栏昵称下方。
+   * 首页侧栏昵称下方的一句话简介。
    * 类型：string；默认 "记录夜色里的代码、光与文字。"；留空字符串则不渲染该行。
    */
   bio: string;
   /**
-   * 头像图片地址：public 内路径（/images/avatar.png）或绝对 URL 均可。
+   * 首页侧栏圆形头像地址；默认用站点图标占位。
    * 类型：string；默认 "/favicon.svg"（用站点图标占位，换成自己的头像即可）。
    * 首页侧栏按圆形裁切展示。
    */
   avatar: string;
   /**
-   * 社交链接列表，按数组顺序展示在首页侧栏。
+   * 首页侧栏社交链接列表，按数组顺序展示；空数组则不渲染。
    * 类型：SocialLink[]；默认 2 项（GitHub / 邮箱）；空数组 [] 时不渲染该区域。
    */
   socials: SocialLink[];
@@ -76,7 +91,7 @@ export interface AuthorProfile {
  */
 export interface SiteMeta {
   /**
-   * 站点根地址（完整 origin）。
+   * 站点根地址：生成 canonical/og:url，并作为 astro.config 的 site；部署前必须换成真实域名。
    * 类型：string；默认 "https://yoru.example.com"（占位，部署前必须换成真实域名）。
    * 用途：生成 canonical、og:url 与分享卡片的绝对地址，并作为 astro.config 的 site
    * （即最终部署地址）。
@@ -84,36 +99,36 @@ export interface SiteMeta {
    */
   url: string;
   /**
-   * 站点名称。
+   * 浏览器标题后缀、导航左上角 Logo 文案、og:site_name。
    * 类型：string；默认 "Yoru"。
    * 用途：浏览器标题后缀（`页面标题 · Yoru`）、导航左上角 Logo 文案、og:site_name。
    */
   title: string;
   /**
-   * 站点副标题：首屏之外的品牌说明，也是默认页面描述的后备文案。
+   * 首页标题区的副标题句式（也是默认 title 的后半段）。
    * 类型：string；默认 "夜色为纸，代码为光。"。
    */
   subtitle: string;
   /**
-   * 站点默认描述（<meta name="description"> 与分享卡片内容）。
+   * 全站默认 meta description 与分享摘要；文章页会被文章自身 description 覆盖。
    * 类型：string；默认一段介绍主题特性的中文文案；文章页会被文章自身的 description 覆盖。
    * 建议控制在 120 字以内，超出会被搜索引擎截断。
    */
   description: string;
   /**
-   * 页面语言标签（BCP 47）。
+   * 页面 <html lang>、Open Graph locale 与日期本地化格式。
    * 类型：string；默认 "zh-CN"。
    * 用途：<html lang>、Open Graph locale，以及 src/lib/date.ts 的日期本地化格式。
    */
   lang: string;
   /**
-   * 站点图标地址（相对 public 的路径）。
+   * 浏览器标签图标；把文件放到 public/ 后改这里。
    * 类型：string；默认 "/favicon.svg"。
    * 用途：<link rel="icon">；把图标文件放在 public/ 下并改这里即可替换。
    */
   favicon: string;
   /**
-   * 博主信息：首页侧栏、页脚署名共用。
+   * 首页侧栏与页脚署名共用；改 name/bio/avatar/socials 即可更新作者信息。
    * 类型：AuthorProfile；必填（字段见 AuthorProfile 说明）。
    */
   author: AuthorProfile;
@@ -444,7 +459,7 @@ export type MarkdownRenderer = 'astro' | 'mdx';
  */
 export interface MarkdownConfig {
   /**
-   * 选择内容渲染管线。
+   * 切换 Markdown 渲染管线："astro" 用内置管线，"mdx" 启用 MDX 集成（需重启 dev）。
    * 类型：MarkdownRenderer；可选 "astro" | "mdx"；默认 "astro"。
    * 影响：content.config.ts 的 glob 决定是否包含 .mdx 文件，astro.config 决定是否启用
    * mdx 集成；两者都由该字段驱动，切换后请保证文章扩展名与之一致。
@@ -502,7 +517,7 @@ export type GiscusTheme =
  */
 export interface NoCommentsConfig {
   /**
-   * 关闭评论：不渲染任何评论容器与脚本，构建产物中不出现 giscus / waline 字样。
+   * 控制全站评论（默认）："none" 时零容器零脚本。
    * 类型：'none'；默认值即此模式。
    */
   provider: 'none';
@@ -514,7 +529,7 @@ export interface NoCommentsConfig {
  */
 export interface GiscusCommentsConfig {
   /**
-   * 评论提供方，固定为 "giscus"。
+   * 启用 giscus 评论：产物中出现 giscus 容器与脚本。
    */
   provider: 'giscus';
   /**
@@ -562,7 +577,7 @@ export interface GiscusCommentsConfig {
  */
 export interface WalineCommentsConfig {
   /**
-   * 评论提供方，固定为 "waline"。
+   * 启用 Waline 评论：产物中出现 waline 容器与脚本。
    */
   provider: 'waline';
   /**
@@ -592,7 +607,7 @@ export interface WalineCommentsConfig {
 }
 
 /**
- * 评论配置（判别联合，按 provider 区分）。
+ * 控制全站评论："none"（默认，零容器零脚本）| "giscus" | "waline"。
  * 默认 { provider: "none" }；仅文章页渲染评论，且文章 frontmatter 的 comments: false
  * 会单独关闭该篇评论。
  */
@@ -724,7 +739,7 @@ export interface FooterConfig {
    */
   text: string;
   /**
-   * 页脚链接列表，展示在主文案之后。
+   * 页脚链接列表（label + href），展示在主文案之后。
    * 类型：FooterLink[]；默认 2 项（关于 / 友链）；空数组 [] 则不渲染链接行。
    */
   links: FooterLink[];
@@ -734,7 +749,7 @@ export interface FooterConfig {
    */
   showCopyright: boolean;
   /**
-   * 版权起始年份（数字，四位）。
+   * 版权起始年份；当前年份更大时显示区间（如 2025–2026）。
    * 类型：number；默认 2025。
    * 影响：当前年份大于该值时显示区间（如 2025–2026），等于时只显示单年。
    */
@@ -794,6 +809,8 @@ export interface SiteConfig {
 }
 
 const siteConfig: SiteConfig = {
+  /* ========== 一、常用配置（日常改这些就够） ========== */
+
   site: {
     // 占位域名：部署前替换为自己的真实域名（不要以 / 结尾）。
     url: 'https://yoru.example.com',
@@ -815,6 +832,46 @@ const siteConfig: SiteConfig = {
       ],
     },
   },
+
+  markdown: {
+    renderer: 'astro',
+  },
+
+  footer: {
+    text: 'Yoru · 在夜色里写字。',
+    links: [
+      { label: '关于', href: '/about' },
+      { label: '友链', href: '/links' },
+    ],
+    showCopyright: true,
+    since: 2025,
+  },
+
+  // 默认关闭评论：产物中不会出现 giscus / waline 的容器与脚本。
+  // 启用 giscus 时用下面这组字段（参数在 giscus.app 生成）：
+  // {
+  //   provider: 'giscus',
+  //   repo: 'owner/repo',
+  //   repoId: 'R_kgDOxxxxxxx',
+  //   category: 'Announcements',
+  //   categoryId: 'DIC_kwDOxxxxxxx',
+  //   mapping: 'pathname',
+  //   lang: 'zh-CN',
+  //   theme: 'preferred_color_scheme',
+  // }
+  // 启用 Waline 时：
+  // {
+  //   provider: 'waline',
+  //   serverURL: 'https://waline.example.com',
+  //   lang: 'zh-CN',
+  //   dark: 'auto',
+  //   reaction: true,
+  // }
+  comments: {
+    provider: 'none',
+  },
+
+  /* ========== 二、进阶配置（改变外观与机制，改前读文档） ========== */
 
   theme: {
     defaultMode: 'system',
@@ -883,37 +940,9 @@ const siteConfig: SiteConfig = {
     },
   },
 
-  markdown: {
-    renderer: 'astro',
-  },
-
   math: {
     enabled: true,
     engine: 'katex',
-  },
-
-  // 默认关闭评论：产物中不会出现 giscus / waline 的容器与脚本。
-  // 启用 giscus 时用下面这组字段（参数在 giscus.app 生成）：
-  // {
-  //   provider: 'giscus',
-  //   repo: 'owner/repo',
-  //   repoId: 'R_kgDOxxxxxxx',
-  //   category: 'Announcements',
-  //   categoryId: 'DIC_kwDOxxxxxxx',
-  //   mapping: 'pathname',
-  //   lang: 'zh-CN',
-  //   theme: 'preferred_color_scheme',
-  // }
-  // 启用 Waline 时：
-  // {
-  //   provider: 'waline',
-  //   serverURL: 'https://waline.example.com',
-  //   lang: 'zh-CN',
-  //   dark: 'auto',
-  //   reaction: true,
-  // }
-  comments: {
-    provider: 'none',
   },
 
   // 默认不注入任何内容（四个挂载点都不输出节点）。
@@ -942,16 +971,6 @@ const siteConfig: SiteConfig = {
     // 4) footer + npm（样式）：.css 文件会内联成 <style>，插入站点页脚区域内。
     // { type: 'npm', position: 'footer', package: 'katex', file: 'dist/katex.min.css' },
   ],
-
-  footer: {
-    text: 'Yoru · 在夜色里写字。',
-    links: [
-      { label: '关于', href: '/about' },
-      { label: '友链', href: '/links' },
-    ],
-    showCopyright: true,
-    since: 2025,
-  },
 
   pages: {
     // 图标名称需存在于 src/config/page-icons.ts 的注册表中（kebab-case lucide 名称）。
