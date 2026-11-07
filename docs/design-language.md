@@ -265,7 +265,7 @@ transform:
 ### 6.2.1 文章首图（cover）与列表封面
 
 - frontmatter 字段：`cover`（首图，同时作为列表封面；`public/` 路径或绝对 URL 均可）、`coverAlt?`（无障碍描述，缺省用文章标题）、`coverFit?`（单篇覆盖全局缩放方式）。
-- 全局默认在 `siteConfig.posts.cover`：`fit: 'cover' | 'contain' | 'fill'`、`position: 'center' | 'top' | 'bottom'`、`effect: 'parallax' | 'zoom' | 'none'`（默认 `cover / center / parallax`）。
+- 全局默认在 `siteConfig.posts.cover`：`fit: 'cover' | 'contain' | 'fill'`、`position: 'center' | 'top' | 'bottom'`、`effect: 'parallax' | 'zoom' | 'none'`（默认 `cover / center / zoom`；`parallax` 需显式开启，移动端与 reduced-motion 下自动退回静止）。
 - `parallax`（默认）：图片在裁切框内随指针反向位移，最大 8px；使用共享引擎写入的归一化坐标 `--px/--py`（-0.5..0.5），图片基准 `scale(1.06)` 预留位移余量，过渡 200ms `--ease-out`。`zoom`：悬停放大至 1.03。`none`：静止。三者都只作用于图片，薄片本体不变形。
 - 文章页首图：满容器宽、`aspect-ratio: 16/9`、同样的 fit/position，但**不启用视差**，圆角 18px + 1px 内高光。
 - 无 cover 时：裁切框用 token 渐变 + 极淡环境光占位，不显示破图 icon。
