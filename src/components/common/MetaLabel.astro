@@ -1,0 +1,47 @@
+---
+/**
+ * MetaLabel: the single mono metadata label used for dates, categories,
+ * counters and section numbers (docs/design-language.md §10.1).
+ *
+ * Uppercase tracking only applies to Latin text: CJK labels keep their own
+ * casing and punctuation instead of being styled as all-caps English.
+ * Colour is inherited, so callers decide between text / text-soft / text-muted.
+ */
+interface Props {
+  text: string;
+  /** `time` renders a <time> element (dates). */
+  as?: 'span' | 'time';
+  /** Machine-readable value, only used when `as="time"`. */
+  datetime?: string;
+}
+
+const { text, as = 'span', datetime } = Astro.props;
+const isLatinOnly = /^[\x20-\x7E]+$/.test(text);
+const classes = ['meta-label', isLatinOnly ? 'is-latin' : ''].filter(Boolean).join(' ');
+---
+
+{
+  as === 'time' ? (
+    <time class={classes} datetime={datetime}>
+      {text}
+    </time>
+  ) : (
+    <span class={classes}>{text}</span>
+  )
+}
+
+<style>
+  .meta-label {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--leading-tight);
+  }
+
+  .meta-label.is-latin {
+    text-transform: uppercase;
+  }
+</style>

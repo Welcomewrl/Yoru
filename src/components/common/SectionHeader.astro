@@ -1,0 +1,84 @@
+---
+/**
+ * SectionHeader: shared section heading for the home page and page templates
+ * (docs/design-language.md §10.2).
+ *
+ * Layout: `[01]` mono index → title (--text-h2) → hairline filling the gap →
+ * optional mono link with an arrow on the right. Stateless and data-free: the
+ * caller passes every string, so any page can reuse it.
+ */
+import MetaLabel from './MetaLabel.astro';
+
+interface Props {
+  /** Section number; rendered as [index]. */
+  index?: string;
+  title: string;
+  /** Optional "more" target; rendered only together with `linkLabel`. */
+  href?: string;
+  /** Visible label of the "more" link (keeps the link accessible). */
+  linkLabel?: string;
+}
+
+const { index, title, href, linkLabel } = Astro.props;
+const showLink = Boolean(href && linkLabel);
+---
+
+<div class="section-header">
+  {index && <MetaLabel text={`[${index}]`} />}
+  <h2 class="section-title title-h2">{title}</h2>
+  <span class="section-hairline" aria-hidden="true"></span>
+  {
+    showLink && (
+      <a class="section-link" href={href}>
+        <span>{linkLabel}</span>
+        <span class="section-link-arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block-end: var(--space-5);
+  }
+
+  .section-title {
+    margin: 0;
+  }
+
+  .section-hairline {
+    flex: 1;
+    min-width: var(--space-8);
+    height: 1px;
+    background-color: var(--hairline);
+  }
+
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .section-link:hover {
+    color: var(--color-text);
+  }
+
+  .section-link-arrow {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .section-link:hover .section-link-arrow {
+    transform: translateX(2px);
+  }
+</style>

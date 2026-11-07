@@ -1,0 +1,107 @@
+---
+/**
+ * Button: the shared sheet button primitive (docs/design-language.md §6.3).
+ *
+ * Renders an <a> when `href` is set, otherwise a <button>. Two of the three
+ * variants reuse the L2 acrylic primitives (`acrylic acrylic--interactive` +
+ * `data-acrylic`, so the shared pointer/press engine owns the feedback); the
+ * ghost variant is a plain underlined text link with no sheet at all.
+ *
+ * Colours, radius, padding and durations come from tokens only — no literal
+ * colour, no hand-written animation.
+ */
+interface Props {
+  /** primary = main-colour tint (16%), secondary = plain sheet, ghost = text only. */
+  variant?: 'primary' | 'secondary' | 'ghost';
+  /** md = 44px touch target (default), sm = compact 36px row button. */
+  size?: 'md' | 'sm';
+  /** Renders an anchor instead of a button. */
+  href?: string;
+  /** Button type, ignored when `href` is set. */
+  type?: 'button' | 'submit';
+}
+
+const { variant = 'secondary', size = 'md', href, type = 'button' } = Astro.props;
+
+const isGhost = variant === 'ghost';
+const classes = [
+  'button',
+  `button--${variant}`,
+  `button--${size}`,
+  isGhost ? '' : 'acrylic acrylic--interactive',
+]
+  .filter(Boolean)
+  .join(' ');
+const acrylicAttr = isGhost ? undefined : '';
+---
+
+{
+  href ? (
+    <a class={classes} href={href} data-acrylic={acrylicAttr}>
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} type={type} data-acrylic={acrylicAttr}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-button);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 520;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .button--md {
+    min-height: 44px;
+    padding-inline: var(--space-5);
+  }
+
+  /* Compact variant for desktop-density rows; touch targets stay on md. */
+  .button--sm {
+    min-height: 36px;
+    padding-inline: var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .button--secondary {
+    color: var(--color-text);
+  }
+
+  .button--primary {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--color-primary) 16%, transparent),
+      color-mix(in srgb, var(--color-primary) 16%, transparent)
+    );
+    color: var(--color-text);
+  }
+
+  .button--ghost {
+    padding-inline: 0;
+    color: var(--color-text-soft);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      text-decoration-color var(--motion-fast) var(--ease-out);
+  }
+
+  .button--ghost:hover {
+    color: var(--color-text);
+    text-decoration-color: var(--color-primary);
+  }
+</style>

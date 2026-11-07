@@ -1,0 +1,75 @@
+---
+/**
+ * Tag: the shared capsule / tag primitive (docs/design-language.md §6.4).
+ *
+ * A light L2 sheet at 75% of the sheet fill, pill radius, no blur and no
+ * transform: hovering only brightens (colour + edge), never scales. `count`
+ * renders a mono tabular counter next to the label so tag clouds and category
+ * grids can reuse one component.
+ */
+interface Props {
+  text: string;
+  /** Renders an anchor instead of a span. */
+  href?: string;
+  size?: 'sm' | 'md';
+  /** Optional counter (articles per tag / category). */
+  count?: number;
+}
+
+const { text, href, size = 'md', count } = Astro.props;
+const classes = ['tag', `tag--${size}`].join(' ');
+---
+
+{
+  href ? (
+    <a class={classes} href={href}>
+      {text}
+      {count !== undefined && <span class="tag-count">{count}</span>}
+    </a>
+  ) : (
+    <span class={classes}>
+      {text}
+      {count !== undefined && <span class="tag-count">{count}</span>}
+    </span>
+  )
+}
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
+    box-shadow: inset 0 1px 0 var(--color-edge);
+    color: var(--color-text-soft);
+    font-size: var(--text-xs);
+    line-height: 1;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+
+  .tag--sm {
+    height: 28px;
+    padding-inline: var(--space-3);
+  }
+
+  .tag--md {
+    height: 32px;
+    padding-inline: var(--space-3);
+  }
+
+  .tag:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    color: var(--color-primary);
+  }
+
+  .tag-count {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

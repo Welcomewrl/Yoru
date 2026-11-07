@@ -1,0 +1,35 @@
+---
+/**
+ * Rule: a hairline separator (docs/design-language.md §10.2).
+ *
+ * Only used *between* blocks; never inside a card or as a table border. The
+ * spacing is chosen by the caller so the vertical rhythm stays with the page.
+ */
+interface Props {
+  spacing?: 'sm' | 'md' | 'lg';
+}
+
+const { spacing = 'md' } = Astro.props;
+---
+
+<hr class="rule" data-spacing={spacing} />
+
+<style>
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    margin-block: 0;
+  }
+
+  .rule[data-spacing='sm'] {
+    margin-block: var(--space-4);
+  }
+
+  .rule[data-spacing='md'] {
+    margin-block: var(--space-8);
+  }
+
+  .rule[data-spacing='lg'] {
+    margin-block: var(--space-section);
+  }
+</style>
