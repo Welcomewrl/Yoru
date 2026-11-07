@@ -1,0 +1,188 @@
+---
+/**
+ * BaseLayout: document shell, SEO metadata, theme bootstrap, base chrome.
+ *
+ * Provisional chrome: the header is a sticky flat/translucent bar built from the
+ * title-bar config; the navigation task replaces it with the full Navbar
+ * (collapse, dropdowns, overflow, drawer). The footer stays L1 flat and the
+ * footer component task replaces it.
+ */
+import '@unocss/reset/tailwind.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import 'uno.css';
+
+import siteConfig from '../config/site.config';
+import { THEME_COLOR_META } from '../lib/theme';
+import { getThemeInitScript } from '../lib/theme-init';
+
+interface Props {
+  /** Page title; the site name is appended automatically. */
+  title?: string;
+  /** Meta description; defaults to siteConfig.site.description. */
+  description?: string;
+  /** Open Graph object type. */
+  ogType?: 'website' | 'article';
+}
+
+const { title, description = siteConfig.site.description, ogType = 'website' } = Astro.props;
+const { site, theme, nav, footer } = siteConfig;
+
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
+const canonicalUrl = new URL(Astro.url.pathname, site.url).href;
+const currentYear = new Date().getFullYear();
+const copyrightYears = footer.since < currentYear ? `${footer.since}–${currentYear}` : String(footer.since);
+
+const themeInitScript = getThemeInitScript({
+  defaultMode: theme.defaultMode,
+  colors: THEME_COLOR_META,
+});
+
+// Brand, title bar and layout overrides come from the unified config file.
+// They are injected as CSS variables so components only ever consume tokens.
+const themeStyle = [
+  `--color-primary: ${theme.primaryColor}`,
+  `--color-accent: ${theme.accentColor}`,
+  `--titlebar-bg: ${theme.titleBar.background}`,
+  `--titlebar-text: ${theme.titleBar.textColor}`,
+  `--titlebar-opacity: ${theme.titleBar.opacity}`,
+  `--titlebar-blur: ${theme.titleBar.blur}`,
+  `--layout-max: ${siteConfig.layout.maxWidth}`,
+].join('; ');
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href={site.favicon} />
+    <meta name="theme-color" content={THEME_COLOR_META.light} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content={site.lang.replace('-', '_')} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline set:html={themeInitScript} />
+    <style is:inline set:html={`:root { ${themeStyle} }`} />
+  </head>
+
+  <body class="flex min-h-[100dvh] flex-col bg-bg text-fg">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="page-container flex h-16 items-center justify-between gap-6">
+        <a href="/" class="brand focus-ring">{site.title}</a>
+        <nav aria-label="主导航" class="flex items-center gap-1">
+          {
+            nav.items.map((item) => (
+              <a
+                href={item.href}
+                class="nav-link focus-ring"
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-container flex flex-col gap-3 py-[var(--space-10)]">
+        {footer.text && <p class="text-fg-muted [font-size:var(--text-sm)]">{footer.text}</p>}
+        {
+          footer.links.length > 0 && (
+            <nav aria-label="页脚导航" class="flex flex-wrap gap-x-4 gap-y-2">
+              {footer.links.map((link) => (
+                <a href={link.href} class="footer-link focus-ring [font-size:var(--text-sm)]">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          )
+        }
+        {footer.showCopyright && <p class="meta text-fg-muted">© {copyrightYears} {site.author.name}</p>}
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/acrylic';
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    color: var(--titlebar-text);
+    background-color: color-mix(
+      in srgb,
+      var(--titlebar-bg) calc(var(--titlebar-opacity) * 100%),
+      transparent
+    );
+    border-bottom: 1px solid var(--color-line);
+    backdrop-filter: blur(var(--titlebar-blur));
+    -webkit-backdrop-filter: blur(var(--titlebar-blur));
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header {
+      background-color: var(--titlebar-bg);
+    }
+  }
+
+  .brand {
+    font-size: var(--text-h3);
+    font-weight: 560;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .nav-link {
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out);
+  }
+
+  .nav-link:hover {
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .footer-link {
+    color: var(--color-text-soft);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .footer-link:hover {
+    color: var(--color-text);
+  }
+</style>
