@@ -1,0 +1,206 @@
+---
+/**
+ * Footer: L1 flat page footer (docs/design-language.md §6.10, §10.2).
+ *
+ * No blur, no sheet: a hairline separates it from the content plane. Two
+ * columns — brand + tagline on the left, two link columns (site pages / meta)
+ * on the right — and a mono bottom row with the copyright and BackToTop.
+ *
+ * Every string comes from the configuration: `site.title`, `footer.text` (with
+ * `site.subtitle` as fallback), `site.author.name`, `footer.since`,
+ * `footer.showCopyright`, `nav.items` and `footer.links`. The two column
+ * headings are structural labels of this component, not site copy.
+ *
+ * `.theme-surface` (from src/components/common/chrome.css, loaded by the
+ * navbar) makes the footer take part in the 200ms theme crossfade.
+ */
+import siteConfig from '../../config/site.config';
+import { isExternalHref } from '../../lib/nav';
+import BackToTop from '../common/BackToTop.astro';
+import MetaLabel from '../common/MetaLabel.astro';
+
+const { site, footer, nav } = siteConfig;
+
+const currentYear = new Date().getFullYear();
+const copyrightYears =
+  footer.since < currentYear ? `${footer.since}–${currentYear}` : String(footer.since);
+const tagline = footer.text || site.subtitle;
+
+interface FooterEntry {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+interface FooterColumn {
+  /** Accessible name of the column. */
+  name: string;
+  /** Visible column heading. */
+  heading: string;
+  links: FooterEntry[];
+}
+
+const toEntry = (link: { label: string; href: string }): FooterEntry => ({
+  label: link.label,
+  href: link.href,
+  external: isExternalHref(link.href),
+});
+
+// "Site pages": the configured top-level navigation.
+const siteLinks: FooterEntry[] = nav.items.map(toEntry);
+
+// "Meta": section children (archives / categories / tags) followed by the
+// configured footer links, deduplicated by href so no target is listed twice.
+const listedHrefs = new Set(siteLinks.map((link) => link.href));
+const metaLinks: FooterEntry[] = [
+  ...nav.items.flatMap((item) => item.children ?? []).map(toEntry),
+  ...footer.links.map(toEntry),
+].filter((link) => {
+  if (listedHrefs.has(link.href)) {
+    return false;
+  }
+  listedHrefs.add(link.href);
+  return true;
+});
+
+const columns: FooterColumn[] = [
+  { name: '站点页面', heading: '站点页', links: siteLinks },
+  { name: '元信息', heading: '元信息', links: metaLinks },
+].filter((column) => column.links.length > 0);
+---
+
+<footer class="footer theme-surface">
+  <div class="page-container footer-body">
+    <div class="footer-grid">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="/">{site.title}</a>
+        <p class="footer-tagline">{tagline}</p>
+      </div>
+
+      <div class="footer-columns">
+        {
+          columns.map((column) => (
+            <nav class="footer-column" aria-label={column.name}>
+              <p class="footer-column-title">{column.heading}</p>
+              <ul class="footer-link-list">
+                {column.links.map((link) => (
+                  <li>
+                    <a
+                      class="footer-link"
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      {
+        footer.showCopyright && (
+          <p class="footer-copyright">
+            <MetaLabel text={`© ${copyrightYears} ${site.author.name}`} />
+          </p>
+        )
+      }
+      <BackToTop />
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .footer-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+    padding-block: var(--space-12);
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    font-weight: 560;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .footer-tagline {
+    max-width: 32ch;
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .footer-column-title {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+  }
+
+  .footer-link-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .footer-link:hover {
+    color: var(--color-text);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block-start: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .footer-copyright {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: var(--space-12);
+    }
+  }
+</style>
