@@ -29,7 +29,12 @@ const posts = defineCollection({
       updatedDate: z.coerce.date().optional(),
       tags: z.array(z.string()).default([]),
       category: z.string().optional(),
+      // 文章首图：同时用于文章页头图与列表封面；public/ 路径或绝对 URL
       cover: z.string().optional(),
+      // 首图的无障碍描述；缺省回退文章标题
+      coverAlt: z.string().optional(),
+      // 单篇覆盖全局封面裁切方式（siteConfig.posts.cover.fit）
+      coverFit: z.enum(['cover', 'contain', 'fill']).optional(),
       draft: z.boolean().default(false),
       featured: z.boolean().default(false),
       comments: z.boolean().default(true),
