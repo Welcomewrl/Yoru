@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">液态玻璃背后的公式封面</title>
+  <desc id="cover-desc">深色背景上叠着半透明玻璃圆角面板，面板内是一条高斯衰减曲线与坐标网格。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#06070c" />
+      <stop offset="1" stop-color="#12162a" />
+    </linearGradient>
+    <radialGradient id="glow-accent" cx="0" cy="0" r="1" gradientTransform="translate(930 120) rotate(120) scale(520)">
+      <stop offset="0" stop-color="#8f7cf2" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#8f7cf2" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-primary" cx="0" cy="0" r="1" gradientTransform="translate(220 540) rotate(-40) scale(560)">
+      <stop offset="0" stop-color="#5b74e8" stop-opacity="0.4" />
+      <stop offset="1" stop-color="#5b74e8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="curve" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b74e8" stop-opacity="0.2" />
+      <stop offset="0.35" stop-color="#8f7cf2" stop-opacity="1" />
+      <stop offset="1" stop-color="#5b74e8" stop-opacity="0.3" />
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.04" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.09" />
+    </linearGradient>
+    <linearGradient id="glass-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.4" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.26" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#glow-accent)" />
+  <rect width="1200" height="630" fill="url(#glow-primary)" />
+
+  <g opacity="0.12" stroke="#cfd6e6" stroke-width="1">
+    <path d="M120 0V630M240 0V630M360 0V630M480 0V630M600 0V630M720 0V630M840 0V630M960 0V630M1080 0V630" />
+    <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200" />
+  </g>
+
+  <g>
+    <rect x="120" y="130" width="960" height="370" rx="36" fill="url(#glass)" stroke="url(#glass-edge)" stroke-width="1.5" />
+    <rect x="120" y="130" width="960" height="370" rx="36" fill="none" stroke="#5b74e8" stroke-opacity="0.18" stroke-width="10" />
+  </g>
+
+  <g>
+    <path d="M180 420C300 420 300 200 420 200C540 200 540 420 660 420C780 420 780 200 900 200C990 200 1020 320 1060 380" fill="none" stroke="url(#curve)" stroke-width="5" stroke-linecap="round" />
+    <path d="M180 420C300 420 300 200 420 200C540 200 540 420 660 420C780 420 780 200 900 200" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 18" />
+  </g>
+
+  <g fill="#8f7cf2">
+    <circle cx="420" cy="200" r="7" fill-opacity="0.9" />
+    <circle cx="900" cy="200" r="7" fill-opacity="0.9" />
+    <circle cx="180" cy="420" r="5" fill-opacity="0.6" />
+    <circle cx="660" cy="420" r="5" fill-opacity="0.6" />
+  </g>
+
+  <g stroke="#ffffff" stroke-opacity="0.22" stroke-width="1">
+    <path d="M180 470H1060" />
+  </g>
+  <g fill="#ffffff" fill-opacity="0.3">
+    <rect x="180" y="452" width="2" height="36" />
+    <rect x="399" y="452" width="2" height="36" />
+    <rect x="618" y="452" width="2" height="36" />
+    <rect x="837" y="452" width="2" height="36" />
+    <rect x="1058" y="452" width="2" height="36" />
+  </g>
+</svg>
