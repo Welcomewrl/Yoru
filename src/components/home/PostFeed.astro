@@ -1,14 +1,23 @@
 ---
 /**
- * PostFeed: the editorial list of the home page and the paginated pages
- * (docs/design-language.md §10.2). Cards are 20px apart; every second card is
- * levitated by --levitate, which PostCard applies itself from `index`.
+ * PostFeed: the editorial list of the home page, the list page and the taxonomy
+ * detail routes (docs/design-language.md §10.2, feature-spec §9).
  *
- * Scroll reveal comes from reveal.ts: each item carries `data-reveal`, so the
- * stagger is computed inside this list and nowhere else.
+ * Cards are 20px apart; every second card is levitated by --levitate, which
+ * PostCard applies itself from `index`. Scroll reveal comes from reveal.ts: each
+ * item carries `data-reveal`, so the stagger is computed inside this list and
+ * nowhere else.
+ *
+ * Long-list compensation: from 13 cards on, the feed also renders the floating
+ * BackToTop sheet (1.5 screens of scrolling, 44×44px), which is why no page has
+ * to add it by hand.
  */
 import type { PostEntry } from '../../lib/blog';
+import BackToTop from '../common/BackToTop.astro';
 import PostCard from '../post/PostCard.astro';
+
+/** Card count from which the feed counts as a long list. */
+const LONG_LIST_LENGTH = 12;
 
 interface Props {
   posts: PostEntry[];
@@ -23,13 +32,16 @@ const { posts, emptyText = '还没有文章。' } = Astro.props;
   posts.length === 0 ? (
     <p class="empty-state">{emptyText}</p>
   ) : (
-    <ul class="post-feed">
-      {posts.map((entry, index) => (
-        <li data-reveal>
-          <PostCard entry={entry} index={index} featured={index === 0 && entry.data.featured} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul class="post-feed">
+        {posts.map((entry, index) => (
+          <li data-reveal>
+            <PostCard entry={entry} index={index} featured={index === 0 && entry.data.featured} />
+          </li>
+        ))}
+      </ul>
+      {posts.length > LONG_LIST_LENGTH && <BackToTop variant="floating" threshold="viewport" />}
+    </>
   )
 }
 

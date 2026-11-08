@@ -1,18 +1,29 @@
 ---
 /**
  * BackToTop: 44×44 acrylic sheet button that returns to the top of the page
- * (docs/design-language.md §10.2).
+ * (docs/design-language.md §10.2, feature-spec §9).
  *
- * The behaviour is a small inline script with no third-party code: it stays
- * inert until the button is pressed and keeps the smooth scroll only when the
- * visitor has not asked for reduced motion.
+ * Two variants share one implementation:
+ * - `footer` — the small sheet in the footer row, shown after a short scroll;
+ * - `floating` — fixed to the bottom-right corner for long lists, shown only
+ *   after 1.5 screens so short pages never grow a stray button.
+ *
+ * The behaviour is one inline script with no third-party code: it wires every
+ * button on the page (a long list renders two), keeps the smooth scroll only
+ * when the visitor has not asked for reduced motion, and guards itself against
+ * running twice when both variants are present.
  */
 interface Props {
   /** Accessible label of the button. */
   label?: string;
+  /** `footer` = inline sheet, `floating` = fixed corner button. */
+  variant?: 'footer' | 'floating';
+  /** Scroll offset in px, or `viewport` for 1.5 screens. */
+  threshold?: number | 'viewport';
 }
 
-const { label = '回到顶部' } = Astro.props;
+const { label = '回到顶部', variant = 'footer', threshold = 320 } = Astro.props;
+const thresholdAttr = threshold === 'viewport' ? 'viewport' : String(threshold);
 ---
 
 <button
@@ -20,7 +31,10 @@ const { label = '回到顶部' } = Astro.props;
   class="back-to-top acrylic acrylic--interactive focus-ring"
   aria-label={label}
   data-back-to-top
+  data-variant={variant}
+  data-threshold={thresholdAttr}
   data-acrylic
+  data-magnet-depth="2"
 >
   <svg
     viewBox="0 0 20 20"
@@ -41,17 +55,33 @@ const { label = '回到顶部' } = Astro.props;
 
 <script is:inline>
   (function () {
-    var button = document.querySelector('[data-back-to-top]');
-    if (!button) {
+    // Two variants can render on one page; the first instance wires them all.
+    if (window.__yoruBackToTop) {
       return;
+    }
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-back-to-top]'));
+    if (!buttons.length) {
+      return;
+    }
+    window.__yoruBackToTop = true;
+
+    function thresholdFor(button) {
+      var value = button.getAttribute('data-threshold') || '320';
+      if (value === 'viewport') {
+        return Math.round(window.innerHeight * 1.5);
+      }
+      var parsed = Number.parseFloat(value);
+      return isFinite(parsed) ? parsed : 320;
     }
 
     // §12 "回到顶部按钮": fades in with an 8px rise once the page is scrolled.
-    var SHOW_OFFSET = 320;
     var frame = 0;
     function sync() {
       frame = 0;
-      button.setAttribute('data-visible', window.scrollY > SHOW_OFFSET ? 'true' : 'false');
+      var y = window.scrollY;
+      for (var i = 0; i < buttons.length; i += 1) {
+        buttons[i].setAttribute('data-visible', y > thresholdFor(buttons[i]) ? 'true' : 'false');
+      }
     }
     function schedule() {
       if (frame === 0) {
@@ -60,10 +90,13 @@ const { label = '回到顶部' } = Astro.props;
     }
     sync();
     window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
 
-    button.addEventListener('click', function () {
-      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
     });
   })();
 </script>
@@ -82,6 +115,14 @@ const { label = '回到顶部' } = Astro.props;
       color var(--chrome-motion-hover, 160ms) var(--ease-out),
       opacity var(--chrome-motion-backtop, 180ms) var(--ease-magnet, var(--ease-in-out)),
       transform var(--chrome-motion-backtop, 180ms) var(--ease-magnet, var(--ease-in-out));
+  }
+
+  /* Long lists get a fixed corner button instead of the footer sheet. */
+  .back-to-top[data-variant='floating'] {
+    position: fixed;
+    inset-block-end: max(var(--space-5), env(safe-area-inset-bottom, 0px));
+    inset-inline-end: var(--gutter);
+    z-index: var(--z-sticky);
   }
 
   /* Hidden until the page is scrolled: the sheet keeps its box, only the pose changes. */
