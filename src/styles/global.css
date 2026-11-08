@@ -415,12 +415,6 @@ samp {
   margin: 2.5em 0;
 }
 
-.prose .katex-display {
-  padding: 0.25rem 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
 /* Empty states: mono copy + link, never a large illustration (§10.4). */
 .empty-state {
   display: flex;
