@@ -19,10 +19,27 @@
   /* Navbar height (§6.1: 56–64px); full-bleed sections start at the viewport
    * top and every other page offsets its content by this value. */
   --nav-height: 64px;
-  /* Collapsed sheet (§5): max width, side inset and downward shift. */
+  /* Floating sheet (§12): max width, side inset (16px each side) and offset. */
   --nav-sheet-max-width: 60rem;
-  --nav-sheet-inset: var(--space-3);
+  --nav-sheet-inset: var(--space-4);
   --nav-sheet-drop: 10px;
+
+  /* §12 time scale. tokens.css owns the canonical scale; the fallbacks keep the
+   * chrome correct if a token is not defined yet, and the durations that are not
+   * part of the 1..5 scale live here next to their users (all values §12). */
+  --chrome-motion-focus: var(--motion-1, 120ms);
+  --chrome-motion-hover: var(--motion-2, 160ms);
+  --chrome-motion-expand: var(--motion-3, 200ms);
+  --chrome-motion-panel: var(--motion-4, 240ms);
+  --chrome-motion-nav: var(--motion-nav, 220ms);
+  --chrome-motion-dropdown-open: 180ms;
+  --chrome-motion-dropdown-close: 140ms;
+  --chrome-motion-drawer-open: 260ms;
+  --chrome-motion-drawer-close: 200ms;
+  --chrome-motion-tag: 140ms;
+  --chrome-motion-backtop: 180ms;
+  /* "离开 / 关闭" uses the magnetic easing, "进入 / 打开" uses ease-out (§13). */
+  --chrome-ease-magnet: var(--ease-magnet, var(--ease-in-out));
 }
 
 /* In-page anchors (TOC, headings) must clear the fixed bar. */
@@ -31,7 +48,7 @@ html {
 }
 
 /* ------------------------------------------------------------------ */
-/* Shell + collapsing sheet (§5 "导航收拢")                            */
+/* Shell: hero overlay bar ↔ floating sheet (§12 导航)                 */
 /* ------------------------------------------------------------------ */
 
 .nav-shell {
@@ -47,15 +64,10 @@ html {
 .nav-bar {
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: var(--layout-max);
+  width: min(var(--nav-sheet-max-width), calc(100% - 2 * var(--nav-sheet-inset)));
   margin-inline: auto;
   border-radius: var(--radius-raised);
-  transform: translate3d(0, 0, 0);
-  transition:
-    width var(--motion-nav) var(--ease-out),
-    max-width var(--motion-nav) var(--ease-out),
-    transform var(--motion-nav) var(--ease-out);
+  transform: translate3d(0, var(--nav-sheet-drop), 0);
   pointer-events: auto;
 }
 
@@ -74,19 +86,64 @@ html {
    * `backdrop-filter` + `-webkit-backdrop-filter` pair into the prefixed one
    * alone, which would silently drop the blur in Firefox. */
   backdrop-filter: blur(var(--titlebar-blur)) saturate(var(--sheet-saturate));
-  opacity: 0;
-  transition: opacity var(--motion-nav) var(--ease-out);
+  opacity: 1;
+  transition: opacity var(--chrome-motion-nav) var(--ease-out);
   pointer-events: none;
 }
 
-[data-collapsed='true'] .nav-bar {
-  width: calc(100% - 2 * var(--nav-sheet-inset));
-  max-width: var(--nav-sheet-max-width);
-  transform: translate3d(0, var(--nav-sheet-drop), 0);
+/* Overlay state (hero page, hero in view): the bar belongs to the page flow at
+ * the very top and scrolls away with the hero — it never collapses. */
+.nav-shell[data-nav-state='overlay'],
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] {
+  position: absolute;
 }
 
-[data-collapsed='true'] .nav-bar::before {
-  opacity: 1;
+.nav-shell[data-nav-state='overlay'] .nav-bar,
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar {
+  width: 100%;
+  max-width: var(--layout-max);
+  border-radius: 0;
+  transform: none;
+}
+
+.nav-shell[data-nav-state='overlay'] .nav-bar::before,
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar::before {
+  opacity: 0;
+}
+
+/* Floating state: fixed, centred sheet that slides in once the hero is gone. */
+.nav-shell[data-nav-state='floating'] .nav-bar {
+  animation: nav-float-in var(--chrome-motion-nav) var(--ease-out) both;
+}
+
+/* Leaving the floating state: magnetic easing, then the bar returns to overlay. */
+.nav-shell[data-nav-state='hiding'] .nav-bar {
+  animation: nav-float-out var(--chrome-motion-nav) var(--chrome-ease-magnet) both;
+  pointer-events: none;
+}
+
+@keyframes nav-float-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, var(--nav-sheet-drop), 0);
+  }
+}
+
+@keyframes nav-float-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, var(--nav-sheet-drop), 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
 }
 
 .nav-inner {
@@ -161,13 +218,18 @@ html {
   line-height: 1;
   letter-spacing: -0.01em;
   cursor: pointer;
+  /* The base rule is the state we return to, so it carries the magnetic curve;
+   * :hover below carries ease-out for the approach (§13). */
   transition:
-    color var(--motion-fast) var(--ease-out),
-    background-color var(--motion-fast) var(--ease-out);
+    color var(--chrome-motion-hover) var(--chrome-ease-magnet),
+    background-color var(--chrome-motion-hover) var(--chrome-ease-magnet);
 }
 
 .nav-link:hover {
   color: var(--titlebar-text);
+  transition:
+    color var(--chrome-motion-hover) var(--ease-out),
+    background-color var(--chrome-motion-hover) var(--ease-out);
 }
 
 /* Current route: primary tint fill + primary text, no underline stacking. */
@@ -211,7 +273,13 @@ html {
   max-width: 16rem;
   padding: var(--space-2);
   border-radius: var(--radius-dropdown);
-  animation: nav-menu-in var(--motion-fast) var(--ease-out) both;
+  animation: nav-menu-in var(--chrome-motion-dropdown-open) var(--ease-out) both;
+}
+
+/* Magnetic exit (§12: 180ms in, 140ms out); the island unmounts after 140ms. */
+.nav-dropdown .nav-dropdown-panel[data-closing='true'] {
+  animation: nav-menu-out var(--chrome-motion-dropdown-close) var(--chrome-ease-magnet) both;
+  pointer-events: none;
 }
 
 .nav-dropdown[data-variant='custom'] .nav-dropdown-panel {
@@ -235,14 +303,17 @@ html {
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition:
-    color var(--motion-fast) var(--ease-out),
-    background-color var(--motion-fast) var(--ease-out);
+    color var(--chrome-motion-hover) var(--chrome-ease-magnet),
+    background-color var(--chrome-motion-hover) var(--chrome-ease-magnet);
 }
 
 .nav-menu-item:hover,
 .nav-menu-item:focus-visible {
   background-color: var(--color-primary-soft);
   color: var(--titlebar-text);
+  transition:
+    color var(--chrome-motion-hover) var(--ease-out),
+    background-color var(--chrome-motion-hover) var(--ease-out);
 }
 
 .nav-menu-item[data-active='true'] {
@@ -295,7 +366,12 @@ html {
   inset: 0;
   z-index: var(--z-overlay);
   background-color: color-mix(in srgb, var(--color-bg) 46%, transparent);
-  animation: nav-scrim-in var(--motion-fast) var(--ease-out) both;
+  animation: nav-scrim-in var(--chrome-motion-drawer-open) var(--ease-out) both;
+}
+
+/* Closing plays the magnetic exit before the island unmounts (§12: 260/200ms). */
+.nav-drawer-scrim[data-closing='true'] {
+  animation: nav-scrim-out var(--chrome-motion-drawer-close) var(--chrome-ease-magnet) both;
 }
 
 .nav-drawer .nav-drawer-panel {
@@ -310,7 +386,12 @@ html {
   /* Anchored right, so the inner (left) edge is the rounded one. */
   border-radius: var(--radius-raised) 0 0 var(--radius-raised);
   overflow: hidden auto;
-  animation: nav-drawer-in var(--motion-nav) var(--ease-out) both;
+  animation: nav-drawer-in var(--chrome-motion-drawer-open) var(--ease-out) both;
+}
+
+.nav-drawer .nav-drawer-panel[data-closing='true'] {
+  animation: nav-drawer-out var(--chrome-motion-drawer-close) var(--chrome-ease-magnet) both;
+  pointer-events: none;
 }
 
 .nav-drawer-head {
@@ -453,12 +534,24 @@ body,
 @keyframes nav-menu-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.985);
+    transform: translate3d(0, -6px, 0) scale(0.98);
   }
 
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nav-menu-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
   }
 }
 
@@ -472,15 +565,37 @@ body,
   }
 }
 
+@keyframes nav-scrim-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes nav-drawer-in {
   from {
     opacity: 0;
-    transform: translate3d(12px, 0, 0);
+    transform: translate3d(100%, 0, 0);
   }
 
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nav-drawer-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
   }
 }
 

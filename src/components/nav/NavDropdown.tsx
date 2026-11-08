@@ -34,8 +34,12 @@ export interface NavDropdownProps {
   variant: 'custom' | 'more';
 }
 
+/** Exit animation length; must match `.nav-dropdown-panel[data-closing]` (§12). */
+const CLOSE_DURATION = 140;
+
 export default function NavDropdown({ label, items, variant }: NavDropdownProps): ReactElement {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const panelId = `nav-menu-${useId()}`;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -44,6 +48,7 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
   // Rows only exist after the panel has rendered, so an arrow-key open records
   // the row to focus and the open effect applies it on the next paint.
   const pendingFocus = useRef<number | null>(null);
+  const closeTimer = useRef(0);
 
   const itemCount = items.length;
   // The trigger is highlighted when the current route is inside this group.
@@ -57,12 +62,26 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
     itemRefs.current[next]?.focus();
   }, [itemCount]);
 
+  const openMenu = useCallback((): void => {
+    window.clearTimeout(closeTimer.current);
+    setClosing(false);
+    setOpen(true);
+  }, []);
+
+  /** Closing plays the 140ms magnetic exit before the panel unmounts (§12). */
   const closeMenu = useCallback((restoreFocus: boolean): void => {
-    setOpen(false);
+    setClosing(true);
     if (restoreFocus) {
       triggerRef.current?.focus();
     }
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, CLOSE_DURATION);
   }, []);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const onTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
     if (open || itemCount === 0) {
@@ -71,13 +90,13 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       pendingFocus.current = 0;
-      setOpen(true);
+      openMenu();
       return;
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       pendingFocus.current = itemCount - 1;
-      setOpen(true);
+      openMenu();
     }
   };
 
@@ -154,10 +173,16 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
         type="button"
         className="nav-link nav-dropdown-trigger"
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={open && !closing}
         aria-controls={panelId}
         data-active={active ? 'true' : undefined}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (open) {
+            closeMenu(false);
+          } else {
+            openMenu();
+          }
+        }}
         onKeyDown={onTriggerKeyDown}
       >
         <span>{label}</span>
@@ -171,6 +196,7 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
           className="acrylic acrylic--raised nav-dropdown-panel"
           role="menu"
           aria-label={label}
+          data-closing={closing ? 'true' : undefined}
         >
           {items.map((item, index) => (
             <a
@@ -187,7 +213,7 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
               aria-current={item.active ? 'page' : undefined}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
-              onClick={() => setOpen(false)}
+              onClick={() => closeMenu(false)}
             >
               <span>{item.label}</span>
               {item.external && <ExternalIcon />}

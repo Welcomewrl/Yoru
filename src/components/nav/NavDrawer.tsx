@@ -25,24 +25,39 @@ export interface NavDrawerProps {
   items: NavEntry[];
 }
 
+/** Exit animation length; must match `.nav-drawer-panel[data-closing]` (§12). */
+const CLOSE_DURATION = 200;
+
 export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelId = `nav-drawer-${useId()}`;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const closeTimer = useRef(0);
 
+  /** Closing slides the panel and scrim out (200ms) before the island unmounts. */
   const closeDrawer = useCallback((restoreFocus: boolean): void => {
-    setOpen(false);
+    setClosing(true);
     if (restoreFocus) {
       triggerRef.current?.focus();
     }
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, CLOSE_DURATION);
   }, []);
 
   const openDrawer = useCallback((): void => {
+    window.clearTimeout(closeTimer.current);
+    setClosing(false);
     setExpanded(null);
     setOpen(true);
   }, []);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     if (!open) {
@@ -120,7 +135,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
         type="button"
         className="nav-drawer-trigger"
         aria-label="打开导航菜单"
-        aria-expanded={open}
+        aria-expanded={open && !closing}
         aria-controls={panelId}
         onClick={openDrawer}
       >
@@ -129,7 +144,12 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
 
       {open && (
         <>
-          <div className="nav-drawer-scrim" aria-hidden="true" onClick={() => closeDrawer(true)} />
+          <div
+            className="nav-drawer-scrim"
+            aria-hidden="true"
+            data-closing={closing ? 'true' : undefined}
+            onClick={() => closeDrawer(true)}
+          />
           <div
             id={panelId}
             ref={panelRef}
@@ -137,6 +157,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
             role="dialog"
             aria-modal="true"
             aria-label="导航菜单"
+            data-closing={closing ? 'true' : undefined}
           >
             <div className="nav-drawer-head">
               <span className="nav-drawer-title">菜单</span>

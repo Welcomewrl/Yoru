@@ -22,7 +22,7 @@ const classes = ['tag', `tag--${size}`].join(' ');
 
 {
   href ? (
-    <a class={classes} href={href}>
+    <a class={classes} href={href} data-acrylic>
       {text}
       {count !== undefined && <span class="tag-count">{count}</span>}
     </a>
@@ -46,9 +46,10 @@ const classes = ['tag', `tag--${size}`].join(' ');
     color: var(--color-text-soft);
     font-size: var(--text-xs);
     line-height: 1;
+    /* Leaving uses the magnetic curve, hover/enter uses ease-out (§12/§13). */
     transition:
-      color var(--motion-fast) var(--ease-out),
-      border-color var(--motion-fast) var(--ease-out);
+      color var(--chrome-motion-tag, 140ms) var(--ease-magnet, var(--ease-in-out)),
+      border-color var(--chrome-motion-tag, 140ms) var(--ease-magnet, var(--ease-in-out));
   }
 
   .tag--sm {
@@ -64,6 +65,9 @@ const classes = ['tag', `tag--${size}`].join(' ');
   .tag:hover {
     border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
     color: var(--color-primary);
+    transition:
+      color var(--chrome-motion-tag, 140ms) var(--ease-out),
+      border-color var(--chrome-motion-tag, 140ms) var(--ease-out);
   }
 
   .tag-count {
