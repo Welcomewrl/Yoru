@@ -368,6 +368,21 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 
 ---
 
+## 13.5 收尾修复记录（2026-11-08，交接前最后一轮）
+
+| 修复 | 细节 |
+|---|---|
+| `node_modules` 被清空 | 重新 `npm install`（530 包）；dev 报 `@astrojs/react/server.js` 缺失即此原因 |
+| 4 个 TS 错误 | `code-block.ts` 的 hast `raw` 节点 + `className` 收窄；用 `rawNode()` 与 `as unknown as ElementContent` 修掉 |
+| 卡片黑白边 | `.acrylic` 收敛为单条 `edge-soft 70%` 发丝线，删纯白 inset 顶线；`PostCard` 去掉 `data-acrylic-surface`、封面内环、静态 `will-change`；surface `:has` 反射改为 5% 主色 shadow |
+| Hero 导航透明 | overlay 态去掉 sheet/边框/阴影/blur 与激活胶囊，改为白字 + 2px 发丝下划线；图标按钮透明；hover 才出现 10% 白底 |
+| 下拉面板"实心板" | `NavDropdown` 改 `createPortal(document.body)` + fixed 坐标（trigger rect；scroll/resize rAF 更新）；over hero 用深色玻璃（`--color-overlay` 58% + 模糊 + 浅色文字），不再被 transformed nav 截断 backdrop |
+| 文章点不开（关键 bug） | 引擎对 `[data-acrylic]` 调 `setPointerCapture` 会吞掉卡片 click；已移除 capture，按压状态改由 document 级 `pointerup` 收尾。CDP 实测卡片点击可跳转文章 |
+| 滚回顶部导航消失 | `Navbar` 的 sync 在 `hiding` 状态仍 `clearTimeout`，每次滚动取消切换；改为只有 `floating` 才启动退出计时。CDP 实测回顶后 `state=overlay`、可见 |
+| 浮动导航"白条" | `theme.titleBar.opacity` 0.72→0.55、`blur` 14→18px；`.nav-bar::before` 顶线纯白→32% |
+
+截图：`docs/screenshots/hero-nav-transparent.png`、`hero-dropdown-portal.png`、`article-floating-nav.png`。
+
 ## 14. 当前完成度矩阵
 
 | 模块 | 状态 | 证据/文件 |
@@ -387,8 +402,8 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 | SEO（sitemap/RSS/robots/WebSite JSON-LD/theme-color） | ✅（文章 JSON-LD 缺） | `rss.xml.ts`、`robots.txt.ts`、`astro.config.ts` |
 | 文章级多语言 + hreflang + 切换器 | ✅ | `[lang]/posts/[slug].astro`、`LanguageSwitch` |
 | i18n 字典 | ✅ | `src/i18n/*` |
-| 叠色 tint 模型 + hover 颜色平滑 | 🟡 部分 | 黑白边已修；`--sheet-tint`/压力平滑未做 |
-| 下拉面板 portal 玻璃化 | ❌ | `NavDropdown.tsx` 仍在导航内 |
+| 叠色 tint 模型 + hover 颜色平滑 | 🟡 部分 | 黑白边已修；`--sheet-tint`/压力弹簧平滑未做 |
+| 下拉面板 portal 玻璃化 | ✅ | portal + hero 深色玻璃；见 §13.5 |
 | 阅读进度/相关文章/分享 | ❌ | 无组件 |
 | i18n 全站接线 + 无障碍加固 | ❌ | 仅 LanguageSwitch 使用字典 |
 | QA 报告（12 项 + 截图证据） | ❌ | `scripts/qa/audit.mjs` 已有，报告未产出 |
@@ -407,10 +422,8 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 - 内容：`Article`/`BlogPosting`（headline/description/datePublished/dateModified/author/url/mainEntityOfPage/image/inLanguage）+ `BreadcrumbList`（首页 → 文章列表 → 标题）；模板页 `WebPage` + Breadcrumb；每页一个 JSON-LD 数组。
 - 验收：每页 JSON-LD `JSON.parse` 成功、WebSite 仅一份、Article 日期格式 ISO。
 
-**D3 下拉面板 portal + 玻璃材质**
-- 文件：`NavDropdown.tsx`、`chrome.css`。
-- 原因：面板在 transformed `.nav-shell` 内，backdrop-filter 采不到 Hero。改为 `createPortal(document.body)` + fixed 坐标（trigger rect；scroll/resize rAF 更新；custom 左对齐 / more 右对齐）；材质 `--sheet-fill-raised` + blur 20px saturate 130% + 3% tint + 单条发丝线 + `--shadow-float`；reduced-transparency 退回不透明。
-- 验收：Hero 上打开面板能透出背景模糊色、无白圈、键盘/aria 回归。
+**D3 下拉面板 portal + 玻璃材质（已完成 2026-11-08）**
+- 实现见 §13.5：`createPortal(document.body)` + fixed 坐标 + hero 媒体上深色玻璃；后续只需明暗/移动端回归。
 
 **D4 叠色 tint 模型 + hover 颜色平滑**
 - 文件：`tokens.css`（`--sheet-tint`、`--sheet-tint-strong`）、`global.css`（填充叠加 tint）、`acrylic.ts`（`--magnet-pressure/transmit/sink` 与倾斜共用 follow 弹簧）。
@@ -457,6 +470,8 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 - **时区**：日期以 UTC 解析，避免本地时区漂移。
 - **页面保留路径**：新增页面文件夹不要与 `/page`、`/posts`、`/tags`、`/categories`、`/search`、`/en` 等冲突。
 - **i18n 未知语言**：`resolveLang` 回退 zh-CN；文章目录里的未配置语言会在构建期报错。
+- **不要对 `[data-acrylic]` 调 `setPointerCapture`**：会把卡片/链接的合成 click 目标改成捕获元素，导致"文章点不开"。按压状态用 document 级 `pointerup` 收尾即可（已修复）。
+- **Navbar 状态机**：`hiding` 状态下不要 `clearTimeout`，否则每次滚动都会取消"回到 overlay"的定时器，滚回顶部后导航不可见（已修复）。
 - **dev 与 build 并发**：共享 `.astro` 缓存可能瞬时抖动，重跑即可；截图前先等 build 完成（曾出现截图时资源缺失的假象）。
 - **无头截图**：需要可用环境启动 Edge；用独立 `--user-data-dir=.tmp/...`；截前等 `readyState/fonts/images`，否则会截到入场动画中间帧。
 
