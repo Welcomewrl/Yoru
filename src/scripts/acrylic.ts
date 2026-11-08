@@ -343,24 +343,6 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
     releaseAll();
   }
 
-  function capturePointer(element: HTMLElement, pointerId: number): void {
-    try {
-      element.setPointerCapture(pointerId);
-    } catch {
-      // The pointer may already be released; the press spring still works.
-    }
-  }
-
-  function releaseCapture(element: HTMLElement, pointerId: number): void {
-    try {
-      if (element.hasPointerCapture(pointerId)) {
-        element.releasePointerCapture(pointerId);
-      }
-    } catch {
-      // Capture may be gone already; nothing to clean up.
-    }
-  }
-
   function onPointerMove(event: PointerEvent): void {
     pointerX = event.clientX;
     pointerY = event.clientY;
@@ -399,7 +381,6 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
       return;
     }
     pressedSheet = sheet;
-    capturePointer(sheet, event.pointerId);
     if (fieldEnabled) {
       activate(sheet);
       updateFieldTarget(sheet, event.clientX, event.clientY);
@@ -412,7 +393,6 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
     if (!sheet) {
       return;
     }
-    releaseCapture(sheet, event.pointerId);
     pressedSheet = null;
     setPress(sheet, 0);
     deactivateActive();
