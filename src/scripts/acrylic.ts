@@ -118,45 +118,57 @@ export function initAcrylic(doc: Document = document, options: AcrylicEngineOpti
   }
 
   /**
-   * Resolve the hover field (§13.2/§0 v3) from the smoothed pointer position:
+   * Resolve the hover field (§13.2/§0 v3/§13.4) from the smoothed pointer
+   * position:
    * d = |p|, P = .45 + .55(1 - d), depth D = 3.2px * P * d,
    * tilt = atan(D / (0.5 * min(w, h))) capped per element kind,
    * sink = .6px * P, transmit = D / 1.4px.
+   *
    * The tilt is derived from the element size so small buttons and wide cards
-   * share the same perceivable edge displacement instead of a fixed angle.
-   * Press is independent and composed in CSS.
+   * share the same perceivable edge displacement. Nested/compact controls tilt
+   * less through --magnet-gain (depth 2 = .6, depth 3 = .5, deeper = .4), and
+   * the outputs are quantised (0.05deg / 0.1px) so no sub-pixel jitter reaches
+   * the compositor. Press is independent and composed in CSS.
    */
   function writeField(element: HTMLElement, state: SheetState): void {
     const d = Math.min(Math.hypot(state.fx, state.fy), 1);
     const pressure = 0.45 + 0.55 * (1 - d);
     const isCard = element.getAttribute('data-magnet') === 'card';
+    const depth = Number.parseInt(element.getAttribute('data-magnet-depth') ?? '1', 10);
+    // Depth attenuation (§13.4): nested controls tilt less, containers never tilt.
+    const gain = depth >= 4 ? 0.4 : depth === 3 ? 0.5 : depth === 2 ? 0.6 : 1;
     const rect = element.getBoundingClientRect();
     const half = Math.max(0.5 * Math.min(rect.width, rect.height), 1);
-    const depth = depthBase * pressure * d;
+    const depthPx = depthBase * pressure * d;
     const tiltCap = isCard ? cardTiltCap : baseTiltCap;
-    const tiltMagnitude = Math.min((Math.atan2(depth, half) * 180) / Math.PI, tiltCap);
+    const rawTilt = Math.min((Math.atan2(depthPx, half) * 180) / Math.PI, tiltCap) * gain;
+    const tiltMagnitude = Math.round(rawTilt * 20) / 20;
     const unitX = d > 0 ? state.fx / d : 0;
     const unitY = d > 0 ? state.fy / d : 0;
-    const sink = sinkBase * pressure;
-    const transmit = Math.min(Math.max(depth / depthMax, 0), 1);
+    const sink = Math.round(sinkBase * pressure * 10) / 10;
+    const transmit = Math.min(Math.max(depthPx / depthMax, 0), 1);
     const angle = (Math.atan2(state.fy, state.fx) * 180) / Math.PI;
 
+    element.style.willChange = 'transform';
     element.style.setProperty('--px', state.fx.toFixed(3));
     element.style.setProperty('--py', state.fy.toFixed(3));
     element.style.setProperty('--magnet', ((1 - d) ** 2).toFixed(3));
     element.style.setProperty('--magnet-pressure', pressure.toFixed(3));
+    element.style.setProperty('--magnet-gain', gain.toFixed(2));
     element.style.setProperty('--magnet-tilt-x', `${(-tiltMagnitude * unitY).toFixed(3)}deg`);
     element.style.setProperty('--magnet-tilt-y', `${(tiltMagnitude * unitX).toFixed(3)}deg`);
-    element.style.setProperty('--magnet-sink', `${sink.toFixed(3)}px`);
+    element.style.setProperty('--magnet-sink', `${sink.toFixed(1)}px`);
     element.style.setProperty('--magnet-transmit', transmit.toFixed(3));
     element.style.setProperty('--magnet-angle', `${angle.toFixed(2)}deg`);
   }
 
   function resetField(element: HTMLElement): void {
+    element.style.willChange = '';
     element.style.setProperty('--px', '0');
     element.style.setProperty('--py', '0');
     element.style.setProperty('--magnet', '0');
     element.style.setProperty('--magnet-pressure', '0');
+    element.style.setProperty('--magnet-gain', '0');
     element.style.setProperty('--magnet-tilt-x', '0deg');
     element.style.setProperty('--magnet-tilt-y', '0deg');
     element.style.setProperty('--magnet-sink', '0px');

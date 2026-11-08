@@ -217,7 +217,8 @@ samp {
     color-mix(
         in srgb,
         var(--color-surface) calc(
-            var(--sheet-alpha) * (1 - 0.05 * var(--magnet-pressure, 0)) * (1 - 0.09 * var(--press)) * 100%
+            var(--sheet-alpha) *
+              (1 - min(0.15, 0.09 * var(--magnet-pressure, 0) + 0.09 * var(--press))) * 100%
           ),
         transparent
       )
@@ -232,7 +233,23 @@ samp {
   transform-origin: center;
   border-color: color-mix(in srgb, var(--color-edge-soft) calc(100% - var(--magnet) * 55%), var(--color-edge));
   transition: border-color var(--motion-base) var(--ease-out);
-  will-change: transform;
+}
+
+/* §13.4 single pivot: a translucent surface hosts child sheets but never
+ * transforms; it only reflects the active child through its border. */
+[data-acrylic-surface] {
+  transform: none;
+}
+
+[data-acrylic-surface]:has([data-acrylic]:hover) {
+  --child-active: 1;
+  border-color: color-mix(in srgb, var(--color-edge-soft) 60%, var(--color-primary));
+}
+
+/* Nested sheets cannot use backdrop-filter inside a transformed container
+ * (compositor artefacts); they read the parent's colour instead. */
+[data-acrylic] [data-acrylic] {
+  backdrop-filter: none;
 }
 
 @media (hover: hover) {
