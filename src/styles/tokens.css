@@ -50,7 +50,7 @@
   --color-line: color-mix(in srgb, #141821 10%, transparent);
   --color-surface: #ffffff;
   --color-edge: #ffffff;
-  --color-edge-soft: color-mix(in srgb, #141821 10%, transparent);
+  --color-edge-soft: color-mix(in srgb, #141821 12%, transparent);
   --color-shadow: #0a1020;
   --color-titlebar-bg: #ffffff;
   --color-titlebar-text: #141821;
@@ -71,8 +71,8 @@
   --sheet-blur: 14px;
   --sheet-blur-raised: 18px;
   --sheet-saturate: 128%;
-  --sheet-alpha: 0.52;
-  --sheet-alpha-raised: 0.66;
+  --sheet-alpha: 0.46;
+  --sheet-alpha-raised: 0.58;
   --sheet-fill: color-mix(in srgb, var(--color-surface) calc(var(--sheet-alpha) * 100%), transparent);
   --sheet-fill-raised: color-mix(in srgb, var(--color-surface) calc(var(--sheet-alpha-raised) * 100%), transparent);
   --sheet-press-mix: 16%;
@@ -103,25 +103,45 @@
   --space-12: 48px;
   --levitate: 5px;
 
-  /* --- motion (§5) --- */
-  --motion-fast: 160ms;
-  --motion-base: 200ms;
-  --motion-nav: 220ms;
-  --motion-release: 240ms;
+  /* --- motion scale (§12): one source, legacy names are aliases --- */
+  --motion-1: 120ms;
+  --motion-2: 160ms;
+  --motion-3: 200ms;
+  --motion-4: 240ms;
+  --motion-5: 280ms;
+  --motion-enter: 560ms;
+  --motion-fast: var(--motion-2);
+  --motion-base: var(--motion-3);
+  --motion-nav: var(--motion-4);
+  --motion-release: var(--motion-4);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-magnet: cubic-bezier(0.55, 0, 0.85, 0.2);
 
-  /* spring physics (acrylic engine) */
+  /* spring physics (acrylic engine): press and release use separate constants */
   --spring-stiffness: 520;
-  --spring-damping: 39;
-  --press-scale: 0.985;
-  --press-sink: 0.8px;
-  --press-tilt: 0.25deg;
-  --hover-lift: -1px;
+  --spring-damping: 43;
+  --spring-press-stiffness: 700;
+  --spring-press-damping: 42;
+  --magnet-smooth-stiffness: 700;
+  --magnet-smooth-damping: 42;
+  --press-scale: 0.992;
+  --press-sink: 1.6px;
+  --press-tilt: 0deg;
+  --hover-lift: -0.5px;
 
-  /* pointer glow */
-  --glow-size: 180px;
-  --glow-tint: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  /* magnetic field (§0 v3): pivot tilt derived from the element size */
+  --magnet-perspective: 800px;
+  --magnet-tilt: 4deg;
+  --magnet-tilt-card: 1.5deg;
+  --magnet-depth: 3.2px;
+  --magnet-depth-max: 1.4px;
+  --magnet-sink: 0.6px;
+  --magnet-transmit: 0;
+
+  /* pointer light (panel-level only; interactive sheets use the magnet) */
+  --glow-size: 140px;
+  --glow-tint: color-mix(in srgb, var(--color-primary) 8%, transparent);
 
   /* --- typography (§10.1) --- */
   --font-sans: 'Inter var', 'Inter', 'SF Pro Text', -apple-system, 'Segoe UI', 'Noto Sans SC', 'PingFang SC',
@@ -160,6 +180,7 @@
 
   /* --- hero media window (§6.7) --- */
   --hero-ambient-color: #000;
+  --color-on-overlay: #f7f9ff;
   --shadow-text-hero: 0 1px 2px color-mix(in srgb, #000 45%, transparent),
     0 12px 40px color-mix(in srgb, #000 40%, transparent);
   --gradient-ambient: linear-gradient(
@@ -197,7 +218,7 @@
   --color-line: color-mix(in srgb, #ffffff 10%, transparent);
   --color-surface: #1a1f28;
   --color-edge: #ffffff;
-  --color-edge-soft: color-mix(in srgb, #ffffff 9%, transparent);
+  --color-edge-soft: color-mix(in srgb, #ffffff 12%, transparent);
   --color-shadow: #000000;
   --color-titlebar-bg: #161b23;
   --color-titlebar-text: #eef1f6;
@@ -207,11 +228,14 @@
   --color-accent: #b39cff;
 
   /* --- acrylic sheets (dark) --- */
-  --sheet-alpha: 0.46;
-  --sheet-alpha-raised: 0.6;
+  --sheet-alpha: 0.4;
+  --sheet-alpha-raised: 0.52;
 
   /* --- prose surfaces (dark) --- */
   --color-code-bg: color-mix(in srgb, var(--color-text) 6%, transparent);
+
+  /* --- hero media window (dark) --- */
+  --color-on-overlay: #f4f7ff;
 }
 
 /* Reduced motion: collapse every token-driven transition to an instant change. */
@@ -221,6 +245,20 @@
     --motion-base: 1ms;
     --motion-nav: 1ms;
     --motion-release: 1ms;
+    --magnet-tilt: 0deg;
+    --magnet-tilt-card: 0deg;
+    --magnet-transmit: 0;
+  }
+}
+
+/* Touch: no tilt or levitation; the press spring (scale + sink) stays. */
+@media (hover: none) {
+  :root {
+    --press-tilt: 0deg;
+    --hover-lift: 0px;
+    --magnet-tilt: 0deg;
+    --magnet-tilt-card: 0deg;
+    --magnet-transmit: 0;
   }
 }
 
