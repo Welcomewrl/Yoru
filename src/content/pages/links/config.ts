@@ -14,6 +14,16 @@ export default definePageConfig({
   template: 'links',
   title: '友链',
   description: '一些同样在深夜里写东西的站点与工具。',
+  // 页面导航元数据（示例，默认关闭）：
+  // 「页面存在 ≠ 导航可见」——不声明 nav 的页面只生成路由，不参与导航自动合并。
+  // 取消下面一行即可让本页自动进入导航（由 t18 合并，siteConfig.nav.items 里的
+  // 显式条目优先、同 href 的页面项会被跳过）：
+  // nav: { label: '友链', order: 30 },
+  //
+  // 字段含义：
+  // - label：导航文案，缺省用本页 title（这里是「友链」）；
+  // - order：排序权重，升序，缺省 100（同权重按路径排序，构建结果稳定）；
+  // - hidden：true 时排除出自动合并，页面仍可访问，也可手动写进 nav.items。
   hero: {
     media: { type: 'image', src: '/images/hero/demo-photo.jpg' },
     subtitle: '一路同行的人们。',

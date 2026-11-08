@@ -64,6 +64,29 @@ export interface PageHeroConfig {
 }
 
 /**
+ * 页面导航元数据（t18 自动合并导航的输入）。
+ *
+ * 「页面存在 ≠ 导航可见」：页面文件夹只负责生成路由；是否出现在导航里、以什么
+ * 文案与顺序出现，由这里声明。t18 会把所有页面的 nav 元数据与
+ * `siteConfig.nav.items` 合并：显式写进 `nav.items` 的条目优先，同 href 的页面项
+ * 跳过；`hidden` 只影响自动合并，手动写进 `nav.items` 仍然可见。
+ */
+export interface PageNavConfig {
+  /** 导航文案；缺省用页面 title（含 config.title 覆盖与模板默认标题）。 */
+  label?: string;
+  /**
+   * 排序权重，升序排列；缺省 100。
+   * 同权重按页面路径排序，保证不同机器上的构建结果一致。
+   */
+  order?: number;
+  /**
+   * 是否排除出自动合并；缺省 false。
+   * 为 true 时页面照常生成路由，但不会自动进入导航，仍可手动写进 nav.items。
+   */
+  hidden?: boolean;
+}
+
+/**
  * Page-level configuration written in `src/content/pages/<folder>/config.ts`.
  *
  * Every field is optional: a folder that only contains `content.md` still
@@ -87,6 +110,8 @@ export interface PageConfig {
   slug?: string;
   /** Page-level hero (compact banner); omitted = standard page header. */
   hero?: PageHeroConfig;
+  /** 页面导航元数据；不声明则不参与自动合并（feature-spec §8 的「页面存在 ≠ 导航可见」）。 */
+  nav?: PageNavConfig;
   /** Friend links for the `links` template. */
   links?: FriendLink[];
   /** Mono kicker above the title; omitted = template default kicker. */
@@ -369,6 +394,38 @@ export interface ResolvedPageHero {
   subtitle: string;
 }
 
+/** 解析后的导航元数据：默认值已补齐（label=title、order=100、hidden=false）。 */
+export interface ResolvedPageNav {
+  /** 导航文案，t18 直接用作 NavItem.label。 */
+  label: string;
+  /** 排序权重，升序；同权重按路径排序。 */
+  order: number;
+  /** 是否排除出自动合并（页面本身照常可达）。 */
+  hidden: boolean;
+}
+
+/** 未声明 order 的页面使用的默认权重。 */
+export const DEFAULT_PAGE_NAV_ORDER = 100;
+
+/**
+ * t18 自动合并导航的一行：页面身份 + 已补齐默认值的导航元数据。
+ *
+ * 只有**声明了 `nav`** 的页面才会出现在 {@link getPageNavItems} 里；
+ * 手动写进 `siteConfig.nav.items` 的条目不受此列表影响。
+ */
+export interface PageNavItem extends ResolvedPageNav {
+  slug: string;
+  path: string;
+  /** 页面标题（config.title 覆盖后），label 缺省时与它相同。 */
+  title: string;
+}
+
+/** {@link getPageNavItems} 的查询参数。 */
+export interface PageNavQuery {
+  /** 是否带出 `hidden: true` 的页面；默认 false（自动合并只需可见项）。 */
+  includeHidden?: boolean;
+}
+
 /** A page ready to render: config merged with `siteConfig` defaults. */
 export interface ResolvedPageConfig {
   slug: string;
@@ -381,6 +438,8 @@ export interface ResolvedPageConfig {
   iconName: string;
   /** Banner model, or `null` for the standard page header. */
   hero: ResolvedPageHero | null;
+  /** 导航元数据；页面未声明 `nav` 时为 `null`（该页面不参与自动合并）。 */
+  nav: ResolvedPageNav | null;
   links: FriendLink[];
   /** Raw Markdown body; render it with {@link renderPageContent}. */
   content: string;
@@ -402,6 +461,77 @@ function toBannerMedia(media: HeroMedia): HeroMedia | null {
 }
 
 /**
+ * Effective template + title of a page folder.
+ *
+ * A page that names its template inherits that template's copy (the archives
+ * page is titled 「归档」 without writing it down); a page that does not is a
+ * free-form custom page, so it falls back to its own folder name instead of
+ * borrowing the about template's title.
+ */
+interface PageIdentity {
+  template: PageTemplateId;
+  /** True when the page folder named its own template. */
+  explicitTemplate: boolean;
+  title: string;
+}
+
+function resolvePageIdentity(definition: PageDefinition): PageIdentity {
+  const { config } = definition;
+  const template: PageTemplateId = isPageTemplateId(config.template)
+    ? config.template
+    : DEFAULT_PAGE_TEMPLATE;
+  const explicitTemplate = template === config.template;
+  const title =
+    config.title?.trim() || (explicitTemplate ? PAGE_TEMPLATES[template].title : definition.folder);
+  return { template, explicitTemplate, title };
+}
+
+/** 补齐导航默认值：label 缺省用页面标题、order 缺省 100、hidden 缺省 false。 */
+function resolvePageNav(config: PageNavConfig | undefined, title: string): ResolvedPageNav {
+  const order = config?.order;
+  return {
+    label: config?.label?.trim() || title,
+    order: typeof order === 'number' && Number.isFinite(order) ? order : DEFAULT_PAGE_NAV_ORDER,
+    hidden: config?.hidden === true,
+  };
+}
+
+/**
+ * 供 t18 自动合并导航的页面列表（同步，无需渲染 Markdown）。
+ *
+ * 规则（docs/feature-spec.md §8）：
+ * - 只包含**声明了 `PageConfig.nav`** 的页面 —— 页面文件夹本身只产生路由；
+ * - `hidden: true` 默认被过滤掉，页面仍照常可达，也可被手动写进 `nav.items`；
+ * - 排序 = order 升序，同 order 按路径（受 `siteConfig.site.lang` 影响）升序，
+ *   保证不同机器上的导航顺序一致。
+ *
+ * 与 `siteConfig.nav.items` 的合并（去重、显式优先）由 t18 负责，本模块不做。
+ */
+export function getPageNavItems(query: PageNavQuery = {}): PageNavItem[] {
+  const includeHidden = query.includeHidden === true;
+  const definitions = new Map(getPageDefinitions().map((definition) => [definition.slug, definition]));
+  const items: PageNavItem[] = [];
+
+  // Reuse the route table so a nav entry can never point at a page without a route.
+  for (const route of getPageRoutes()) {
+    const definition = definitions.get(route.slug);
+    if (!definition?.config.nav) {
+      continue;
+    }
+    const { title } = resolvePageIdentity(definition);
+    const nav = resolvePageNav(definition.config.nav, title);
+    if (nav.hidden && !includeHidden) {
+      continue;
+    }
+    items.push({ ...nav, slug: route.slug, path: route.path, title });
+  }
+
+  return items.sort(
+    (a, b) => a.order - b.order || a.path.localeCompare(b.path, siteConfig.site.lang),
+  );
+}
+
+/**
  * Merge a page folder with the site configuration.
  *
  * Precedence is always page → template default → site default, and the
@@ -416,19 +546,8 @@ export async function resolvePageConfig(slug: string): Promise<ResolvedPageConfi
   }
 
   const { config } = definition;
-  /**
-   * A page that names its template inherits that template's copy (the archives
-   * page is titled 「归档」 without writing it down); a page that does not is a
-   * free-form custom page, so it falls back to its own folder name instead of
-   * borrowing the about template's title.
-   */
-  const template: PageTemplateId = isPageTemplateId(config.template)
-    ? config.template
-    : DEFAULT_PAGE_TEMPLATE;
-  /** True when the page folder named its own template (see the copy below). */
-  const explicitTemplate = template === config.template;
+  const { template, explicitTemplate, title } = resolvePageIdentity(definition);
   const templateDefaults = PAGE_TEMPLATES[template];
-  const title = config.title?.trim() || (explicitTemplate ? templateDefaults.title : definition.folder);
   const description =
     config.description?.trim() ||
     (explicitTemplate ? templateDefaults.summary : siteConfig.site.description);
@@ -452,6 +571,7 @@ export async function resolvePageConfig(slug: string): Promise<ResolvedPageConfi
     kicker: config.kicker?.trim() || (explicitTemplate ? templateDefaults.kicker : 'page'),
     iconName: siteConfig.pages.templateIcons[template],
     hero,
+    nav: config.nav ? resolvePageNav(config.nav, title) : null,
     links: config.links ? [...config.links] : [],
     content: definition.content,
   };
