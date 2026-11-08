@@ -2,9 +2,10 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import type { NavEntry } from '../../lib/nav';
+import { requestSearchOpen, SEARCH_OPEN_EVENT } from '../search/search-events';
 import ThemeToggle from '../theme/ThemeToggle';
 
-import { ChevronIcon, CloseIcon, ExternalIcon, MenuIcon } from './icons';
+import { ChevronIcon, CloseIcon, ExternalIcon, MenuIcon, SearchIcon } from './icons';
 
 /**
  * NavDrawer: mobile navigation drawer (client:idle island).
@@ -58,6 +59,14 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
   }, []);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  // The search dialog is a separate island: close the drawer when it opens so
+  // the two panels (and their scroll locks) never stack.
+  useEffect(() => {
+    const onSearchOpen = (): void => closeDrawer(false);
+    document.addEventListener(SEARCH_OPEN_EVENT, onSearchOpen);
+    return () => document.removeEventListener(SEARCH_OPEN_EVENT, onSearchOpen);
+  }, [closeDrawer]);
 
   useEffect(() => {
     if (!open) {
@@ -121,6 +130,8 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
       aria-current={entry.active ? 'page' : undefined}
       target={entry.external ? '_blank' : undefined}
       rel={entry.external ? 'noopener noreferrer' : undefined}
+      data-acrylic
+      data-magnet-depth="2"
       onClick={() => closeDrawer(false)}
     >
       <span>{entry.label}</span>
@@ -137,6 +148,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
         aria-label="打开导航菜单"
         aria-expanded={open && !closing}
         aria-controls={panelId}
+        data-acrylic data-magnet-depth="2"
         onClick={openDrawer}
       >
         <MenuIcon />
@@ -157,6 +169,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
             role="dialog"
             aria-modal="true"
             aria-label="导航菜单"
+            data-acrylic-surface
             data-closing={closing ? 'true' : undefined}
           >
             <div className="nav-drawer-head">
@@ -209,8 +222,23 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
             </ul>
 
             <div className="nav-drawer-foot">
-              <span className="nav-drawer-foot-label">主题</span>
-              <ThemeToggle />
+              <button
+                type="button"
+                className="nav-drawer-search"
+                aria-label="搜索"
+                data-acrylic data-magnet-depth="2"
+                onClick={() => {
+                  closeDrawer(false);
+                  requestSearchOpen();
+                }}
+              >
+                <SearchIcon />
+                <span className="nav-drawer-foot-label">搜索</span>
+              </button>
+              <div className="nav-drawer-theme">
+                <span className="nav-drawer-foot-label">主题</span>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </>

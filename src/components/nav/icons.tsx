@@ -91,3 +91,25 @@ export function CloseIcon(): ReactElement {
     </svg>
   );
 }
+
+/** Search entry: navbar trigger, drawer trigger and dialog field. */
+export function SearchIcon(): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="m12.8 12.8 4 4" />
+    </svg>
+  );
+}
+

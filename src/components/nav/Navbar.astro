@@ -22,6 +22,7 @@
  */
 import siteConfig from '../../config/site.config';
 import { partitionNavItems, toMenuEntries, toNavEntries } from '../../lib/nav';
+import SearchDialog from '../search/SearchDialog';
 import ThemeToggle from '../theme/ThemeToggle';
 import '../common/chrome.css';
 import NavDropdown from './NavDropdown';
@@ -48,7 +49,7 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
 ---
 
 <header class="nav-shell" data-navbar data-nav-state={initialState}>
-  <div class="nav-bar theme-surface">
+  <div class="nav-bar theme-surface" data-acrylic-surface>
     <div class="nav-inner">
       <a class="nav-brand" href="/">
         <span>{site.title}</span>
@@ -89,6 +90,9 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
       </nav>
 
       <div class="nav-actions">
+        <div class="nav-search">
+          <SearchDialog client:idle />
+        </div>
         <div class="nav-theme">
           <ThemeToggle client:idle />
         </div>
