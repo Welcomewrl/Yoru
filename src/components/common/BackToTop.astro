@@ -45,6 +45,22 @@ const { label = '回到顶部' } = Astro.props;
     if (!button) {
       return;
     }
+
+    // §12 "回到顶部按钮": fades in with an 8px rise once the page is scrolled.
+    var SHOW_OFFSET = 320;
+    var frame = 0;
+    function sync() {
+      frame = 0;
+      button.setAttribute('data-visible', window.scrollY > SHOW_OFFSET ? 'true' : 'false');
+    }
+    function schedule() {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(sync);
+      }
+    }
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+
     button.addEventListener('click', function () {
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -62,6 +78,22 @@ const { label = '回到顶部' } = Astro.props;
     padding: 0;
     border-radius: var(--radius-pill);
     color: var(--color-text-soft);
+    transition:
+      color var(--chrome-motion-hover, 160ms) var(--ease-out),
+      opacity var(--chrome-motion-backtop, 180ms) var(--ease-magnet, var(--ease-in-out)),
+      transform var(--chrome-motion-backtop, 180ms) var(--ease-magnet, var(--ease-in-out));
+  }
+
+  /* Hidden until the page is scrolled: the sheet keeps its box, only the pose changes. */
+  .back-to-top[data-visible='false'] {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+
+  .back-to-top[data-visible='true'] {
+    opacity: 1;
+    transform: none;
   }
 
   .back-to-top:hover {

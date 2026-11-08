@@ -517,6 +517,48 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar::before {
   height: 1.125rem;
 }
 
+/* Theme switch: the two glyphs crossfade and give a small counter-rotation (§12). */
+.theme-toggle-icons {
+  position: relative;
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.theme-toggle-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Leaving glyphs follow the magnetic curve. */
+  transition:
+    opacity var(--chrome-motion-panel) var(--chrome-ease-magnet),
+    transform var(--chrome-motion-panel) var(--chrome-ease-magnet);
+}
+
+.theme-toggle-icon--moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.82);
+}
+
+/* Entering glyphs use ease-out. */
+.theme-toggle[data-dark='true'] .theme-toggle-icon--sun {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.82);
+  transition:
+    opacity var(--chrome-motion-panel) var(--ease-out),
+    transform var(--chrome-motion-panel) var(--ease-out);
+}
+
+.theme-toggle[data-dark='true'] .theme-toggle-icon--moon {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--chrome-motion-panel) var(--ease-out),
+    transform var(--chrome-motion-panel) var(--ease-out);
+}
+
 /* Theme switch crossfade (§10.3): only painted colour properties animate,
  * never layout or blur; 200ms sits inside the 180–220ms budget. */
 body,

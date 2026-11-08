@@ -4,13 +4,13 @@ import type { ReactElement } from 'react';
 import {
   STORAGE_KEY,
   THEME_ATTRIBUTE,
-  THEME_COLOR_META,
   applyMode,
   getStoredMode,
   resolveMode,
   toggleMode,
 } from '../../lib/theme';
 import type { ResolvedMode } from '../../lib/theme';
+import { syncThemeColorMeta } from '../../lib/theme-init';
 
 /**
  * ThemeToggle: light/dark switch (React island, hydrated by the navbar).
@@ -40,13 +40,6 @@ function readServerMode(): ResolvedMode {
   return 'light';
 }
 
-function syncMetaThemeColor(mode: ResolvedMode): void {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', THEME_COLOR_META[mode]);
-  }
-}
-
 /** Apply a mode, optionally remember it as the visitor's explicit choice. */
 function commitMode(mode: ResolvedMode, persist: boolean): void {
   applyMode(mode);
@@ -57,7 +50,7 @@ function commitMode(mode: ResolvedMode, persist: boolean): void {
       // Storage can be blocked (private mode); the applied mode still counts.
     }
   }
-  syncMetaThemeColor(mode);
+  syncThemeColorMeta(mode);
   document.dispatchEvent(new CustomEvent<ResolvedMode>(THEME_CHANGE_EVENT, { detail: mode }));
 }
 
@@ -129,9 +122,18 @@ export default function ThemeToggle(): ReactElement {
       aria-pressed={isDark}
       aria-label="切换明暗主题"
       title={isDark ? '切换到浅色模式' : '切换到深色模式'}
+      data-dark={isDark ? 'true' : undefined}
       onClick={onToggle}
     >
-      {isDark ? <MoonIcon /> : <SunIcon />}
+      {/* Both glyphs stay mounted so the switch can crossfade and rotate (§12). */}
+      <span className="theme-toggle-icons" aria-hidden="true">
+        <span className="theme-toggle-icon theme-toggle-icon--sun">
+          <SunIcon />
+        </span>
+        <span className="theme-toggle-icon theme-toggle-icon--moon">
+          <MoonIcon />
+        </span>
+      </span>
     </button>
   );
 }
