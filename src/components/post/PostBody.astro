@@ -2,11 +2,27 @@
 /**
  * Article body: the flat L1 reading surface (docs/design-language.md §6.8,
  * §10.4). `.prose` from global.css owns typography, spacing and the 46rem cap;
- * this component only marks the region so the TOC script can scope its heading
+ * this component marks the region so the TOC script can scope its heading
  * queries and the article grid can place the column.
+ *
+ * It is also the owner of everything the Markdown pipeline adds to the body:
+ * - ./prose.css — heading anchors, external-link marker, image triggers and
+ *   fade, table scroll regions, footnotes, task lists, <kbd>;
+ * - <Lightbox /> — the single native <dialog> that body images open (the
+ *   triggers themselves are generated at build time by
+ *   src/lib/markdown/images.ts, so the page has no per-image component);
+ * - src/scripts/prose-images.ts — the 220ms load fade (§12).
  */
+import Lightbox from './Lightbox.astro';
+import './prose.css';
 ---
 
 <div class="post-body prose" data-post-body>
   <slot />
 </div>
+
+<Lightbox />
+
+<script>
+  import '../../scripts/prose-images';
+</script>

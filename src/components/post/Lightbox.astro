@@ -1,0 +1,37 @@
+---
+/**
+ * Body-image lightbox (docs/feature-spec.md §2 "灯箱",
+ * docs/design-language.md §12 "灯箱打开/关闭" + "正文图片加载").
+ *
+ * One native `<dialog>` per article page, rendered by PostBody.astro. The
+ * clickable triggers are `<button data-lightbox-trigger>` wrappers produced at
+ * build time by src/lib/markdown/images.ts — decorative images (`alt=""`) get
+ * no wrapper, so they never reach the focus order or this dialog.
+ *
+ * Caption uses the image `alt`: the alt is the only description the pipeline
+ * has, and the spec asks for exactly that. The enlarged `<img>` itself is
+ * marked decorative because it duplicates the trigger image (whose accessible
+ * name already says "放大图片：<alt>") — the visible caption carries the text for
+ * sighted readers.
+ *
+ * Behaviour (Esc / backdrop click / focus containment / focus return / scroll
+ * lock / close animation) lives in src/scripts/lightbox.ts; the look, the
+ * skeleton colour and the reduced-motion rule live in ./lightbox.css.
+ */
+import { PROSE_LABELS } from '../../lib/markdown/labels';
+import './lightbox.css';
+---
+
+<dialog class="lightbox" data-lightbox aria-label={PROSE_LABELS.lightbox}>
+  <figure class="lightbox-figure">
+    <img class="lightbox-image" data-lightbox-image alt="" aria-hidden="true" decoding="async" />
+    <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
+  </figure>
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label={PROSE_LABELS.lightboxClose}>
+    <span aria-hidden="true">×</span>
+  </button>
+</dialog>
+
+<script>
+  import '../../scripts/lightbox';
+</script>

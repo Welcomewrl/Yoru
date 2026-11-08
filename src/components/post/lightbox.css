@@ -1,0 +1,212 @@
+/**
+ * Lightbox styles (docs/feature-spec.md §2 "灯箱",
+ * docs/design-language.md §12 "灯箱打开/关闭" + "正文图片加载").
+ *
+ * The overlay is a native `<dialog>` opened with `showModal()`, so the top
+ * layer, the backdrop and the focus containment are browser behaviour; this
+ * file only provides the look. Nothing here is a sheet: the article body is L1
+ * (flat) and the lightbox is a full-viewport media surface, so it uses a scrim
+ * plus a single hairline around the image instead of acrylic material.
+ *
+ * Timing: §12 asks for 220ms in / 180ms out. Durations come from the motion
+ * scale tokens (the nearest steps, --motion-4 / --motion-3) instead of raw
+ * milliseconds, so `prefers-reduced-motion` collapses them with everything
+ * else. `src/scripts/lightbox.ts` reads the computed duration to decide when
+ * to actually close the dialog, which keeps the JS in sync with the tokens.
+ */
+
+:root {
+  --lightbox-motion-open: var(--motion-4);
+  --lightbox-motion-close: var(--motion-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dialog shell                                                       */
+/* ------------------------------------------------------------------ */
+
+.lightbox {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-on-overlay);
+  max-width: none;
+  max-height: none;
+}
+
+/* Only the open state may override the UA `display: none` of a closed dialog. */
+.lightbox[open] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  animation: yoru-lightbox-in var(--lightbox-motion-open) var(--ease-out) both;
+}
+
+.lightbox[data-closing='true'] {
+  animation: yoru-lightbox-out var(--lightbox-motion-close) var(--ease-out) both;
+}
+
+.lightbox::backdrop {
+  background-color: color-mix(in srgb, var(--color-shadow) 78%, transparent);
+}
+
+.lightbox[open]::backdrop {
+  animation: yoru-lightbox-backdrop-in var(--lightbox-motion-open) var(--ease-out) both;
+}
+
+.lightbox[data-closing='true']::backdrop {
+  animation: yoru-lightbox-backdrop-out var(--lightbox-motion-close) var(--ease-out) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figure, caption, close                                             */
+/* ------------------------------------------------------------------ */
+
+.lightbox-figure {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  margin: 0;
+  animation: yoru-lightbox-image-in var(--lightbox-motion-open) var(--ease-out) both;
+}
+
+.lightbox[data-closing='true'] .lightbox-figure {
+  animation: yoru-lightbox-image-out var(--lightbox-motion-close) var(--ease-out) both;
+}
+
+.lightbox-image {
+  display: block;
+  width: auto;
+  max-width: min(92vw, 1400px);
+  height: auto;
+  max-height: 80dvh;
+  border-radius: var(--radius-sheet-sm);
+  /* Skeleton colour while the enlarged bitmap decodes (§2 占位). */
+  background-color: var(--color-code-bg);
+  box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+}
+
+.lightbox-caption {
+  max-width: min(92vw, 62ch);
+  margin: 0;
+  color: color-mix(in srgb, var(--color-on-overlay) 82%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  text-align: center;
+}
+
+.lightbox-caption:empty {
+  display: none;
+}
+
+.lightbox-close {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-2) var(--ease-out),
+    transform var(--motion-2) var(--ease-out);
+}
+
+.lightbox-close:hover {
+  background-color: var(--color-surface);
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes                                                          */
+/* ------------------------------------------------------------------ */
+
+@keyframes yoru-lightbox-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes yoru-lightbox-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes yoru-lightbox-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes yoru-lightbox-backdrop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes yoru-lightbox-image-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes yoru-lightbox-image-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* §10: reduced motion goes straight to the final state, including the
+ * ::backdrop pseudo-element (the global reset does not reach it). */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open],
+  .lightbox[data-closing='true'],
+  .lightbox[open]::backdrop,
+  .lightbox[data-closing='true']::backdrop,
+  .lightbox-figure,
+  .lightbox[data-closing='true'] .lightbox-figure {
+    animation: none;
+  }
+}
