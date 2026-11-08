@@ -8,33 +8,26 @@ import {
   type NavMenuItem,
 } from '../../lib/nav';
 
-import { ChevronIcon, ExternalIcon } from './icons';
+import { ChevronIcon } from './icons';
+import NavMenuRows from './NavMenuRows';
 
 /**
- * NavDropdown: interactive menu trigger + menu panel (client:idle island).
+ * NavDropdown: menu trigger + panel (client:idle island), used twice.
  *
- * The same component is used twice and each instance keeps its own state:
- * - `variant="custom"` renders the dropdown of a top-level item that has
- *   children; rows are flat (parent page first, then its children) so the
- *   parent `href` stays reachable;
- * - `variant="more"` renders the overflow dropdown. An overflow entry with
- *   children becomes a collapsible group (feature-spec §13): the trigger
- *   expands the group in place instead of opening a second dropdown level.
+ * - `custom` renders the dropdown of a top-level item that has children; rows
+ *   are flat (parent page first) so the parent `href` stays reachable.
+ * - `more` renders the overflow dropdown; an overflow entry with children
+ *   becomes a collapsible group (feature-spec §13) instead of a second level.
  *
- * Behaviour (docs/design-language.md §12):
- * - click / Enter / Space on the trigger toggles the panel;
- * - ArrowDown / ArrowUp open the panel and walk the visible rows (wrapping),
- *   Home/End jump to the edges;
- * - Enter/Space on a group trigger expands or collapses it and keeps focus on
- *   the trigger, so the next ArrowDown walks into the group;
- * - Escape collapses an open group first and only then closes the panel and
- *   returns focus to the trigger; Tab closes the panel;
- * - ARIA menu-button pattern: aria-haspopup/aria-expanded/aria-controls,
- *   role="menu" + role="menuitem", groups use role="group".
+ * Keyboard (design-language §12): Enter/Space/click toggle the panel; ↑↓ walk
+ * the visible rows (wrapping) and Home/End jump to the edges; Enter/Space on a
+ * group trigger expands it and keeps focus there, so the next ↓ walks into the
+ * group; the first Esc collapses the open group, the second closes the panel
+ * and returns focus to the trigger; Tab closes. ARIA is the menu-button
+ * pattern (haspopup/expanded/controls, role=menu/menuitem, groups role=group).
  *
- * Magnet layering (§13.4): the panel is a container (`data-acrylic-surface`,
- * zero transform), its rows are atomic controls at depth 2 and only respond
- * with colour and edge light.
+ * Magnet layering (§13.4): the panel is a zero-transform container
+ * (`data-acrylic-surface`); rows are atomic depth-2 controls (colour only).
  */
 export interface NavDropdownProps {
   /** Trigger text (the nav item label or `siteConfig.nav.moreLabel`). */
@@ -202,30 +195,6 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
     };
   }, [open, expandedGroup, focusRow, closeMenu]);
 
-  const renderLink = (item: NavMenuItem, index: number, inGroup: boolean): ReactElement => (
-    <a
-      key={`${item.label}-${item.href}-${index}`}
-      ref={(node) => {
-        rowRefs.current[index] = node;
-      }}
-      className={inGroup ? 'nav-menu-item nav-menu-item--grouped' : 'nav-menu-item'}
-      href={item.href}
-      role="menuitem"
-      tabIndex={-1}
-      data-acrylic
-      data-magnet-depth="2"
-      data-depth={item.depth}
-      data-active={item.active ? 'true' : undefined}
-      aria-current={item.active ? 'page' : undefined}
-      target={item.external ? '_blank' : undefined}
-      rel={item.external ? 'noopener noreferrer' : undefined}
-      onClick={() => closeMenu(false)}
-    >
-      <span>{item.label}</span>
-      {item.external && <ExternalIcon />}
-    </a>
-  );
-
   return (
     <div className="nav-dropdown" data-variant={variant} ref={rootRef}>
       <button
@@ -261,55 +230,16 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
           data-acrylic-surface
           data-closing={closing ? 'true' : undefined}
         >
-          {nodes.map((node) =>
-            node.kind === 'link' ? (
-              renderLink(node.item, node.index, false)
-            ) : (
-              <div
-                className="nav-menu-group"
-                key={`group-${node.group.label}`}
-                data-expanded={node.expanded ? 'true' : undefined}
-              >
-                <button
-                  ref={(element) => {
-                    rowRefs.current[node.index] = element;
-                  }}
-                  type="button"
-                  role="menuitem"
-                  className="nav-menu-item nav-menu-group-trigger"
-                  aria-expanded={node.expanded}
-                  aria-controls={node.groupId}
-                  aria-haspopup="true"
-                  data-acrylic
-                  data-magnet-depth="2"
-                  data-active={node.group.active ? 'true' : undefined}
-                  onClick={() =>
-                    setExpandedGroup((current) =>
-                      current === node.group.label ? null : node.group.label,
-                    )
-                  }
-                >
-                  <span>{node.group.label}</span>
-                  <ChevronIcon />
-                </button>
-                <div
-                  id={node.groupId}
-                  className="nav-menu-group-panel"
-                  role="group"
-                  aria-label={node.group.label}
-                  data-expanded={node.expanded ? 'true' : undefined}
-                >
-                  <ul className="nav-menu-group-list">
-                    {node.rows.map((row) => (
-                      <li key={`${row.item.label}-${row.item.href}`}>
-                        {renderLink(row.item, row.index, true)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ),
-          )}
+          <NavMenuRows
+            nodes={nodes}
+            registerRow={(index, element) => {
+              rowRefs.current[index] = element;
+            }}
+            onSelect={() => closeMenu(false)}
+            onToggleGroup={(groupLabel) =>
+              setExpandedGroup((current) => (current === groupLabel ? null : groupLabel))
+            }
+          />
         </div>
       )}
     </div>
