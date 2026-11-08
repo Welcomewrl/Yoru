@@ -19,14 +19,23 @@ import PostPrevNext from '../../components/post/PostPrevNext.astro';
 import PostToc from '../../components/post/PostToc.astro';
 import siteConfig from '../../config/site.config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPrevNext, getPublishedPosts, toPostSummary, type PostEntry } from '../../lib/blog';
+import {
+  getDefaultLangPosts,
+  getPostLang,
+  getPostSlug,
+  getPostUrl,
+  getPrevNext,
+  getTranslations,
+  toPostSummary,
+  type PostEntry,
+} from '../../lib/blog';
 import { MARKDOWN_PIPELINE, renderPost } from '../../lib/renderer';
 import { getTocLinks } from '../../lib/toc';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
+  const posts = await getDefaultLangPosts();
   return posts.map((post) => ({
-    params: { slug: post.id },
+    params: { slug: getPostSlug(post) },
     props: { post },
   }));
 }
@@ -36,6 +45,13 @@ type Props = { post: PostEntry };
 const { post }: Props = Astro.props;
 const summary = toPostSummary(post);
 const { Content, headings } = await renderPost(post);
+
+const language = getPostLang(post);
+const translations = await getTranslations(post);
+const alternates = [...translations.values()].map((translation) => ({
+  lang: getPostLang(translation),
+  href: getPostUrl(translation),
+}));
 
 const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
 const neighbours = siteConfig.posts.showPrevNext
@@ -47,13 +63,19 @@ const neighbours = siteConfig.posts.showPrevNext
 const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine : 'none';
 ---
 
-<BaseLayout title={summary.title} description={summary.description} ogType="article">
+<BaseLayout
+  title={summary.title}
+  description={summary.description}
+  ogType="article"
+  lang={language}
+  alternates={alternates.length > 1 ? alternates : undefined}
+>
   <article
     class="page-container post-page"
     data-pipeline={MARKDOWN_PIPELINE.renderer}
     data-math={mathMode}
   >
-    <PostHeader entry={post} summary={summary} />
+    <PostHeader entry={post} summary={summary} translations={translations} />
 
     <div class="article-layout">
       {tocLinks.length > 0 && <PostToc links={tocLinks} />}

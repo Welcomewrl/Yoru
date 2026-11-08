@@ -8,13 +8,12 @@
  */
 import type { APIRoute } from 'astro';
 
-import siteConfig from '../config/site.config';
-import { getPostUrl, getPublishedPosts } from '../lib/blog';
+import { getAllPublishedPosts, getPostLang, getPostUrl } from '../lib/blog';
 import { toISODateString } from '../lib/date';
 import { extractHeadings, type SearchIndexEntry } from '../lib/search';
 
 export const GET: APIRoute = async () => {
-  const posts = await getPublishedPosts();
+  const posts = await getAllPublishedPosts();
 
   const entries: SearchIndexEntry[] = posts.map((entry) => ({
     url: getPostUrl(entry),
@@ -24,7 +23,7 @@ export const GET: APIRoute = async () => {
     category: entry.data.category ?? null,
     date: toISODateString(entry.data.pubDate),
     headings: extractHeadings(entry.body ?? ''),
-    lang: siteConfig.site.lang,
+    lang: getPostLang(entry),
   }));
 
   return new Response(JSON.stringify(entries), {

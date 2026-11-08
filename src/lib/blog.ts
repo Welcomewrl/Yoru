@@ -24,7 +24,7 @@ export type PostEntry = CollectionEntry<'posts'>;
 
 /** Card/list projection of a post: everything a listing needs, no renderer. */
 export interface PostSummary {
-  /** Collection id, also the URL segment (`markdown-showcase`). */
+  /** Slug shared by translations (the id without its language prefix). */
   slug: string;
   /** Root-relative post path (`/posts/markdown-showcase/`). */
   url: string;
@@ -81,9 +81,52 @@ export interface PrevNextPosts {
 /** Root path segment all post URLs live under. */
 const POSTS_BASE_PATH = '/posts';
 
-/** Post URLs are `/{POSTS_BASE_PATH}/{id}/`, matching `build.format: 'directory'`. */
+/** Configured languages; the first entry is always the default language. */
+const LANGUAGES = siteConfig.i18n.languages;
+const DEFAULT_LANG = LANGUAGES[0]?.code ?? siteConfig.site.lang;
+const LANGUAGE_CODES = new Set(LANGUAGES.map((language) => language.code));
+const isI18nEnabled = LANGUAGES.length > 1;
+
+/** First path segment of a collection id, or null for a top-level post file. */
+function getNestedDir(entry: PostEntry): string | null {
+  const slash = entry.id.indexOf('/');
+  return slash === -1 ? null : entry.id.slice(0, slash);
+}
+
+/**
+ * Language of a post. Non-default translations live in `posts/<code>/<slug>.md`.
+ * Unknown language directories are a configuration error once i18n is enabled;
+ * with a single language configured they are ignored so removing a language
+ * from the config does not break the build while its drafts remain on disk.
+ */
+export function getPostLang(entry: PostEntry): string {
+  const dir = getNestedDir(entry);
+  if (dir === null || dir === DEFAULT_LANG) {
+    return DEFAULT_LANG;
+  }
+  if (LANGUAGE_CODES.has(dir)) {
+    return dir;
+  }
+  if (isI18nEnabled) {
+    throw new Error(
+      `Unknown language directory "${dir}" in post "${entry.id}". Add "{ code: '${dir}', label: '${dir.toUpperCase()}' }" to siteConfig.i18n.languages (src/config/site.config.ts) or move the file out of that directory.`,
+    );
+  }
+  return DEFAULT_LANG;
+}
+
+/** Slug shared by translations: the id without its `/<lang>/` prefix. */
+export function getPostSlug(entry: PostEntry): string {
+  const lang = getPostLang(entry);
+  const prefix = `${lang}/`;
+  return lang !== DEFAULT_LANG && entry.id.startsWith(prefix) ? entry.id.slice(prefix.length) : entry.id;
+}
+
+/** Post URLs: `/posts/<slug>/` for the default language, `/<lang>/posts/<slug>/` otherwise. */
 export function getPostUrl(entry: PostEntry): string {
-  return `${POSTS_BASE_PATH}/${entry.id}/`;
+  const lang = getPostLang(entry);
+  const slug = getPostSlug(entry);
+  return lang === DEFAULT_LANG ? `${POSTS_BASE_PATH}/${slug}/` : `/${lang}${POSTS_BASE_PATH}/${slug}/`;
 }
 
 /**
@@ -105,22 +148,53 @@ export function sortPostsDesc(posts: readonly PostEntry[]): PostEntry[] {
   });
 }
 
-/** All visible posts, newest first. */
-export async function getPublishedPosts(): Promise<PostEntry[]> {
+/** All visible posts in every configured language, newest first (search, i18n). */
+export async function getAllPublishedPosts(): Promise<PostEntry[]> {
   const posts = await getCollection('posts', isPublishedEntry);
-  return sortPostsDesc(posts);
+  // Validates configured-language directories; unknown ones throw when i18n is on.
+  posts.forEach((entry) => getPostLang(entry));
+  return sortPostsDesc(
+    posts.filter((entry) => {
+      const dir = getNestedDir(entry);
+      return dir === null || LANGUAGE_CODES.has(dir);
+    }),
+  );
 }
 
-/** One post by its collection id (the URL segment); `null` when unknown or hidden. */
+/** Visible default-language posts, newest first: every list and feed uses these. */
+export async function getDefaultLangPosts(): Promise<PostEntry[]> {
+  const posts = await getAllPublishedPosts();
+  return posts.filter((entry) => {
+    const dir = getNestedDir(entry);
+    return dir === null || dir === DEFAULT_LANG;
+  });
+}
+
+/** Backwards-compatible alias for the default-language listing. */
+export async function getPublishedPosts(): Promise<PostEntry[]> {
+  return getDefaultLangPosts();
+}
+
+/** One default-language post by its slug; `null` when unknown or hidden. */
 export async function getPostBySlug(slug: string): Promise<PostEntry | null> {
   const normalized = slug.replace(/^\/+|\/+$/g, '');
-  const posts = await getCollection('posts', isPublishedEntry);
-  return posts.find((entry) => entry.id === normalized) ?? null;
+  const posts = await getDefaultLangPosts();
+  return posts.find((entry) => getPostSlug(entry) === normalized) ?? null;
 }
 
-/** Older/newer neighbours of a post, used by the article footer. */
+/** One translated post by language code + slug; `null` when missing. */
+export async function getPostByLangSlug(lang: string, slug: string): Promise<PostEntry | null> {
+  const normalized = slug.replace(/^\/+|\/+$/g, '');
+  const posts = await getAllPublishedPosts();
+  return (
+    posts.find((entry) => getPostLang(entry) === lang && getPostSlug(entry) === normalized) ?? null
+  );
+}
+
+/** Older/newer neighbours within the same language, used by the article footer. */
 export async function getPrevNext(entry: PostEntry): Promise<PrevNextPosts> {
-  const posts = await getPublishedPosts();
+  const lang = getPostLang(entry);
+  const posts = (await getAllPublishedPosts()).filter((candidate) => getPostLang(candidate) === lang);
   const index = posts.findIndex((candidate) => candidate.id === entry.id);
   if (index === -1) {
     return { prev: null, next: null };
@@ -129,6 +203,22 @@ export async function getPrevNext(entry: PostEntry): Promise<PrevNextPosts> {
     prev: posts[index + 1] ?? null,
     next: posts[index - 1] ?? null,
   };
+}
+
+/** Every language version of the same slug, keyed by language code (empty when alone). */
+export async function getTranslations(entry: PostEntry): Promise<Map<string, PostEntry>> {
+  const slug = getPostSlug(entry);
+  const translations = new Map<string, PostEntry>();
+  if (!isI18nEnabled) {
+    return translations;
+  }
+  const posts = await getAllPublishedPosts();
+  for (const candidate of posts) {
+    if (getPostSlug(candidate) === slug) {
+      translations.set(getPostLang(candidate), candidate);
+    }
+  }
+  return translations;
 }
 
 function countValues(values: readonly string[]): Map<string, number> {
@@ -205,7 +295,7 @@ export async function getFeaturedPosts(): Promise<PostEntry[]> {
 export function toPostSummary(entry: PostEntry): PostSummary {
   const stats = getReadingStats(entry.body ?? '');
   return {
-    slug: entry.id,
+    slug: getPostSlug(entry),
     url: getPostUrl(entry),
     title: entry.data.title,
     description: entry.data.description,

@@ -1,0 +1,87 @@
+---
+/**
+ * Translated post page: `/<lang>/posts/<slug>/` for every non-default language.
+ *
+ * Shares the same renderer and article components as the default route; the
+ * language switch and hreflang alternates come from src/lib/blog.ts helpers.
+ */
+import Comments from '../../../components/comments/Comments.astro';
+import '../../../components/post/post.css';
+// KaTeX styles and fonts arrive through a build-time virtual module (empty
+// unless math is enabled with the KaTeX engine).
+import 'virtual:yoru-math-styles';
+import PostBody from '../../../components/post/PostBody.astro';
+import PostHeader from '../../../components/post/PostHeader.astro';
+import PostPrevNext from '../../../components/post/PostPrevNext.astro';
+import PostToc from '../../../components/post/PostToc.astro';
+import siteConfig from '../../../config/site.config';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  getAllPublishedPosts,
+  getPostLang,
+  getPostSlug,
+  getPostUrl,
+  getPrevNext,
+  getTranslations,
+  toPostSummary,
+  type PostEntry,
+} from '../../../lib/blog';
+import { MARKDOWN_PIPELINE, renderPost } from '../../../lib/renderer';
+import { getTocLinks } from '../../../lib/toc';
+
+export async function getStaticPaths() {
+  const defaultLang = siteConfig.i18n.languages[0]?.code ?? siteConfig.site.lang;
+  const posts = (await getAllPublishedPosts()).filter((post) => getPostLang(post) !== defaultLang);
+  return posts.map((post) => ({
+    params: { lang: getPostLang(post), slug: getPostSlug(post) },
+    props: { post },
+  }));
+}
+
+type Props = { post: PostEntry };
+
+const { post }: Props = Astro.props;
+const summary = toPostSummary(post);
+const { Content, headings } = await renderPost(post);
+
+const language = getPostLang(post);
+const translations = await getTranslations(post);
+const alternates = [...translations.values()].map((translation) => ({
+  lang: getPostLang(translation),
+  href: getPostUrl(translation),
+}));
+
+const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
+const neighbours = siteConfig.posts.showPrevNext
+  ? await getPrevNext(post)
+  : { prev: null, next: null };
+
+const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine : 'none';
+---
+
+<BaseLayout
+  title={summary.title}
+  description={summary.description}
+  ogType="article"
+  lang={language}
+  alternates={alternates.length > 1 ? alternates : undefined}
+>
+  <article
+    class="page-container post-page"
+    data-pipeline={MARKDOWN_PIPELINE.renderer}
+    data-math={mathMode}
+  >
+    <PostHeader entry={post} summary={summary} translations={translations} />
+
+    <div class="article-layout">
+      {tocLinks.length > 0 && <PostToc links={tocLinks} />}
+      <PostBody>
+        <Content />
+      </PostBody>
+    </div>
+
+    {siteConfig.posts.showPrevNext && <PostPrevNext prev={neighbours.prev} next={neighbours.next} />}
+
+    <Comments enabled={post.data.comments} />
+  </article>
+</BaseLayout>
