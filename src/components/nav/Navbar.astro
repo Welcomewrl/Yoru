@@ -146,8 +146,11 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
         const state = header.dataset.navState;
 
         if (heroOnScreen) {
-          window.clearTimeout(hideTimer);
+          // Only a floating bar needs to start the exit. Clearing the timer while
+          // `hiding` would cancel the pending switch to `overlay` on every scroll
+          // event and leave the nav invisible once the hero scrolls back in.
           if (state === 'floating') {
+            window.clearTimeout(hideTimer);
             header.dataset.navState = 'hiding';
             hideTimer = window.setTimeout(() => {
               if (header.dataset.navState === 'hiding') {
