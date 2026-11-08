@@ -602,6 +602,16 @@ export interface GiscusCommentsConfig {
    * 可选 light / dark / dark_dimmed / dark_high_contrast / transparent_dark。
    */
   theme?: GiscusTheme;
+  /**
+   * 是否启用评论表情回应（data-reactions-enabled）。
+   * 类型：boolean；可选，默认 true；置 false 时 giscus 不显示表情回应按钮。
+   */
+  reactionsEnabled?: boolean;
+  /**
+   * 评论输入框位置（data-input-position）。
+   * 类型："top" | "bottom"；可选，默认 "bottom"（输入框在评论列表下方）。
+   */
+  inputPosition?: 'top' | 'bottom';
 }
 
 /**
@@ -930,6 +940,8 @@ const siteConfig: SiteConfig = {
   },
 
   // 默认关闭评论：产物中不会出现 giscus / waline 的容器与脚本。
+  // 注意：injections 与评论是两套独立机制，不做自动去重；评论已启用时
+  // 不要再通过 injections 注入同一个 giscus / waline 脚本，否则会加载两次。
   // 启用 giscus 时用下面这组字段（参数在 giscus.app 生成）：
   // {
   //   provider: 'giscus',
@@ -940,6 +952,8 @@ const siteConfig: SiteConfig = {
   //   mapping: 'pathname',
   //   lang: 'zh-CN',
   //   theme: 'preferred_color_scheme',
+  //   reactionsEnabled: true,
+  //   inputPosition: 'bottom',
   // }
   // 启用 Waline 时：
   // {
