@@ -4,8 +4,10 @@
  * with TOC, previous/next cards. Drafts never reach this route because
  * getStaticPaths() maps src/lib/blog.ts, which filters them in production.
  *
- * Comments are mounted by the injection task, not here.
+ * Comments come from src/components/comments/Comments.astro and render only
+ * when a provider is configured and the post allows them.
  */
+import Comments from '../../components/comments/Comments.astro';
 import '../../components/post/post.css';
 // KaTeX styles and fonts arrive through a build-time virtual module: it is an
 // empty module unless math is enabled with the KaTeX engine (astro.config.ts),
@@ -61,5 +63,7 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
     </div>
 
     {siteConfig.posts.showPrevNext && <PostPrevNext prev={neighbours.prev} next={neighbours.next} />}
+
+    <Comments enabled={post.data.comments} />
   </article>
 </BaseLayout>

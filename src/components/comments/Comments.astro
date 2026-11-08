@@ -1,0 +1,34 @@
+---
+/**
+ * Comments section for the post page (docs/feature-spec.md §6).
+ *
+ * With `provider: 'none'` (the default) or `comments: false` on the post, the
+ * component renders nothing at all — the provider components are not mounted,
+ * so no container, script or request reaches the output. When a provider is
+ * active the client sits on one L2 sheet (design-language §6.10).
+ */
+import type { ActiveComments } from '../../lib/comments';
+import { resolveComments } from '../../lib/comments';
+import GiscusComments from './GiscusComments.astro';
+import WalineComments from './WalineComments.astro';
+
+interface Props {
+  /** Frontmatter `comments` flag of the current post. */
+  enabled: boolean;
+}
+
+const { enabled } = Astro.props;
+const provider: ActiveComments | null = resolveComments(enabled);
+---
+
+{
+  provider !== null && (
+    <section
+      class="post-comments acrylic mt-[var(--space-section)] p-[var(--space-5)]"
+      aria-label="评论"
+    >
+      {provider.provider === 'giscus' && <GiscusComments config={provider} />}
+      {provider.provider === 'waline' && <WalineComments config={provider} />}
+    </section>
+  )
+}

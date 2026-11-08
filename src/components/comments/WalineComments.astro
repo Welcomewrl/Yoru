@@ -1,0 +1,35 @@
+---
+/**
+ * Waline comment client (self-hosted Waline server).
+ *
+ * The official client is loaded from unpkg and then initialised with the
+ * configured options. Both scripts are inline (no bundling, no nonce); strict
+ * CSP sites must allow unpkg.com and inline scripts. `dark` accepts Waline's
+ * own keywords (`auto`) or a CSS selector such as `#waline-dark`.
+ */
+import type { WalineCommentsConfig } from '../../config/site.config';
+import { getWalineOptions } from '../../lib/comments';
+
+interface Props {
+  config: WalineCommentsConfig;
+}
+
+const { config } = Astro.props;
+const options = getWalineOptions(config);
+---
+
+<div class="comments-provider">
+  <div id="waline"></div>
+
+  <script is:inline src="https://unpkg.com/@waline/client@3/dist/waline.js"></script>
+  <script
+    is:inline
+    define:vars={{
+      serverURL: options.serverURL,
+      lang: options.lang,
+      dark: options.dark,
+      reaction: options.reaction,
+    }}>
+    window.Waline.init({ el: '#waline', serverURL, lang, dark, reaction });
+  </script>
+</div>
