@@ -545,4 +545,58 @@ hero: {
 - 搜索行为：查询做小写 + NFKC 归一化，按空白分词；中文支持子串匹配；评分 title 5 / tags 3 / headings 2 / description 1，多词 AND；120ms 防抖；不做搜索历史持久化。
 - 实现约束：不引入第三方搜索依赖；索引在首次打开对话框时懒加载并缓存；索引请求失败显示可重试错误；高亮用纯文本分段，禁止 `innerHTML`。
 
+---
+
+## 12. 动效总表（所有状态转换都必须有动画）
+
+原则：**丰富 ≠ 夸张**。只用位移、透明度、尺寸、颜色与裁剪过渡；不做旋转特技、不做过冲弹跳；弹簧近临界阻尼（ζ≈0.94）；`prefers-reduced-motion` 下全部直接到终态。状态变化必须"看得见过程"，不允许瞬变（焦点环、输入光标除外）。
+
+时间尺：
+
+```css
+--motion-1: 120ms; /* 状态色、焦点环、选中项 */
+--motion-2: 160ms; /* hover、微调、图标交叉 */
+--motion-3: 200ms; /* 展开/收起、进度 */
+--motion-4: 240ms; /* 面板、抽屉、对话框 */
+--motion-5: 280ms; /* 导航滑入、页面过渡 */
+--motion-enter: 560ms; /* 首屏编排 */
+--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+```
+
+| 状态转换 | 动效 | 时长 |
+|---|---|---|
+| 主题切换 | 背景/文字/边框/薄片颜色过渡；日/月图标交叉淡入 + 轻微旋转 | 220ms / 图标 240ms |
+| 导航：Hero 内透明条 → 浮动圆角条 | `translateY(-16px → 10px)` + 透明度 0→1；反向滑出 | 220ms / 200ms |
+| 导航项激活 | 背景胶囊展开 + 文字色 | 160ms |
+| 下拉打开 / 关闭 | 透明度 + `translateY(-6 → 0)` + `scale(.98 → 1)` / 反向 | 180ms / 140ms |
+| 「更多」内分组展开 | `grid-template-rows: 0fr → 1fr` + chevron 旋转 | 200ms / 160ms |
+| 抽屉打开 / 关闭 | 面板 `translateX(100% → 0)` + 遮罩淡入 / 反向 | 260ms / 200ms |
+| 卡片/按钮 hover | `translateY(-1px)` + `scale(1.004)` + 填充透明度 −6% + 边缘光提亮；离开反向 | 180ms / 200ms |
+| 按压 / 释放 | `--press` 弹簧（scale .99、sink .6px、透色混底）；无倾斜 | 120–200ms / 200–240ms |
+| 焦点环 | `box-shadow` 淡入 | 120ms |
+| 标签 hover | 填充与边缘亮度 | 140ms |
+| 分页当前页 | 填充胶囊展开 | 160ms |
+| 搜索对话框打开/关闭 | 遮罩淡入 + 面板 `translateY(8 → 0)`、`scale(.98 → 1)` / 反向 | 220ms / 160ms |
+| 搜索结果出现 | 逐项淡入 + 4px 位移，24ms 交错；选中项高亮 | 160ms / 120ms |
+| TOC 当前项 | 标记 `translateY` 滑动 + 颜色；移动端展开 | 200ms / 160ms |
+| 标题锚点 | 透明度 0→1 | 140ms |
+| 复制成功 | 图标/文案交叉切换 | 160ms |
+| 灯箱打开/关闭 | 遮罩淡入 + 图 `scale(.96 → 1)` / 反向 | 220ms / 180ms |
+| 正文图片加载 | 透明度 0→1（不做模糊放大） | 220ms |
+| 阅读进度 | `width` 由 rAF 平滑更新（不加 transition） | 连续 |
+| 回到顶部按钮 | 淡入 + 8px 位移 | 180ms |
+| 滚动显现 | 透明度 + 18px 位移，组内 40ms 交错 | 480ms |
+| 首屏编排 | 透明度 + 16px 位移，70ms 交错，最多 6 个 | 620ms |
+| 页面切换（跨文档） | CSS `@view-transition { navigation: auto }`：旧页淡出、新页淡入 + 8px 位移；不支持的浏览器直接切换 | 120ms / 260ms |
+| 锚点滚动 | `scroll-behavior: smooth`（reduced-motion 关闭） | 浏览器默认 |
+| 评论挂载 | 容器淡入 | 200ms |
+
+实现约束：
+
+- 所有过渡必须引用时间尺 token，不允许组件内写裸 `0.3s`。
+- 只对 `transform`/`opacity`/`color`/`background-color`/`box-shadow` 做过渡；不针对 `width/height` 做动画（分组展开用 grid-rows，进度条用 rAF）。
+- `prefers-reduced-motion: reduce` 下：`--motion-*` 收敛到 1ms、禁用 view transition、禁用平滑滚动与光晕。
+- 触摸设备：无 hover 过渡；按压仍走弹簧。
+
 
