@@ -175,7 +175,7 @@
 
 **SEO / 产物**
 
-- RSS 摘要 = `description` 去 Markdown/HTML 后最多 280 字符，超出截断；条目按发布日期降序，数量 ≤ `feedMaxItems`。
+- RSS 摘要 = `description` 去 Markdown/HTML 后最多 280 字符，超出截断；条目按发布日期降序，数量 ≤ `feedMaxItems`；`pubDate` 使用 **RFC 822**（RSS 2.0 规范，`@astrojs/rss` 输出 `toUTCString()`），不改为 ISO。
 - sitemap：不生成 `/page/1`（首页分页从 2 起）；文章 lastmod 取 `updatedDate ?? pubDate`，静态页不输出 lastmod；排除 `/404`、`/search-index.json`、`/rss.xml`、`/robots.txt`。
 - 可发现性状态行拆分：`canonical/OG ✅`；`sitemap/robots/RSS 🟡`；`JSON-LD 🟡`（t14 基础设施 + t17 文章/面包屑），不再合并为单个 "SEO ✅"。
 
