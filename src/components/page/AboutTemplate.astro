@@ -1,0 +1,159 @@
+---
+/**
+ * AboutTemplate (`template: 'about'`): the generic prose page
+ * (docs/design-language.md §10.2).
+ *
+ * It is also the fallback template for a page folder that does not name one,
+ * which is what makes "drop a folder with content.md into
+ * src/content/pages/" a complete custom page: header → identity sheet →
+ * the Markdown body rendered through the shared pipeline.
+ *
+ * The identity sheet reuses `siteConfig.site.author`, so the about page can
+ * never disagree with the home sidebar about who runs the site.
+ */
+import siteConfig from '../../config/site.config';
+import { isExternalHref } from '../../lib/nav';
+import type { ResolvedPageConfig } from '../../lib/pages';
+import PageHeader from './PageHeader.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown body (already HTML). */
+  intro?: string;
+}
+
+const { page, intro = '' } = Astro.props;
+const { author } = siteConfig.site;
+---
+
+<PageHeader page={page} />
+
+<section class="page-section page-container">
+  <div class="about-identity acrylic">
+    <img
+      class="about-avatar"
+      src={author.avatar}
+      alt={author.name}
+      width="56"
+      height="56"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="about-identity-text">
+      <p class="about-name">{author.name}</p>
+      {author.bio && <p class="about-bio">{author.bio}</p>}
+    </div>
+    {
+      author.socials.length > 0 && (
+        <ul class="about-socials">
+          {author.socials.map((social) => (
+            <li>
+              <a
+                class="about-social"
+                href={social.href}
+                target={isExternalHref(social.href) ? '_blank' : undefined}
+                rel={isExternalHref(social.href) ? 'noopener noreferrer' : undefined}
+              >
+                {social.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  {intro && <div class="prose about-body" set:html={intro} />}
+</section>
+
+<style>
+  .page-section {
+    padding-block: var(--space-block) var(--space-section);
+  }
+
+  .about-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    margin-block-end: var(--space-8);
+  }
+
+  .about-avatar {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    box-shadow:
+      inset 0 0 0 1px var(--color-edge-soft),
+      0 0 0 1px color-mix(in srgb, var(--color-edge) 32%, transparent);
+  }
+
+  .about-identity-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .about-name {
+    color: var(--color-text);
+    font-size: var(--text-h3);
+    font-weight: 540;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .about-bio {
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+
+  .about-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    /* Narrow screens: the pills take their own row so the bio keeps its width. */
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-social {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: var(--space-4);
+    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-meta);
+    line-height: 1;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+
+  .about-social:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    color: var(--color-primary);
+  }
+
+  /* The body keeps the reading measure but is left-aligned with the head. */
+  .about-body {
+    margin-inline: 0;
+  }
+
+  @media (min-width: 640px) {
+    .about-socials {
+      flex: 0 0 auto;
+      margin-inline-start: auto;
+    }
+  }
+</style>

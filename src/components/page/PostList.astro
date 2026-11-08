@@ -1,0 +1,39 @@
+---
+/**
+ * PostList: one titled section of article cards (§10.2, §11.1).
+ *
+ * The single listing block reused by the list template and by the taxonomy
+ * detail routes, so `/categories/设计/` and `/posts/` can never drift apart:
+ * both get the shared SectionHeader (mono index → title → hairline → optional
+ * "back" link) and the shared PostFeed/PostCard pair.
+ */
+import type { PostEntry } from '../../lib/blog';
+import SectionHeader from '../common/SectionHeader.astro';
+import PostFeed from '../home/PostFeed.astro';
+
+interface Props {
+  posts: PostEntry[];
+  /** Section title (`文章`, `全部文章`, …). */
+  title: string;
+  /** Mono section index rendered as `[index]`. */
+  index?: string;
+  /** Optional right-side link in the section head (e.g. back to the index). */
+  href?: string;
+  linkLabel?: string;
+  /** Copy for the empty state. */
+  emptyText?: string;
+}
+
+const { posts, title, index, href, linkLabel, emptyText } = Astro.props;
+---
+
+<section class="page-section page-container">
+  <SectionHeader index={index} title={title} href={href} linkLabel={linkLabel} />
+  <PostFeed posts={posts} emptyText={emptyText} />
+</section>
+
+<style>
+  .page-section {
+    padding-block: var(--space-block) var(--space-section);
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+/**
+ * TagCloud: the three-tier tag cloud (docs/design-language.md §11.1).
+ *
+ * A tag's tier comes from how many posts carry it, relative to the most used
+ * tag: size, padding and text colour all follow, and every value is a token —
+ * no per-tag inline colours. Capsules only brighten on hover; they never scale
+ * (§6.4 keeps capsules flat).
+ */
+import type { TagCount } from '../../lib/blog';
+import { toTaxonomyPath } from '../../lib/taxonomy';
+
+interface Props {
+  tags: TagCount[];
+}
+
+const { tags } = Astro.props;
+
+const maxCount = tags.reduce((max, tag) => Math.max(max, tag.count), 0);
+
+/** Three tiers by usage; a flat dataset puts everything in the middle tier. */
+function tierOf(count: number): 'high' | 'mid' | 'low' {
+  if (maxCount <= 1) {
+    return 'mid';
+  }
+  if (count >= maxCount * 0.66) {
+    return 'high';
+  }
+  return count >= maxCount * 0.33 ? 'mid' : 'low';
+}
+---
+
+<ul class="tag-cloud">
+  {
+    tags.map((tag) => (
+      <li data-tier={tierOf(tag.count)} data-reveal>
+        <a class="tag-cloud-link" href={toTaxonomyPath('tag', tag.name)}>
+          <span class="tag-cloud-name">{tag.name}</span>
+          <span class="tag-cloud-count">{tag.count}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-cloud-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
+    box-shadow: inset 0 1px 0 var(--color-edge);
+    line-height: 1;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+
+  /* Three tiers: size and contrast both follow usage, colour from tokens only. */
+  .tag-cloud li[data-tier='high'] .tag-cloud-link {
+    padding: var(--space-3) var(--space-5);
+    color: var(--color-text);
+    font-size: var(--text-body);
+  }
+
+  .tag-cloud li[data-tier='mid'] .tag-cloud-link {
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+  }
+
+  .tag-cloud li[data-tier='low'] .tag-cloud-link {
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .tag-cloud-link:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    color: var(--color-primary);
+  }
+
+  .tag-cloud-count {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+/**
+ * TagsTemplate (`template: 'tags'`): the tag index
+ * (docs/design-language.md §11.1).
+ *
+ * The page wires three pieces together: the header, the three-tier TagCloud and
+ * the TagGroups preview. The grouping itself happens here — once, from the
+ * published posts — so neither child has to fetch content again.
+ *
+ * Every link is built with `toTaxonomyPath()`, the same helper the post header
+ * uses, and every tag in this list comes from `getAllTags()`, which counts
+ * published posts only: an empty tag can neither appear here nor generate a
+ * detail route.
+ */
+import { getAllTags, getPublishedPosts, type PostEntry } from '../../lib/blog';
+import type { ResolvedPageConfig } from '../../lib/pages';
+import SectionHeader from '../common/SectionHeader.astro';
+import PageHeader from './PageHeader.astro';
+import TagCloud from './TagCloud.astro';
+import TagGroups from './TagGroups.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown intro (already HTML). */
+  intro?: string;
+}
+
+const { page, intro = '' } = Astro.props;
+
+const tags = await getAllTags();
+const posts = await getPublishedPosts();
+
+/** tag name → its posts, newest first (getPublishedPosts already sorts). */
+const postsByTag = new Map<string, PostEntry[]>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const bucket = postsByTag.get(tag);
+    if (bucket) {
+      bucket.push(post);
+    } else {
+      postsByTag.set(tag, [post]);
+    }
+  }
+}
+
+const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
+---
+
+<PageHeader page={page} intro={intro} meta={meta} />
+
+<section class="page-section page-container">
+  {
+    tags.length === 0 ? (
+      <p class="empty-state">还没有标签。给文章 frontmatter 加 tags 即可。</p>
+    ) : (
+      <>
+        <SectionHeader index="01" title="标签云" />
+        <TagCloud tags={tags} />
+
+        <SectionHeader index="02" title="分组预览" />
+        <TagGroups tags={tags} postsByTag={postsByTag} />
+      </>
+    )
+  }
+</section>
+
+<style>
+  .page-section {
+    padding-block: var(--space-block) var(--space-section);
+  }
+</style>

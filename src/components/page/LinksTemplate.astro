@@ -1,0 +1,201 @@
+---
+/**
+ * LinksTemplate (`template: 'links'`): the friend-link wall
+ * (docs/design-language.md §10.2).
+ *
+ * Two columns of L2 sheets from 640px up, one column below; every card is a
+ * 40px avatar + name + description + the bare domain in mono. Cards are real
+ * links (whole surface clickable) and go through the shared acrylic engine, so
+ * hover lightens the edge instead of scaling the card.
+ *
+ * The data is a typed array in the page config (`links: FriendLink[]`), which is
+ * what keeps a hand-maintained list out of the Markdown body and lets the theme
+ * validate it at build time.
+ */
+import { isExternalHref } from '../../lib/nav';
+import type { FriendLink, ResolvedPageConfig } from '../../lib/pages';
+import PageHeader from './PageHeader.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown intro (already HTML). */
+  intro?: string;
+}
+
+const { page, intro = '' } = Astro.props;
+
+interface ResolvedLink extends FriendLink {
+  /** Host shown in mono under the description (`example.com`). */
+  domain: string;
+  /** First character of the name, used when no avatar is configured. */
+  initial: string;
+}
+
+/** Domain without the scheme; falls back to the raw value for odd URLs. */
+function toDomain(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url.replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '');
+  }
+}
+
+const links: ResolvedLink[] = page.links.map((link) => ({
+  ...link,
+  domain: toDomain(link.url),
+  initial: link.name.trim().slice(0, 1).toUpperCase(),
+}));
+
+const meta = links.length > 0 ? `共 ${links.length} 个` : undefined;
+---
+
+<PageHeader page={page} intro={intro} meta={meta} />
+
+<section class="page-section page-container">
+  {
+    links.length === 0 ? (
+      <p class="empty-state">
+        <span>还没有友链。</span>
+        <span>在 src/content/pages/links/config.ts 的 links 数组里添加。</span>
+      </p>
+    ) : (
+      <ul class="link-grid">
+        {links.map((link, index) => (
+          <li data-reveal data-levitate={index % 2 === 0 ? 'even' : 'odd'}>
+            <a
+              class="link-card acrylic acrylic--interactive"
+              data-acrylic
+              data-magnet="card"
+              href={link.url}
+              target={isExternalHref(link.url) ? '_blank' : undefined}
+              rel={isExternalHref(link.url) ? 'noopener noreferrer' : undefined}
+            >
+              {link.avatar ? (
+                <img
+                  class="link-avatar"
+                  src={link.avatar}
+                  alt=""
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                  aria-hidden="true"
+                />
+              ) : (
+                <span class="link-avatar link-avatar--initial" aria-hidden="true">
+                  {link.initial}
+                </span>
+              )}
+
+              <span class="link-body">
+                <span class="link-name">
+                  {link.name}
+                  {isExternalHref(link.url) && (
+                    <span class="link-mark" aria-hidden="true">
+                      ↗
+                    </span>
+                  )}
+                </span>
+                {link.description && <span class="link-description">{link.description}</span>}
+                <span class="link-domain">{link.domain}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .page-section {
+    padding-block: var(--space-block) var(--space-section);
+  }
+
+  .link-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link-grid > li[data-levitate='odd'] {
+    margin-block-start: var(--levitate);
+  }
+
+  .link-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-5);
+    color: var(--color-text);
+  }
+
+  .link-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+  }
+
+  .link-avatar--initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-bg-deep);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1;
+  }
+
+  .link-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .link-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: 520;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .link-mark {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .link-description {
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    text-wrap: pretty;
+  }
+
+  .link-domain {
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 640px) {
+    .link-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+/**
+ * TagGroups: the grouped preview under the tag cloud
+ * (docs/design-language.md §11.1).
+ *
+ * One row per tag — name, count, arrow, and the tag's first few article titles —
+ * so a visitor can reach a real article without a second click. Rows are flat
+ * and separated by hairlines, not cards: a long tag list must stay scannable.
+ */
+import type { PostEntry, TagCount } from '../../lib/blog';
+import { getPostUrl } from '../../lib/blog';
+import { toTaxonomyPath } from '../../lib/taxonomy';
+
+interface Props {
+  tags: TagCount[];
+  /** Tag name → its posts, newest first. */
+  postsByTag: Map<string, PostEntry[]>;
+  /** How many titles each group previews. */
+  previewLimit?: number;
+}
+
+const { tags, postsByTag, previewLimit = 3 } = Astro.props;
+---
+
+<ul class="tag-groups">
+  {
+    tags.map((tag) => {
+      const tagged = postsByTag.get(tag.name) ?? [];
+      return (
+        <li class="tag-group" data-reveal>
+          <a class="tag-group-head" href={toTaxonomyPath('tag', tag.name)}>
+            <span class="tag-group-name">{tag.name}</span>
+            <span class="tag-group-count">{tag.count} 篇</span>
+            <span class="tag-group-arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+          <ul class="tag-group-posts">
+            {tagged.slice(0, previewLimit).map((post) => (
+              <li>
+                <a class="tag-group-post" href={getPostUrl(post)}>
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .tag-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .tag-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    color: var(--color-text);
+  }
+
+  .tag-group-name {
+    font-size: var(--text-body);
+    font-weight: 520;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .tag-group-count,
+  .tag-group-arrow {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag-group-arrow {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .tag-group-head:hover .tag-group-name {
+    color: var(--color-primary);
+  }
+
+  .tag-group-head:hover .tag-group-arrow {
+    transform: translateX(2px);
+  }
+
+  .tag-group-posts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-group-post {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .tag-group-post:hover {
+    color: var(--color-primary);
+  }
+
+  @media (min-width: 900px) {
+    .tag-group {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+  }
+</style>

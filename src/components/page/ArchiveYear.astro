@@ -1,0 +1,185 @@
+---
+/**
+ * ArchiveYear: one year of the archive (docs/design-language.md §11.1).
+ *
+ * A mono year rail with a hairline running the full height of the year, and the
+ * year's month groups on the right. Deliberately card-free: an archive is a
+ * table of contents, so entries are rows (day + title) separated by rhythm
+ * rather than by sheets.
+ */
+import type { ArchiveYear } from './archive-tree';
+
+interface Props {
+  year: ArchiveYear;
+}
+
+const { year } = Astro.props;
+const headingId = `y${year.year}-label`;
+---
+
+<section class="archive-year" id={`y${year.year}`} aria-labelledby={headingId}>
+  <div class="archive-rail">
+    <h2 id={headingId} class="archive-year-label">{year.label}</h2>
+    <span class="archive-rail-line" aria-hidden="true"></span>
+  </div>
+
+  <div class="archive-months">
+    {
+      year.months.map((month) => (
+        <div class="archive-month">
+          <h3 class="archive-month-label">
+            <span>{month.label}</span>
+            <span class="archive-month-unit" aria-hidden="true">
+              月
+            </span>
+          </h3>
+          <ul class="archive-entries">
+            {month.entries.map((entry) => (
+              <li>
+                <a class="archive-entry" href={entry.url}>
+                  <time class="archive-entry-day" datetime={entry.isoDate}>
+                    {entry.day}
+                  </time>
+                  <span class="archive-entry-title">{entry.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .archive-year {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    scroll-margin-top: calc(var(--nav-height) + var(--space-6));
+  }
+
+  .archive-rail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .archive-year-label {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-h3);
+    font-weight: 520;
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-rail-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--hairline);
+  }
+
+  .archive-months {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .archive-month {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .archive-month-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-entries {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .archive-entry {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--color-text);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .archive-entry:hover {
+    color: var(--color-primary);
+  }
+
+  .archive-entry-day {
+    flex: none;
+    width: 2ch;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-entry-title {
+    min-width: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
+    .archive-year {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    /* The year column turns vertical; the label sticks while its months pass. */
+    .archive-rail {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      height: 100%;
+    }
+
+    .archive-year-label {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--space-6));
+    }
+
+    .archive-rail-line {
+      flex: 1;
+      width: 1px;
+      height: auto;
+      min-height: var(--space-8);
+    }
+
+    .archive-month {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .archive-month-label {
+      padding-block-start: var(--space-3);
+    }
+  }
+</style>

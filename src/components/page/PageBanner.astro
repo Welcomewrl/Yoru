@@ -1,0 +1,176 @@
+---
+/**
+ * PageBanner: the compact page hero (docs/design-language.md §10.2, §6.7).
+ *
+ * Same media and readability stack as the home hero — the media element comes
+ * from the shared HeroMedia component, and the ambient veil, the bottom scrim
+ * and the vignette use the same tokens with the same strengths from
+ * `hero.overlay` — but everything is quieter: 42vh instead of the full
+ * viewport, no scroll hint, no CTA, no parallax, no autoplaying video.
+ *
+ * The copy is anchored bottom-left, so the media subject stays visible and the
+ * photo is never turned into a grey plate.
+ *
+ * The navigation keeps its floating sheet state on these pages: a 42vh banner is
+ * not a full-bleed first screen, so the bar does not switch to the media palette.
+ */
+import type { PageIcon } from '../../config/page-icons';
+import type { ResolvedPageHero } from '../../lib/pages';
+import HeroMedia from '../hero/HeroMedia.astro';
+
+interface Props {
+  hero: ResolvedPageHero;
+  /** Mono kicker above the banner title. */
+  kicker: string;
+  icon?: PageIcon;
+}
+
+const { hero, kicker, icon: Icon } = Astro.props;
+
+const clamp01 = (value: number): number => Math.min(Math.max(value, 0), 1);
+const ambient = clamp01(hero.overlay.ambient);
+const strength = clamp01(hero.overlay.strength);
+const vignette = clamp01(hero.overlay.vignette);
+// `none` removes the scrim completely; the ambient veil still applies.
+const showScrim = hero.overlay.scrim === 'bottom' && strength > 0;
+---
+
+<section class="page-banner" data-page-banner aria-labelledby="page-banner-title">
+  <HeroMedia media={hero.media} />
+
+  <div class="page-banner-ambient" style={`opacity:${ambient}`} aria-hidden="true"></div>
+  {
+    showScrim && (
+      <div class="page-banner-scrim" style={`opacity:${strength}`} aria-hidden="true" />
+    )
+  }
+  <div class="page-banner-vignette" style={`opacity:${vignette}`} aria-hidden="true"></div>
+
+  <div class="page-banner-inner page-container">
+    <div class="page-banner-copy" data-enter>
+      <p class="page-banner-kicker">
+        {
+          Icon && (
+            <span class="page-banner-icon" aria-hidden="true">
+              <Icon size={14} stroke-width={1.4} />
+            </span>
+          )
+        }
+        <span>{kicker}</span>
+        <span class="page-banner-dash" aria-hidden="true"></span>
+      </p>
+
+      <h1 id="page-banner-title" class="page-banner-title">{hero.title}</h1>
+      {hero.subtitle && <p class="page-banner-subtitle">{hero.subtitle}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-banner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 42vh;
+    min-height: 42dvh;
+    overflow: clip;
+    background-color: var(--color-bg-deep);
+    background-image: var(--gradient-hero);
+    isolation: isolate;
+  }
+
+  /* Readability layers, identical order to the hero: ambient → scrim → vignette. */
+  .page-banner-ambient,
+  .page-banner-scrim,
+  .page-banner-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .page-banner-ambient {
+    background-color: var(--hero-ambient-color);
+  }
+
+  .page-banner-scrim {
+    top: auto;
+    height: 62%;
+    background-image: linear-gradient(
+      to top,
+      var(--color-bg) 0%,
+      color-mix(in srgb, var(--color-bg) 72%, transparent) 18%,
+      transparent 58%
+    );
+  }
+
+  .page-banner-vignette {
+    background-image: radial-gradient(
+      120% 100% at 50% 42%,
+      transparent 52%,
+      color-mix(in srgb, var(--color-shadow) 62%, transparent) 100%
+    );
+  }
+
+  .page-banner-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: calc(var(--nav-height) + var(--space-8)) var(--space-8);
+  }
+
+  .page-banner-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .page-banner-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: color-mix(in srgb, var(--hero-on-media, var(--color-edge)) 72%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .page-banner-icon {
+    display: inline-flex;
+  }
+
+  .page-banner-dash {
+    width: 24px;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  .page-banner-title {
+    max-width: 24ch;
+    margin: 0;
+    color: var(--hero-on-media, var(--color-edge));
+    font-size: var(--text-h1);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+    text-shadow: var(--shadow-text-hero);
+    text-wrap: balance;
+  }
+
+  .page-banner-subtitle {
+    max-width: 46ch;
+    color: color-mix(in srgb, var(--hero-on-media, var(--color-edge)) 82%, transparent);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    text-shadow: var(--shadow-text-hero);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .page-banner-copy {
+      max-width: min(60%, 42ch);
+    }
+  }
+</style>

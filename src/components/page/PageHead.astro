@@ -1,0 +1,120 @@
+---
+/**
+ * PageHead: the standard header of every page template and taxonomy detail
+ * route (docs/design-language.md §10.2, §10.4).
+ *
+ * Composition, left-aligned on the page container — never a centred stack
+ * (§10.5): mono kicker (with an optional registry glyph) → `--text-h1` title →
+ * one-line lead → hairline filling the remaining width. The same rhythm as the
+ * home page section headers, so a template page reads as part of the site and
+ * not as a separate "landing page".
+ *
+ * The header owns the top offset: the navigation is fixed, so every non-hero
+ * page starts at `--nav-height` + one section of breathing room.
+ */
+import type { PageIcon } from '../../config/page-icons';
+
+interface Props {
+  /** Mono kicker above the title (already short and lower-case). */
+  kicker: string;
+  title: string;
+  /** Lead paragraph under the title. */
+  description?: string;
+  /** Optional icon from src/config/page-icons.ts. */
+  icon?: PageIcon;
+  /** Mono metadata on the right of the hairline (counts, ranges). */
+  meta?: string;
+  /** Rendered Markdown intro (already HTML) shown under the lead. */
+  intro?: string;
+}
+
+const { kicker, title, description, icon: Icon, meta, intro } = Astro.props;
+---
+
+<header class="page-head page-container">
+  <div class="page-head-row" data-enter>
+    {
+      Icon && (
+        <span class="page-head-icon" aria-hidden="true">
+          <Icon size={14} stroke-width={1.4} />
+        </span>
+      )
+    }
+    <p class="page-head-kicker">{kicker}</p>
+    <span class="page-head-hairline" aria-hidden="true"></span>
+    {meta && <p class="page-head-meta">{meta}</p>}
+  </div>
+
+  <h1 class="page-head-title">{title}</h1>
+
+  {description && <p class="page-head-description">{description}</p>}
+  {intro && <div class="prose page-head-intro" set:html={intro} />}
+</header>
+
+<style>
+  .page-head {
+    padding-block-start: calc(var(--nav-height) + var(--space-section));
+  }
+
+  .page-head-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block-end: var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  .page-head-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-primary);
+  }
+
+  .page-head-kicker,
+  .page-head-meta {
+    margin: 0;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .page-head-meta {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .page-head-hairline {
+    flex: 1;
+    min-width: var(--space-8);
+    height: 1px;
+    background-color: var(--hairline);
+  }
+
+  .page-head-title {
+    max-width: 24ch;
+    margin: 0;
+    font-size: var(--text-h1);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .page-head-description {
+    max-width: 58ch;
+    margin-block-start: var(--space-4);
+    color: var(--color-text-soft);
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+    text-wrap: pretty;
+  }
+
+  /* The intro keeps the reading measure but starts on the head's left edge. */
+  .page-head-intro {
+    margin-block-start: var(--space-block);
+    margin-inline: 0;
+  }
+</style>

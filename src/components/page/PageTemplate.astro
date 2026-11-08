@@ -1,0 +1,44 @@
+---
+/**
+ * PageTemplate: the rendering half of the template registry
+ * (src/lib/pages.ts owns the metadata half: ids, titles, kickers).
+ *
+ * A page folder names its template (`template: 'archive'`), `[...page].astro`
+ * resolves the config and this component picks the layout. Keeping the switch
+ * in an `.astro` file is deliberate: the template components are Astro
+ * components, and only an Astro module can import them without dragging the
+ * compiler into a plain `.ts` lib.
+ */
+import type { ResolvedPageConfig } from '../../lib/pages';
+import AboutTemplate from './AboutTemplate.astro';
+import ArchiveTemplate from './ArchiveTemplate.astro';
+import CategoriesTemplate from './CategoriesTemplate.astro';
+import LinksTemplate from './LinksTemplate.astro';
+import ListTemplate from './ListTemplate.astro';
+import TagsTemplate from './TagsTemplate.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown body (already HTML); empty when the page has none. */
+  intro?: string;
+}
+
+const { page, intro = '' } = Astro.props;
+const { template } = page;
+---
+
+{
+  template === 'links' ? (
+    <LinksTemplate page={page} intro={intro} />
+  ) : template === 'list' ? (
+    <ListTemplate page={page} intro={intro} />
+  ) : template === 'categories' ? (
+    <CategoriesTemplate page={page} intro={intro} />
+  ) : template === 'tags' ? (
+    <TagsTemplate page={page} intro={intro} />
+  ) : template === 'archive' ? (
+    <ArchiveTemplate page={page} intro={intro} />
+  ) : (
+    <AboutTemplate page={page} intro={intro} />
+  )
+}

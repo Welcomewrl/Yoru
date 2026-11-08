@@ -1,0 +1,133 @@
+---
+/**
+ * CategoriesTemplate (`template: 'categories'`): the category index
+ * (docs/design-language.md §11.1, §10.2).
+ *
+ * A grid of thin sheets — name, article count, arrow — each one linking to its
+ * own detail route. The counts come from `getAllCategories()` in
+ * src/lib/blog.ts, and the links are built with `toTaxonomyPath()`, the same
+ * function the post header and the cards use, so an index entry can never point
+ * at a route that was not generated.
+ *
+ * No categories means no empty grid: the template degrades to a mono line.
+ */
+import { getAllCategories } from '../../lib/blog';
+import type { ResolvedPageConfig } from '../../lib/pages';
+import { toTaxonomyPath } from '../../lib/taxonomy';
+import SectionHeader from '../common/SectionHeader.astro';
+import PageHeader from './PageHeader.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown intro (already HTML). */
+  intro?: string;
+}
+
+const { page, intro = '' } = Astro.props;
+
+const categories = await getAllCategories();
+const pad = (value: number): string => String(value).padStart(2, '0');
+const totalPosts = categories.reduce((sum, category) => sum + category.count, 0);
+const meta = categories.length > 0 ? `${pad(categories.length)} 分类 · ${totalPosts} 篇` : undefined;
+---
+
+<PageHeader page={page} intro={intro} meta={meta} />
+
+<section class="page-section page-container">
+  {
+    categories.length === 0 ? (
+      <p class="empty-state">还没有分类。给文章 frontmatter 加 category 即可。</p>
+    ) : (
+      <>
+        <SectionHeader index="01" title="全部分类" />
+        <ul class="category-grid">
+          {categories.map((category) => (
+            <li data-reveal>
+              <a
+                class="category-card acrylic acrylic--interactive"
+                data-acrylic
+                data-magnet="card"
+                href={toTaxonomyPath('category', category.name)}
+              >
+                <span class="category-name">{category.name}</span>
+                <span class="category-count">
+                  <span class="category-count-value">{pad(category.count)}</span>
+                  <span class="category-count-unit" aria-hidden="true">
+                    篇
+                  </span>
+                </span>
+                <span class="category-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</section>
+
+<style>
+  .page-section {
+    padding-block: var(--space-block) var(--space-section);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-grid > li {
+    min-width: 0;
+  }
+
+  .category-card {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 96px;
+    padding: var(--space-5);
+    color: var(--color-text);
+  }
+
+  .category-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-h3);
+    font-weight: 540;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .category-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category-count-value {
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+  }
+
+  .category-arrow {
+    color: var(--color-text-muted);
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .category-card:hover .category-arrow {
+    transform: translateX(2px);
+  }
+</style>

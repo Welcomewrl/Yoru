@@ -1,0 +1,58 @@
+---
+/**
+ * PageHeader: the page template header, in one of its two states (§10.2).
+ *
+ * - default: the standard heading block (PageHead);
+ * - `page.hero.media` configured: the compact banner (PageBanner), with the page
+ *   title and description promoted into the banner copy.
+ *
+ * Templates call this once at the top and never branch on the hero themselves,
+ * and the Markdown intro lands in the same place in both states so the reading
+ * order of every template page is identical.
+ */
+import { resolveTemplateIcon } from '../../config/page-icons';
+import type { ResolvedPageConfig } from '../../lib/pages';
+import PageBanner from './PageBanner.astro';
+import PageHead from './PageHead.astro';
+
+interface Props {
+  page: ResolvedPageConfig;
+  /** Rendered Markdown intro (already HTML); empty when the page has no body. */
+  intro?: string;
+  /** Mono metadata on the right of the hairline (counts, ranges). */
+  meta?: string;
+}
+
+const { page, intro = '', meta } = Astro.props;
+const Icon = resolveTemplateIcon(page.template);
+---
+
+{
+  page.hero ? (
+    <>
+      <PageBanner hero={page.hero} kicker={page.kicker} icon={Icon} />
+      {intro && (
+        <div class="page-container">
+          <div class="prose page-intro" set:html={intro} />
+        </div>
+      )}
+    </>
+  ) : (
+    <PageHead
+      kicker={page.kicker}
+      title={page.title}
+      description={page.description}
+      icon={Icon}
+      meta={meta}
+      intro={intro}
+    />
+  )
+}
+
+<style>
+  /* Banner pages keep the intro in the same left column as the copy above it. */
+  .page-intro {
+    margin-block: var(--space-block) 0;
+    margin-inline: 0;
+  }
+</style>
