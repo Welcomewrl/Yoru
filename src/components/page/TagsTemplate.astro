@@ -1,11 +1,12 @@
 ---
 /**
  * TagsTemplate (`template: 'tags'`): the tag index
- * (docs/design-language.md §11.1).
+ * (docs/design-language.md §11.1; feature-spec §9).
  *
- * The page wires three pieces together: the header, the three-tier TagCloud and
- * the TagGroups preview. The grouping itself happens here — once, from the
- * published posts — so neither child has to fetch content again.
+ * The page wires four pieces together: the header, the three-tier TagCloud, the
+ * initial-letter index strip and the grouped tag rows. The grouping happens
+ * here — once, from `group-index.ts` — so neither child has to fetch content
+ * again, and every group heading carries an id the strip can jump to.
  *
  * Every link is built with `toTaxonomyPath()`, the same helper the post header
  * uses, and every tag in this list comes from `getAllTags()`, which counts
@@ -16,8 +17,10 @@ import { getAllTags, getPublishedPosts, type PostEntry } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import SectionHeader from '../common/SectionHeader.astro';
 import PageHeader from './PageHeader.astro';
+import SectionIndex from './SectionIndex.astro';
 import TagCloud from './TagCloud.astro';
 import TagGroups from './TagGroups.astro';
+import { groupByInitial } from './group-index';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -43,6 +46,7 @@ for (const post of posts) {
   }
 }
 
+const groups = groupByInitial(tags, (tag) => tag.name);
 const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
 ---
 
@@ -57,8 +61,26 @@ const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
         <SectionHeader index="01" title="标签云" />
         <TagCloud tags={tags} />
 
-        <SectionHeader index="02" title="分组预览" />
-        <TagGroups tags={tags} postsByTag={postsByTag} />
+        <SectionHeader index="02" title="按首字分组" />
+        <SectionIndex
+          entries={groups.map((group) => ({
+            key: group.key,
+            id: group.id,
+            count: group.count,
+          }))}
+          label="标签分组索引"
+          caption="首字母 / 汉字首字"
+        />
+
+        {groups.map((group) => (
+          <section class="taxonomy-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+            <h2 id={`${group.id}-title`} class="taxonomy-group-title">
+              <span class="taxonomy-group-key">{group.key}</span>
+              <span class="taxonomy-group-count">{group.count}</span>
+            </h2>
+            <TagGroups tags={group.items} postsByTag={postsByTag} />
+          </section>
+        ))}
       </>
     )
   }
@@ -67,5 +89,30 @@ const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
 <style>
   .page-section {
     padding-block: var(--space-block) var(--space-section);
+  }
+
+  .taxonomy-group {
+    scroll-margin-top: calc(var(--nav-height) + var(--space-6));
+    margin-block-end: var(--space-6);
+  }
+
+  .taxonomy-group-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-h3);
+    font-weight: 520;
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .taxonomy-group-count {
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
   }
 </style>

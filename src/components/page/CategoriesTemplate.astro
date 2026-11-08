@@ -1,13 +1,13 @@
 ---
 /**
  * CategoriesTemplate (`template: 'categories'`): the category index
- * (docs/design-language.md §11.1, §10.2).
+ * (docs/design-language.md §11.1, §10.2; feature-spec §9).
  *
- * A grid of thin sheets — name, article count, arrow — each one linking to its
- * own detail route. The counts come from `getAllCategories()` in
- * src/lib/blog.ts, and the links are built with `toTaxonomyPath()`, the same
- * function the post header and the cards use, so an index entry can never point
- * at a route that was not generated.
+ * Categories are grouped by their initial letter and each group is a grid of
+ * thin sheets — name, article count, arrow — linking to its own detail route.
+ * The counts come from `getAllCategories()` in src/lib/blog.ts, and the links are
+ * built with `toTaxonomyPath()`, the same function the post header and the cards
+ * use, so an index entry can never point at a route that was not generated.
  *
  * No categories means no empty grid: the template degrades to a mono line.
  */
@@ -16,6 +16,8 @@ import type { ResolvedPageConfig } from '../../lib/pages';
 import { toTaxonomyPath } from '../../lib/taxonomy';
 import SectionHeader from '../common/SectionHeader.astro';
 import PageHeader from './PageHeader.astro';
+import SectionIndex from './SectionIndex.astro';
+import { groupByInitial } from './group-index';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -29,6 +31,7 @@ const categories = await getAllCategories();
 const pad = (value: number): string => String(value).padStart(2, '0');
 const totalPosts = categories.reduce((sum, category) => sum + category.count, 0);
 const meta = categories.length > 0 ? `${pad(categories.length)} 分类 · ${totalPosts} 篇` : undefined;
+const groups = groupByInitial(categories, (category) => category.name);
 ---
 
 <PageHeader page={page} intro={intro} meta={meta} />
@@ -40,29 +43,47 @@ const meta = categories.length > 0 ? `${pad(categories.length)} 分类 · ${tota
     ) : (
       <>
         <SectionHeader index="01" title="全部分类" />
-        <ul class="category-grid">
-          {categories.map((category) => (
-            <li data-reveal>
-              <a
-                class="category-card acrylic acrylic--interactive"
-                data-acrylic
-                data-magnet="card"
-                href={toTaxonomyPath('category', category.name)}
-              >
-                <span class="category-name">{category.name}</span>
-                <span class="category-count">
-                  <span class="category-count-value">{pad(category.count)}</span>
-                  <span class="category-count-unit" aria-hidden="true">
-                    篇
-                  </span>
-                </span>
-                <span class="category-arrow" aria-hidden="true">
-                  →
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <SectionIndex
+          entries={groups.map((group) => ({
+            key: group.key,
+            id: group.id,
+            count: group.count,
+          }))}
+          label="分类分组索引"
+          caption="首字母 / 汉字首字"
+        />
+
+        {groups.map((group) => (
+          <section class="taxonomy-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+            <h2 id={`${group.id}-title`} class="taxonomy-group-title">
+              <span class="taxonomy-group-key">{group.key}</span>
+              <span class="taxonomy-group-count">{group.count}</span>
+            </h2>
+            <ul class="category-grid">
+              {group.items.map((category) => (
+                <li data-reveal>
+                  <a
+                    class="category-card acrylic acrylic--interactive"
+                    data-acrylic
+                    data-magnet="card"
+                    href={toTaxonomyPath('category', category.name)}
+                  >
+                    <span class="category-name">{category.name}</span>
+                    <span class="category-count">
+                      <span class="category-count-value">{pad(category.count)}</span>
+                      <span class="category-count-unit" aria-hidden="true">
+                        篇
+                      </span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </>
     )
   }
@@ -71,6 +92,31 @@ const meta = categories.length > 0 ? `${pad(categories.length)} 分类 · ${tota
 <style>
   .page-section {
     padding-block: var(--space-block) var(--space-section);
+  }
+
+  .taxonomy-group {
+    scroll-margin-top: calc(var(--nav-height) + var(--space-6));
+    margin-block-end: var(--space-6);
+  }
+
+  .taxonomy-group-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-h3);
+    font-weight: 520;
+    letter-spacing: var(--tracking-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .taxonomy-group-count {
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
   }
 
   .category-grid {

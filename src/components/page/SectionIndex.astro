@@ -1,0 +1,123 @@
+---
+/**
+ * SectionIndex: the anchor strip of a long grouping
+ * (docs/feature-spec.md §9, design-language.md §10.2).
+ *
+ * Renders one link per group heading. Targets are ≥44px in both axes, the strip
+ * scrolls horizontally on small screens without widening the page, and the jump
+ * respects the base `scroll-padding-top` (navbar height) declared in chrome.css.
+ *
+ * Stateless and data-free: the caller passes keys, ids and counts.
+ */
+interface IndexEntry {
+  /** Visible label of the entry (`2025年`, `A`, `工`, `#`). */
+  key: string;
+  /** DOM id of the section the entry jumps to. */
+  id: string;
+  /** Optional count rendered next to the label. */
+  count?: number;
+}
+
+interface Props {
+  entries: IndexEntry[];
+  /** Accessible name of the strip. */
+  label: string;
+  /** Leading mono caption; omitted when the strip stands on its own. */
+  caption?: string;
+}
+
+const { entries, label, caption } = Astro.props;
+---
+
+{
+  entries.length > 1 && (
+    <nav class="section-index" aria-label={label}>
+      {caption && <p class="section-index-caption">{caption}</p>}
+      <ul class="section-index-list">
+        {entries.map((entry) => (
+          <li>
+            <a class="section-index-link" href={`#${entry.id}`}>
+              <span>{entry.key}</span>
+              {entry.count !== undefined && (
+                <span class="section-index-count">{entry.count}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .section-index {
+    margin-block-end: var(--space-6);
+  }
+
+  .section-index-caption {
+    margin-block-end: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+  }
+
+  /* Small screens: one horizontal, scrollable row that never widens the page. */
+  .section-index-list {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 0 var(--space-2);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .section-index-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-index-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-meta);
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+      border-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out));
+  }
+
+  .section-index-link:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    color: var(--color-primary);
+    transition:
+      color var(--motion-2, 160ms) var(--ease-out),
+      border-color var(--motion-2, 160ms) var(--ease-out);
+  }
+
+  .section-index-count {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .section-index-list {
+      flex-wrap: wrap;
+      overflow: visible;
+      padding-block-end: 0;
+    }
+  }
+</style>

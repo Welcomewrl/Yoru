@@ -1,14 +1,19 @@
 ---
 /**
  * ArchiveTemplate (`template: 'archive'`): the time axis
- * (docs/design-language.md §11.1, §10.2).
+ * (docs/design-language.md §11.1, §10.2; feature-spec §9).
  *
- * The page owns the header, the year index (long-list compensation,
- * docs/feature-spec.md §9) and the year sections; ArchiveYear renders one year
- * and `archive-tree.ts` turns the content groups into the two-level tree.
+ * The page owns the header, the year index and the year sections; ArchiveYear
+ * renders one year and `archive-tree.ts` turns the content groups into the
+ * two-level tree.
  *
- * Anchors respect `scroll-padding-top`, which the base layer sets to the navbar
- * height, so a jump to `#y2025` never hides the year under the bar.
+ * Long-list compensation: the year index is a sticky rail on the left from
+ * 900px up and a horizontal strip above the timeline below that, so a visitor
+ * can jump between years without scrolling through them. The current year is
+ * highlighted from the scroll position (no IntersectionObserver needed: the
+ * timeline is a stack of full-width sections) and the anchors respect the base
+ * `scroll-padding-top` (navbar height), so a jump never hides the year under
+ * the bar.
  */
 import { getArchiveGroups } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
@@ -36,12 +41,13 @@ const meta = years.length > 0 ? `${years.length} 年 · ${totalPosts} 篇` : und
     years.length === 0 ? (
       <p class="empty-state">还没有文章，归档是空的。</p>
     ) : (
-      <>
+      <div class="archive-layout">
         <nav class="archive-index" aria-label="年份索引">
-          <ul>
+          <p class="archive-index-caption">年份</p>
+          <ul class="archive-index-list" data-archive-links>
             {years.map((year) => (
               <li>
-                <a class="archive-index-link" href={`#y${year.year}`}>
+                <a class="archive-index-link" href={`#y${year.year}`} data-archive-link={year.year}>
                   <span>{year.label}</span>
                   <span class="archive-index-count">{year.count}</span>
                 </a>
@@ -55,62 +61,194 @@ const meta = years.length > 0 ? `${years.length} 年 · ${totalPosts} 篇` : und
             <ArchiveYearSection year={year} />
           ))}
         </div>
-      </>
+      </div>
     )
   }
 </section>
+
+<script>
+  /**
+   * Current-year highlight for the year index (feature-spec §9).
+   * The active year is the last section whose top has passed the reading line
+   * below the navbar; the strip scrolls it into view on small screens.
+   */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-archive-link]'));
+  const strip = document.querySelector<HTMLElement>('[data-archive-links]');
+
+  if (links.length > 0) {
+    const rootStyle = window.getComputedStyle(document.documentElement);
+    const navHeight = Number.parseFloat(rootStyle.getPropertyValue('--nav-height')) || 64;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const entries = links
+      .map((link) => ({
+        link,
+        section: document.getElementById(`y${link.dataset.archiveLink ?? ''}`),
+      }))
+      .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } =>
+        entry.section !== null,
+      );
+
+    let frame = 0;
+    let renderedId = '';
+
+    const sync = (): void => {
+      frame = 0;
+      const readingLine = navHeight + 32;
+      let current = entries[0];
+      for (const entry of entries) {
+        if (entry.section.getBoundingClientRect().top - readingLine <= 0) {
+          current = entry;
+        } else {
+          break;
+        }
+      }
+      if (!current || current.section.id === renderedId) {
+        return;
+      }
+      renderedId = current.section.id;
+
+      for (const entry of entries) {
+        const isCurrent = entry === current;
+        if (isCurrent) {
+          entry.link.setAttribute('aria-current', 'location');
+          entry.link.dataset.current = 'true';
+        } else {
+          entry.link.removeAttribute('aria-current');
+          delete entry.link.dataset.current;
+        }
+      }
+
+      if (strip && strip.scrollWidth > strip.clientWidth) {
+        const left = current.link.offsetLeft - strip.clientWidth / 2 + current.link.offsetWidth / 2;
+        strip.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    };
+
+    const schedule = (): void => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(sync);
+      }
+    };
+
+    // Mark the first year before the first scroll so the rail is never empty.
+    renderedId = '';
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+  }
+</script>
 
 <style>
   .page-section {
     padding-block: var(--space-block) var(--space-section);
   }
 
-  .archive-index {
-    margin-block-end: var(--space-8);
-    padding-block-end: var(--space-5);
-    border-block-end: 1px solid var(--hairline);
+  .archive-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
-  .archive-index ul {
+  .archive-index-caption {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+  }
+
+  /* Small screens: one horizontal strip that never widens the page. */
+  .archive-index-list {
     display: flex;
-    flex-wrap: wrap;
     gap: var(--space-2);
     margin: 0;
-    padding: 0;
+    padding: 0 0 var(--space-2);
+    overflow-x: auto;
     list-style: none;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .archive-index-list::-webkit-scrollbar {
+    display: none;
   }
 
   .archive-index-link {
     display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    min-height: 32px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 44px;
+    min-height: 44px;
     padding-inline: var(--space-3);
     border: var(--sheet-edge-width) solid var(--color-edge-soft);
     border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
     color: var(--color-text-soft);
     font-family: var(--font-mono);
     font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
     letter-spacing: var(--tracking-meta);
     line-height: 1;
+    white-space: nowrap;
     transition:
-      color var(--motion-fast) var(--ease-out),
-      border-color var(--motion-fast) var(--ease-out);
+      color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+      background-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+      border-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out));
   }
 
   .archive-index-link:hover {
     border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
     color: var(--color-primary);
+    transition:
+      color var(--motion-2, 160ms) var(--ease-out),
+      background-color var(--motion-2, 160ms) var(--ease-out),
+      border-color var(--motion-2, 160ms) var(--ease-out);
+  }
+
+  .archive-index-link[data-current='true'] {
+    border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-edge-soft));
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
   }
 
   .archive-index-count {
     color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-index-link[data-current='true'] .archive-index-count {
+    color: color-mix(in srgb, var(--color-primary) 70%, transparent);
   }
 
   .archive {
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 900px) {
+    .archive-layout {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    /* Desktop: a sticky rail; the strip becomes a vertical list. */
+    .archive-index {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--space-6));
+    }
+
+    .archive-index-list {
+      flex-direction: column;
+      overflow: visible;
+      padding-block-end: 0;
+    }
+
+    .archive-index-link {
+      width: 100%;
+    }
   }
 </style>
