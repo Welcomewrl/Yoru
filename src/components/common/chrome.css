@@ -81,7 +81,7 @@ html {
   border: var(--sheet-edge-width) solid var(--color-edge-soft);
   border-radius: inherit;
   background-color: color-mix(in srgb, var(--titlebar-bg) calc(var(--titlebar-opacity) * 100%), transparent);
-  box-shadow: var(--shadow-float), inset 0 1px 0 var(--color-edge);
+  box-shadow: var(--shadow-float), inset 0 1px 0 color-mix(in srgb, var(--color-edge) 32%, transparent);
   /* Only the standard property is declared: the CSS pipeline collapses a
    * `backdrop-filter` + `-webkit-backdrop-filter` pair into the prefixed one
    * alone, which would silently drop the blur in Firefox. */
@@ -327,6 +327,43 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-link, 
 
 .nav-dropdown[data-variant='more'] .nav-dropdown-panel {
   right: 0;
+}
+
+/* Portalled panel (rendered into <body>): fixed under the trigger so its
+ * backdrop-filter samples the page instead of the transformed nav shell. */
+.nav-dropdown-panel {
+  position: fixed;
+  z-index: calc(var(--z-header) + 10);
+  min-width: 12rem;
+  max-width: 16rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-dropdown);
+  animation: nav-menu-in var(--chrome-motion-dropdown-open) var(--ease-out) both;
+}
+
+.nav-dropdown-panel[data-closing='true'] {
+  animation: nav-menu-out var(--chrome-motion-dropdown-close) var(--chrome-ease-magnet) both;
+  pointer-events: none;
+}
+
+/* Over hero media: dark glass so the panel blends with the image instead of
+ * flashing a light slab over a night sky. */
+.nav-dropdown-panel[data-surface='media'] {
+  --titlebar-text: var(--color-on-overlay);
+  background-color: color-mix(in oklab, var(--color-overlay) 58%, transparent);
+  border-color: color-mix(in srgb, var(--color-edge) 14%, transparent);
+  box-shadow: var(--shadow-float), inset 0 1px 0 color-mix(in srgb, var(--color-edge) 18%, transparent);
+  color: var(--color-on-overlay);
+}
+
+.nav-dropdown-panel[data-surface='media'] .nav-menu-item {
+  color: color-mix(in srgb, var(--color-on-overlay) 84%, transparent);
+}
+
+.nav-dropdown-panel[data-surface='media'] .nav-menu-item:hover,
+.nav-dropdown-panel[data-surface='media'] .nav-menu-item[data-active='true'] {
+  background-color: color-mix(in srgb, var(--color-edge) 12%, transparent);
+  color: var(--color-on-overlay);
 }
 
 .nav-menu-item {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 
 import {
   buildMorePanelNodes,
@@ -47,6 +48,8 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
   const { label, variant } = props;
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  /** True while the nav bar is the transparent strip over hero media. */
+  const [overMedia, setOverMedia] = useState(false);
   /** Label of the expanded "more" group; only one group is open at a time. */
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const panelId = `nav-menu-${useId()}`;
@@ -70,6 +73,48 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
   const rowCount = variant === 'more' ? morePanel.rowCount : items.length;
   rowCountRef.current = rowCount;
 
+  // The panel is portalled to <body> so its backdrop-filter samples the page
+  // (inside the transformed nav shell it would sample the nav layer only and
+  // render as a flat slab). Fixed coordinates are recomputed from the trigger.
+  const [panelPosition, setPanelPosition] = useState<CSSProperties | null>(null);
+
+  const syncPanelPosition = useCallback((): void => {
+    const trigger = triggerRef.current;
+    if (!trigger) {
+      return;
+    }
+    const rect = trigger.getBoundingClientRect();
+    const top = rect.bottom + 8;
+    setPanelPosition(
+      variant === 'more'
+        ? { right: Math.max(8, window.innerWidth - rect.right), top }
+        : { left: Math.max(8, rect.left), top },
+    );
+  }, [variant]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    syncPanelPosition();
+    let frame = 0;
+    const schedule = (): void => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(() => {
+          frame = 0;
+          syncPanelPosition();
+        });
+      }
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [open, syncPanelPosition]);
+
   // The trigger is highlighted when the current route is inside this menu.
   const active =
     variant === 'more'
@@ -87,6 +132,13 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
 
   const openMenu = useCallback((): void => {
     window.clearTimeout(closeTimer.current);
+    // The panel is portalled, so it cannot inherit the nav's media palette;
+    // record it here and render a dark glass surface over the hero.
+    const navbar = document.querySelector<HTMLElement>('[data-navbar]');
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const navState = navbar?.dataset.navState;
+    const heroVisible = hero ? hero.getBoundingClientRect().bottom > 0 : false;
+    setOverMedia(navState === 'overlay' || (navState === 'auto' && heroVisible));
     setClosing(false);
     setOpen(true);
   }, []);
@@ -135,12 +187,14 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
       rowRefs.current[pending]?.focus();
     }
     const onPointerDown = (event: PointerEvent): void => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
         setOpen(false);
       }
     };
     const onFocusIn = (event: FocusEvent): void => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
         setOpen(false);
       }
     };
@@ -220,28 +274,34 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
         <ChevronIcon />
       </button>
 
-      {open && (
-        <div
-          id={panelId}
-          ref={panelRef}
-          className="acrylic acrylic--raised nav-dropdown-panel"
-          role="menu"
-          aria-label={label}
-          data-acrylic-surface
-          data-closing={closing ? 'true' : undefined}
-        >
-          <NavMenuRows
-            nodes={nodes}
-            registerRow={(index, element) => {
-              rowRefs.current[index] = element;
-            }}
-            onSelect={() => closeMenu(false)}
-            onToggleGroup={(groupLabel) =>
-              setExpandedGroup((current) => (current === groupLabel ? null : groupLabel))
-            }
-          />
-        </div>
-      )}
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            id={panelId}
+            ref={panelRef}
+            className="acrylic acrylic--raised nav-dropdown-panel"
+            role="menu"
+            aria-label={label}
+            data-acrylic-surface
+            data-variant={variant}
+            data-surface={overMedia ? 'media' : 'theme'}
+            data-closing={closing ? 'true' : undefined}
+            style={panelPosition ?? { visibility: 'hidden' }}
+          >
+            <NavMenuRows
+              nodes={nodes}
+              registerRow={(index, element) => {
+                rowRefs.current[index] = element;
+              }}
+              onSelect={() => closeMenu(false)}
+              onToggleGroup={(groupLabel) =>
+                setExpandedGroup((current) => (current === groupLabel ? null : groupLabel))
+              }
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
