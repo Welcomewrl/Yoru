@@ -113,3 +113,73 @@
 - 可选、内容驱动：默认语言无前缀；非默认语言 `/<code>/posts/<slug>/`；无翻译则无切换器/hreflang/额外路由。
 - 首页、分类、标签、归档只列默认语言；搜索索引包含全语言（链接指向各自语言）。
 - 站点 UI（chrome）语言由 `site.lang` 决定，与文章语言切换解耦；`site.lang` 同时决定日期本地化（已由 date.ts 使用）。
+
+---
+
+## 13. 二次定死（review v2 决议）
+
+**代码块**
+
+- 复制内容 = **纯代码文本**：不含行号、语言标签、文件名、行高亮标记。
+- 行号默认：视口 ≥ 768px 开启，< 768px 默认关闭；` ```ts showLineNumbers` / `noLineNumbers` 可强制覆盖。
+- `{1,4-6}` 与 `diff` 同时出现：diff 行着色为底色层，行高亮叠加在其上（两者都保留）；不互相覆盖。
+- Shiki 双主题能力不可用时：降级为单主题 + CSS 变量反色方案，并在构建日志注明，不允许功能悬空。
+
+**正文图片**
+
+- 尺寸语法占用 Markdown title 位：本主题**不支持图片 title tooltip**；`=宽x高` 会被解析并从 title 中移除，文档明示。
+- 只有**缺失** alt（内联 `<img>`）才触发构建警告；`alt=""` 视为显式装饰图，不警告。
+- 装饰图（空 alt）**不包灯箱**、不进入焦点序列。
+- 未写尺寸的图片：不强制占位，接受 CLS；骨架色只在灯箱/加载前使用。文档建议标注尺寸。
+
+**Markdown**
+
+- 外链判定：协议为 `http/https` 且 host 与 `siteConfig.site.url` 不同；`mailto:`、`tel:`、`#anchor`、站内相对路径一律不加 `target/rel`。
+- 任务列表 checkbox 渲染为 `disabled` + `aria-disabled`（静态站点无持久化），不提供勾选交互。
+
+**阅读进度 / 相关 / 分享**
+
+- 进度条：`position: fixed; top: 0`（2px 高，z-index 低于浮动导航）；浮动导航 `top: 10px`，两者不重叠。
+- 相关文章：共享 tag → 同分类 → 最新，依次回退；候选不足 3 条显示已有，0 条隐藏整个模块。
+- 分享：优先 `navigator.share`；不可用时回退复制链接并给成功提示。
+
+**页面导航**
+
+- 去重：`siteConfig.nav.items` 显式配置优先，同 href 的页面项跳过。
+- `hidden: true` 只影响自动合并，仍可被手动写入 `nav.items`。
+- more 面板内分组键盘模型：Enter/Space 展开分组，焦点留在触发项；↓ 进入组内第一项；Esc 第一次收分组、第二次关面板；Home/End 作用于当前层。
+- 抽屉呈现：所有条目平铺，带子项者原位展开；不出现独立「更多」层，也不隐藏溢出项。
+
+**渲染器开关**
+
+- 控制两件事：默认渲染管线 + MDX 集成是否启用。切到 `astro` 时 `.mdx` 文件**跳过**（loader 不包含），构建日志列出被跳过的文件，不报错、不静默删除。
+
+**公式**
+
+- `math.enabled=false`：`$...$` 与 `$$...$$` **原样作为文本显示**，不转义、不隐藏、无任何公式样式。
+
+**TOC**
+
+- 保留全局 `posts.toc.enabled` 与单篇 frontmatter `toc?: boolean`（false 时该篇隐藏 TOC）；不做 UA 持久化。
+
+**搜索**
+
+- 同分按发布日期**降序**。
+- 评分公式：对每个查询词，若某字段命中则计入该字段权重（同一字段多次命中只计一次）；总分 = 所有词、所有命中字段的加权和，title 5 / tags 3 / headings 2 / description 1。
+- `headings` 缺失时该项退化为 0（公式缺项），验收按缺项口径比对。
+
+**注入**
+
+- npm 内联只支持**无模块语法的 UMD/IIFE/纯 CSS 单文件**；检测到 `import`/`export`/`require(` 时构建报错并指出文件。
+- 不注入 nonce；严格 CSP 站点需自行放行或改用 external 注入，文档注明。
+
+**SEO / 产物**
+
+- RSS 摘要 = `description` 去 Markdown/HTML 后最多 280 字符，超出截断；条目按发布日期降序，数量 ≤ `feedMaxItems`。
+- sitemap：不生成 `/page/1`（首页分页从 2 起）；文章 lastmod 取 `updatedDate ?? pubDate`，静态页不输出 lastmod；排除 `/404`、`/search-index.json`、`/rss.xml`、`/robots.txt`。
+- 可发现性状态行拆分：`canonical/OG ✅`；`sitemap/robots/RSS 🟡`；`JSON-LD 🟡`（t14 基础设施 + t17 文章/面包屑），不再合并为单个 "SEO ✅"。
+
+**文档一致性**
+
+- 状态与任务号以本文档为准；功能清单引用本表，不单独维护状态。
+- 任务编号现状：t1 配置契约、t2 基础设施、t3 数据层、t4 导航、t5 文章管线、t6 首页、t7 页面模板、t8 评论/注入、t9 QA、t10 文档、t11 配置收尾、t12 CSS 前缀修复、t13 搜索、t14 SEO、t15 i18n/a11y、t16 文章级多语言、t17 正文能力、t18 页面导航/长列表、t19 口径修正（材质/动效/主题色）。不存在空缺号。
