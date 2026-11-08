@@ -134,3 +134,125 @@ export function toMenuEntries(entries: readonly NavEntry[]): NavMenuItem[] {
   }
   return rows;
 }
+
+/* ------------------------------------------------------------------ */
+/* "More" panel groups (feature-spec §13)                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One overflow entry rendered as a collapsible group in the "more" panel.
+ * The group's own page stays reachable as its first row, so an overflow item
+ * with children never loses its `href`.
+ */
+export interface NavMenuGroup {
+  label: string;
+  href: string;
+  external: boolean;
+  active: boolean;
+  /** Second level entries, in configured order. */
+  children: NavMenuItem[];
+}
+
+/** Turn overflow entries into panel groups (one per top-level entry). */
+export function toMenuGroups(entries: readonly NavEntry[]): NavMenuGroup[] {
+  return entries.map((entry) => ({
+    label: entry.label,
+    href: entry.href,
+    external: entry.external,
+    active: entry.active,
+    children: entry.children.map((child) => ({
+      label: child.label,
+      href: child.href,
+      external: child.external,
+      active: child.active,
+      depth: 1 as const,
+    })),
+  }));
+}
+
+/** A focusable row inside an expanded group. */
+export interface MorePanelRow {
+  /** Position in DOM focus order across the whole panel. */
+  index: number;
+  item: NavMenuItem;
+}
+
+/** A rendered row of the "more" panel: a plain link or a collapsible group. */
+export type MorePanelNode =
+  | { kind: 'link'; index: number; item: NavMenuItem }
+  | {
+      kind: 'group';
+      /** Index of the group trigger. */
+      index: number;
+      group: NavMenuGroup;
+      expanded: boolean;
+      /** DOM id of the group container (`aria-controls` target). */
+      groupId: string;
+      /** Rows inside the group; the first one is the group's own page. */
+      rows: MorePanelRow[];
+    };
+
+/**
+ * Build the renderable "more" panel rows and their DOM focus order.
+ *
+ * Pure on purpose: the panel and its keyboard model must agree on exactly which
+ * rows are focusable, so indices are assigned in render order (trigger first,
+ * then the group page, then the children) and the total count is returned with
+ * the nodes.
+ */
+export function buildMorePanelNodes(
+  groups: readonly NavMenuGroup[],
+  expandedLabel: string | null,
+  idPrefix: string,
+): { nodes: MorePanelNode[]; rowCount: number } {
+  const nodes: MorePanelNode[] = [];
+  let cursor = 0;
+
+  for (const group of groups) {
+    const groupId = `${idPrefix}-group-${cursor}`;
+    const triggerIndex = cursor;
+
+    if (group.children.length === 0) {
+      nodes.push({
+        kind: 'link',
+        index: cursor,
+        item: {
+          label: group.label,
+          href: group.href,
+          external: group.external,
+          active: group.active,
+          depth: 0,
+        },
+      });
+      cursor += 1;
+      continue;
+    }
+
+    cursor += 1; // the trigger row
+    const expanded = expandedLabel === group.label;
+    const rows: MorePanelRow[] = [];
+
+    if (expanded) {
+      rows.push({
+        index: cursor,
+        item: {
+          label: group.label,
+          href: group.href,
+          external: group.external,
+          active: group.active,
+          depth: 0,
+        },
+      });
+      cursor += 1;
+      for (const child of group.children) {
+        rows.push({ index: cursor, item: child });
+        cursor += 1;
+      }
+    }
+
+    nodes.push({ kind: 'group', index: triggerIndex, group, expanded, groupId, rows });
+  }
+
+  return { nodes, rowCount: cursor };
+}
+

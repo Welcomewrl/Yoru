@@ -21,7 +21,7 @@
  * styles cannot reach markup rendered by the hydrated islands.
  */
 import siteConfig from '../../config/site.config';
-import { partitionNavItems, toMenuEntries, toNavEntries } from '../../lib/nav';
+import { partitionNavItems, toMenuEntries, toMenuGroups, toNavEntries } from '../../lib/nav';
 import SearchDialog from '../search/SearchDialog';
 import ThemeToggle from '../theme/ThemeToggle';
 import '../common/chrome.css';
@@ -81,8 +81,8 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
           overflowEntries.length > 0 && (
             <NavDropdown
               label={nav.moreLabel}
-              items={toMenuEntries(overflowEntries)}
               variant="more"
+              groups={toMenuGroups(overflowEntries)}
               client:idle
             />
           )

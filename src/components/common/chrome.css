@@ -328,6 +328,71 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar::before {
 }
 
 /* ------------------------------------------------------------------ */
+/* "More" panel groups (feature-spec §13)                             */
+/* ------------------------------------------------------------------ */
+
+.nav-menu-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hairline separators between stacked groups and plain rows. */
+.nav-menu-group + .nav-menu-group,
+.nav-menu-item + .nav-menu-group,
+.nav-menu-group + .nav-menu-item {
+  margin-block-start: var(--space-1);
+  padding-block-start: var(--space-1);
+  border-top: 1px solid var(--hairline);
+}
+
+.nav-menu-group-trigger {
+  width: 100%;
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  text-align: start;
+}
+
+.nav-menu-group-trigger svg {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: transform var(--chrome-motion-hover) var(--ease-out);
+}
+
+.nav-menu-group-trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* Expand in place: the row track animates, the sheet keeps its radius and
+ * blur (§12: grid-template-rows 200ms), the chevron turns in 160ms. */
+.nav-menu-group-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-3, 200ms) var(--ease-out);
+}
+
+.nav-menu-group-panel[data-expanded='true'] {
+  grid-template-rows: 1fr;
+}
+
+.nav-menu-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 0 0 var(--space-3);
+  padding: 0 0 0 var(--space-3);
+  border-inline-start: 1px solid var(--hairline);
+  list-style: none;
+}
+
+/* Group rows sit inside the already indented rail: keep one indent, not two. */
+.nav-menu-item--grouped[data-depth='1'] {
+  padding-inline-start: var(--space-3);
+}
+
+/* ------------------------------------------------------------------ */
 /* Mobile drawer (§6.6)                                               */
 /* ------------------------------------------------------------------ */
 
