@@ -435,9 +435,9 @@ export interface PostCoverConfig {
   position: 'center' | 'top' | 'bottom';
   /**
    * 列表封面的指针交互效果。
-   * 类型："parallax" | "zoom" | "none"；默认 "parallax"。
-   * - parallax：图片在裁切框内随指针反向位移（最大 8px，基于归一化坐标 --px/--py）；
-   * - zoom：悬停放大至 1.03；
+   * 类型："parallax" | "zoom" | "none"；默认 "zoom"。
+   * - zoom：悬停放大至 1.03（默认；移动端与 reduced-motion 下自动静止）；
+   * - parallax：需显式开启；图片在裁切框内随指针反向位移（最大 8px，基于归一化坐标 --px/--py）；
    * - none：静止；
    * 三者都尊重 prefers-reduced-motion。
    */
@@ -472,7 +472,7 @@ export interface PostConfig {
   };
   /**
    * 列表与文章首图的封面行为（裁切方式、焦点、指针效果）。
-   * 类型：PostCoverConfig；默认 { fit: "cover", position: "center", effect: "parallax" }。
+   * 类型：PostCoverConfig；默认 { fit: "cover", position: "center", effect: "zoom" }。
    * 单篇文章可用 frontmatter 的 coverFit 覆盖 fit。
    */
   cover: PostCoverConfig;
@@ -1004,7 +1004,7 @@ const siteConfig: SiteConfig = {
     cover: {
       fit: 'cover',
       position: 'center',
-      effect: 'parallax',
+      effect: 'zoom',
     },
   },
 
