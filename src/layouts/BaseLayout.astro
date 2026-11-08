@@ -2,7 +2,7 @@
 /**
  * BaseLayout: document shell, SEO metadata, theme bootstrap, base chrome.
  *
- * Chrome: <Navbar /> renders the configuration-driven navigation (fixed, so
+ * Chrome: <Navbar heroOverlay={heroOverlay} /> renders the configuration-driven navigation (fixed, so
  * full-bleed sections such as the hero start at the viewport top) and
  * <Footer /> renders the flat L1 footer. Both consume siteConfig only.
  */
@@ -27,6 +27,8 @@ interface Props {
   ogType?: 'website' | 'article';
   /** Extra JSON-LD nodes (Article, BreadcrumbList, …) rendered next to WebSite. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** True on pages whose first section is a full-bleed hero. */
+  heroOverlay?: boolean;
 }
 
 const {
@@ -34,6 +36,7 @@ const {
   description = siteConfig.site.description,
   ogType = 'website',
   jsonLd,
+  heroOverlay = false,
 } = Astro.props;
 const { site, theme } = siteConfig;
 
