@@ -10,7 +10,12 @@ import UnoCSS from 'unocss/vite';
 import type { Plugin } from 'vite';
 
 import siteConfig from './src/config/site.config';
-import { rehypePlugins, remarkPlugins } from './src/lib/markdown/pipeline';
+import {
+  CODE_THEMES,
+  codeMetaTransformer,
+  rehypePlugins,
+  remarkPlugins,
+} from './src/lib/markdown/pipeline';
 
 /** Virtual module id for the build-time conditional math stylesheet. */
 const MATH_STYLES_ID = 'virtual:yoru-math-styles';
@@ -105,8 +110,26 @@ export default defineConfig({
   integrations,
   markdown: {
     processor: unified({ remarkPlugins, rehypePlugins }),
+    // Shiki stays the highlighter. The theme pair lives in
+    // src/lib/markdown/code-block.ts; `defaultColor: false` exposes the colours
+    // as --shiki-light/--shiki-dark custom properties, which code-block.css maps
+    // to [data-theme]. The transformer stamps fence meta (title, highlight
+    // ranges, diff, line-number mode) onto the highlighted tree.
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['math'] },
+    shikiConfig: {
+      themes: CODE_THEMES,
+      defaultColor: false,
+      transformers: [codeMetaTransformer()],
+    },
   },
   vite: {
     plugins: [UnoCSS(), mathStylesPlugin()],
+    server: {
+      watch: {
+        // Members build verification artifacts into .tmp; the dev server must
+        // not watch them (otherwise every scratch build restarts HMR).
+        ignored: ['**/.tmp/**'],
+      },
+    },
   },
 });
