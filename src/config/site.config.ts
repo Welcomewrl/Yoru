@@ -1018,8 +1018,8 @@ const siteConfig: SiteConfig = {
       // 引用 tokens.css 的明暗主题变量，自动跟随明暗切换。
       background: 'var(--color-titlebar-bg)',
       textColor: 'var(--color-titlebar-text)',
-      opacity: 0.72,
-      blur: '14px',
+      opacity: 0.55,
+      blur: '18px',
     },
   },
 
