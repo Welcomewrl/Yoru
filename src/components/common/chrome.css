@@ -485,6 +485,36 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar::before {
   letter-spacing: var(--tracking-meta);
 }
 
+/* Search entry inside the drawer (mobile only; the navbar one is hidden there). */
+.nav-drawer-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color var(--chrome-motion-hover) var(--chrome-ease-magnet),
+    background-color var(--chrome-motion-hover) var(--chrome-ease-magnet);
+}
+
+.nav-drawer-search:hover {
+  background-color: var(--color-primary-soft);
+  transition:
+    color var(--chrome-motion-hover) var(--ease-out),
+    background-color var(--chrome-motion-hover) var(--ease-out);
+}
+
+.nav-drawer-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* ------------------------------------------------------------------ */
 /* Theme toggle (§10.3)                                               */
 /* ------------------------------------------------------------------ */
@@ -645,11 +675,13 @@ body,
 /* Breakpoints and accessibility fallbacks                            */
 /* ------------------------------------------------------------------ */
 
-/* Desktop navigation from 768px up; the drawer trigger takes over below it. */
+/* Desktop navigation from 768px up; the drawer trigger takes over below it.
+ * The search entry moves into the drawer on small screens as well. */
 @media (max-width: 767.98px) {
   .nav-links,
   .nav-divider,
   .nav-theme,
+  .nav-search,
   .nav-brand-meta {
     display: none;
   }

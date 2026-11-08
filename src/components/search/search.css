@@ -1,0 +1,375 @@
+/**
+ * Search chrome styles (docs/design-language.md §12, feature-spec §5).
+ *
+ * The dialog is rendered through a portal on <body>, so these classes are
+ * global by necessity and `search-` prefixed. Every value is a token from
+ * src/styles/tokens.css: the sheet material comes from the acrylic primitives,
+ * the geometry and timings from the design tokens.
+ */
+
+/* Duration for the dialog's enter/exit (§12: 220ms in, 160ms out). */
+:root {
+  --search-motion-open: 220ms;
+  --search-motion-close: var(--motion-2, 160ms);
+}
+
+/* ------------------------------------------------------------------ */
+/* Navbar trigger                                                     */
+/* ------------------------------------------------------------------ */
+
+.search {
+  display: inline-flex;
+}
+
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: inherit;
+  transition:
+    color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+    background-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+    border-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out));
+}
+
+.search-trigger:hover {
+  background-color: var(--color-primary-soft);
+  transition:
+    color var(--motion-2, 160ms) var(--ease-out),
+    background-color var(--motion-2, 160ms) var(--ease-out),
+    border-color var(--motion-2, 160ms) var(--ease-out);
+}
+
+.search-trigger svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overlay + dialog shell                                             */
+/* ------------------------------------------------------------------ */
+
+.search-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: color-mix(in srgb, var(--color-bg) 46%, transparent);
+  animation: search-scrim-in var(--search-motion-open) var(--ease-out) both;
+}
+
+.search-scrim[data-closing='true'] {
+  animation: search-scrim-out var(--search-motion-close) var(--ease-magnet) both;
+}
+
+.search-positioner {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh var(--space-4) var(--space-4);
+  pointer-events: none;
+}
+
+.search-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(70dvh, 640px);
+  padding: var(--space-3);
+  border-radius: var(--radius-raised);
+  pointer-events: auto;
+  animation: search-dialog-in var(--search-motion-open) var(--ease-out) both;
+}
+
+.search-dialog[data-closing='true'] {
+  animation: search-dialog-out var(--search-motion-close) var(--ease-magnet) both;
+  pointer-events: none;
+}
+
+/* Mobile: the sheet rises from the bottom and keeps clear of the keyboard. */
+@media (max-width: 767.98px) {
+  .search-positioner {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .search-dialog {
+    width: 100%;
+    max-height: min(82dvh, 100%);
+    padding: var(--space-3) var(--space-3)
+      max(var(--space-3), env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-raised) var(--radius-raised) 0 0;
+    animation-name: search-dialog-in-mobile;
+  }
+
+  .search-dialog[data-closing='true'] {
+    animation-name: search-dialog-out-mobile;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Field                                                              */
+/* ------------------------------------------------------------------ */
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  border-bottom: 1px solid var(--hairline);
+  padding-block-end: var(--space-2);
+}
+
+.search-field-icon {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.search-field-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.search-input {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-body);
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.search-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-soft);
+  transition:
+    color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out)),
+    background-color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out));
+}
+
+.search-close:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Body, messages and results                                         */
+/* ------------------------------------------------------------------ */
+
+.search-body {
+  overflow-y: auto;
+  padding-block: var(--space-2);
+}
+
+.search-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.search-retry {
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-edge-soft);
+  border-radius: var(--radius-button);
+  background-color: var(--sheet-fill);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  transition:
+    color var(--motion-2, 160ms) var(--ease-out),
+    border-color var(--motion-2, 160ms) var(--ease-out);
+}
+
+.search-retry:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-option {
+  border-radius: var(--radius-sheet-sm);
+  transition: background-color var(--motion-2, 160ms) var(--ease-out);
+}
+
+/* Active option (keyboard or pointer): a clear pill, no magnetic tilt (§13). */
+.search-option[data-active='true'] {
+  background-color: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+.search-option-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: inherit;
+  color: var(--color-text);
+}
+
+.search-option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.search-option-title {
+  font-size: var(--text-body);
+  font-weight: 520;
+  letter-spacing: var(--tracking-tight);
+}
+
+.search-option-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-meta);
+}
+
+.search-option-category::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
+}
+
+.search-option-snippet {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.search-mark {
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  color: var(--color-text);
+}
+
+.search-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Appearance animations                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes search-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes search-scrim-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes search-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes search-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+}
+
+@keyframes search-dialog-in-mobile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes search-dialog-out-mobile {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+/* Reduced motion: every transition lands on its final state immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .search-scrim,
+  .search-dialog {
+    animation-duration: 1ms;
+  }
+}
