@@ -846,6 +846,45 @@ export interface SeoConfig {
 }
 
 /* ------------------------------------------------------------------ */
+/* 可选文章级多语言                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 一种可用于文章翻译的语言。
+ */
+export interface I18nLanguage {
+  /**
+   * 语言代码（BCP 47），同时用作内容目录名与 URL 段：`src/content/posts/<code>/`、`/<code>/posts/<slug>/`。
+   * 类型：string；必填；示例："zh-CN"、"en"。
+   */
+  code: string;
+  /**
+   * 切换器里展示的语言名。
+   * 类型：string；必填；示例："中文"、"English"。
+   */
+  label: string;
+}
+
+/**
+ * 可选的文章级多语言配置。
+ *
+ * - languages[0] 是默认语言，必须等于 site.lang：默认语言沿用无前缀路由 `/posts/<slug>/`；
+ * - 其余语言的文章放在 `src/content/posts/<code>/<slug>.md`（文件名=配对 slug），
+ *   路由为 `/<code>/posts/<slug>/`，文章页出现语言切换器与 hreflang；
+ * - 只有一种语言时整项功能关闭：不生成额外路由、无切换器、无 hreflang；
+ * - 多语言开启后，内容目录里出现未在列表中的语言目录属于配置错误，构建期抛出带路径的错误
+ *   （单语言模式下这些嵌套目录会被忽略，便于移除语言时保留翻译稿）。
+ */
+export interface I18nConfig {
+  /**
+   * 语言列表，第一项为默认语言。
+   * 类型：I18nLanguage[]；默认 `[ { code: "zh-CN", label: "中文" }, { code: "en", label: "EN" } ]`
+   * （自带英文示例翻译；删除 en 项即关闭多语言并回到单语言零变化形态）。
+   */
+  languages: I18nLanguage[];
+}
+
+/* ------------------------------------------------------------------ */
 /* 顶层聚合类型与默认导出                                             */
 /* ------------------------------------------------------------------ */
 
@@ -879,6 +918,8 @@ export interface SiteConfig {
   pages: PagesConfig;
   /** SEO 基础设施（SeoConfig）。 */
   seo: SeoConfig;
+  /** 可选文章级多语言（I18nConfig）。 */
+  i18n: I18nConfig;
 }
 
 const siteConfig: SiteConfig = {
@@ -1070,6 +1111,14 @@ const siteConfig: SiteConfig = {
     sitemap: true,
     feed: true,
     feedMaxItems: 20,
+  },
+
+  i18n: {
+    // 第一项是默认语言（必须等于 site.lang）；删除 en 项即关闭多语言。
+    languages: [
+      { code: 'zh-CN', label: '中文' },
+      { code: 'en', label: 'EN' },
+    ],
   },
 };
 
