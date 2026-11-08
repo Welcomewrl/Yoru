@@ -8,6 +8,12 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Temporary build outputs
+
+- Verification builds must write under `.tmp/build-<task>/` (relative to the repo root) and be deleted when the verification is done.
+- Never write scratch builds into `src/`, `public/` or the repo root: the user's dev server watches the project.
+- `.tmp/` is git-ignored and (as of the dev-watch fix) ignored by Vite's watcher, so scratch output no longer restarts HMR.
+
 ## Git workflow
 
 This repository is a single shared worktree: every team member commits to the current branch (`master`). Follow Conventional Commits and commit **frequently**.
