@@ -1,9 +1,14 @@
 ---
 /**
- * Navbar: configuration-driven top navigation (docs/design-language.md §6.1, §12).
+ * Navbar: configuration-driven top navigation (docs/design-language.md §6.1, §12;
+ * feature-spec §8).
  *
- * - Entries come from `siteConfig.nav.items`; `partitionNavItems` decides which
- *   ones stay inline and which move into the "more" dropdown.
+ * - Entries start from `siteConfig.nav.items`; pages that declare `nav` in their
+ *   folder config are appended in the order `getPageNavItems()` returns. An
+ *   explicit configuration entry always wins: a page whose path equals an
+ *   existing href is skipped, so the same target never renders twice.
+ * - `partitionNavItems` then decides which entries stay inline and which move
+ *   into the "more" dropdown — the overflow logic is shared by both sources.
  * - A top-level item with children renders as a custom dropdown island, the
  *   overflow renders as a second, independent "more" dropdown island.
  * - Two visual states, switched by the script at the bottom:
@@ -20,8 +25,15 @@
  * All classes live in src/components/common/chrome.css, because Astro scoped
  * styles cannot reach markup rendered by the hydrated islands.
  */
-import siteConfig from '../../config/site.config';
-import { partitionNavItems, toMenuEntries, toMenuGroups, toNavEntries } from '../../lib/nav';
+import siteConfig, { type NavItem } from '../../config/site.config';
+import {
+  mergeNavItems,
+  partitionNavItems,
+  toMenuEntries,
+  toMenuGroups,
+  toNavEntries,
+} from '../../lib/nav';
+import { getPageNavItems } from '../../lib/pages';
 import SearchDialog from '../search/SearchDialog';
 import ThemeToggle from '../theme/ThemeToggle';
 import '../common/chrome.css';
@@ -37,7 +49,10 @@ interface Props {
 const { heroOverlay } = Astro.props;
 const { site, nav } = siteConfig;
 const pathname = Astro.url.pathname;
-const { visible, overflow } = partitionNavItems(nav.items, nav.moreThreshold);
+
+// Pages opt into the navigation; the explicit configuration wins on conflicts.
+const navItems: NavItem[] = mergeNavItems(nav.items, getPageNavItems());
+const { visible, overflow } = partitionNavItems(navItems, nav.moreThreshold);
 
 const visibleEntries = toNavEntries(visible, pathname);
 const overflowEntries = toNavEntries(overflow, pathname);

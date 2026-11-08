@@ -136,6 +136,49 @@ export function toMenuEntries(entries: readonly NavEntry[]): NavMenuItem[] {
 }
 
 /* ------------------------------------------------------------------ */
+/* Page-provided entries (feature-spec §8)                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Minimal shape of a page that opted into the navigation.
+ * `src/lib/pages.ts` produces `PageNavItem`, which is structurally compatible;
+ * keeping the type here avoids pulling the page loader (and its content glob)
+ * into the client bundles that import this module.
+ */
+export interface PageNavLink {
+  label: string;
+  /** Root-relative page path (`/links/`). */
+  path: string;
+}
+
+/**
+ * Append page-provided entries to the configured navigation.
+ *
+ * The explicit `siteConfig.nav.items` always wins: a page whose path already
+ * exists in the configuration (trailing slash and query ignored) is skipped, so
+ * no target renders twice. Page entries keep the order they arrive in — the
+ * page loader already sorts them by `order` and then by path.
+ */
+export function mergeNavItems(
+  configured: readonly NavItem[],
+  pageLinks: readonly PageNavLink[],
+): NavItem[] {
+  const seen = new Set(configured.map((item) => normalizePath(item.href)));
+  const merged: NavItem[] = [...configured];
+
+  for (const link of pageLinks) {
+    const key = normalizePath(link.path);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    merged.push({ label: link.label, href: link.path });
+  }
+
+  return merged;
+}
+
+/* ------------------------------------------------------------------ */
 /* "More" panel groups (feature-spec §13)                             */
 /* ------------------------------------------------------------------ */
 
