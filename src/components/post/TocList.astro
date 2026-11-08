@@ -1,0 +1,76 @@
+---
+/**
+ * Flat TOC list (docs/design-language.md §6.8): one hairline rail, indented
+ * levels, no nested boxes. Shared by the desktop rail and the mobile
+ * disclosure so both placements stay identical.
+ *
+ * `aria-current="location"` is written by the PostToc script; the stylesheet
+ * turns it into the primary colour plus the 2px marker on the rail.
+ */
+import type { TocLink } from '../../lib/toc';
+
+interface Props {
+  links: TocLink[];
+}
+
+const { links } = Astro.props;
+---
+
+<ul class="post-toc-list">
+  {
+    links.map((link) => (
+      <li>
+        <a class="post-toc-link" href={`#${link.slug}`} data-depth={link.depth} data-toc-link>
+          {link.text}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-toc-list {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    border-inline-start: 1px solid var(--hairline);
+    list-style: none;
+  }
+
+  .post-toc-link {
+    position: relative;
+    display: block;
+    padding: 0.3rem var(--space-2) 0.3rem var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    text-wrap: pretty;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .post-toc-link:hover {
+    color: var(--color-text);
+  }
+
+  .post-toc-link[data-depth='3'] {
+    padding-inline-start: var(--space-5);
+  }
+
+  .post-toc-link[data-depth='4'] {
+    padding-inline-start: var(--space-8);
+  }
+
+  .post-toc-link[aria-current='location'] {
+    color: var(--color-primary);
+  }
+
+  /* 2px primary marker riding on the hairline rail, only for the current item. */
+  .post-toc-link[aria-current='location']::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -1px;
+    inset-block: 0.35em;
+    width: 2px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+  }
+</style>

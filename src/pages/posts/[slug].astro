@@ -1,53 +1,65 @@
 ---
 /**
- * Minimal post page: title, date, tags and the rendered body.
- * The content pipeline task replaces this file with the full renderer, TOC,
- * previous/next navigation and comments integration.
+ * Post page (docs/design-language.md §10.2): article head, flat reading column
+ * with TOC, previous/next cards. Drafts never reach this route because
+ * getStaticPaths() maps src/lib/blog.ts, which filters them in production.
+ *
+ * Comments are mounted by the injection task, not here.
  */
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-
+import '../../components/post/post.css';
+// KaTeX styles and fonts arrive through a build-time virtual module: it is an
+// empty module unless math is enabled with the KaTeX engine (astro.config.ts),
+// so a math-free build contains no KaTeX asset at all.
+import 'virtual:yoru-math-styles';
+import PostBody from '../../components/post/PostBody.astro';
+import PostHeader from '../../components/post/PostHeader.astro';
+import PostPrevNext from '../../components/post/PostPrevNext.astro';
+import PostToc from '../../components/post/PostToc.astro';
 import siteConfig from '../../config/site.config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPrevNext, getPublishedPosts, toPostSummary, type PostEntry } from '../../lib/blog';
+import { MARKDOWN_PIPELINE, renderPost } from '../../lib/renderer';
+import { getTocLinks } from '../../lib/toc';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !(import.meta.env.PROD && data.draft));
+  const posts = await getPublishedPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
   }));
 }
 
-type Props = { post: CollectionEntry<'posts'> };
+type Props = { post: PostEntry };
 
 const { post }: Props = Astro.props;
-const { Content } = await render(post);
-const { site } = siteConfig;
+const summary = toPostSummary(post);
+const { Content, headings } = await renderPost(post);
 
-const dateFormatter = new Intl.DateTimeFormat(site.lang, { dateStyle: 'long', timeZone: 'UTC' });
+const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
+const neighbours = siteConfig.posts.showPrevNext
+  ? await getPrevNext(post)
+  : { prev: null, next: null };
+
+// Markup hooks for the QA build audit: which renderer produced the page and
+// whether math output is present.
+const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine : 'none';
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description} ogType="article">
-  <article class="page-container py-[var(--space-section)]">
-    <header class="prose">
-      <p class="meta text-fg-muted">
-        <time datetime={post.data.pubDate.toISOString()}>{dateFormatter.format(post.data.pubDate)}</time>
-      </p>
-      <h1 class="title-h1 mt-3">{post.data.title}</h1>
-      {
-        post.data.tags.length > 0 && (
-          <ul class="mt-5 flex flex-wrap gap-2">
-            {post.data.tags.map((tag) => (
-              <li class="acrylic rounded-pill px-3 py-1 text-fg-soft [font-size:var(--text-xs)]" data-acrylic>
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </header>
+<BaseLayout title={summary.title} description={summary.description} ogType="article">
+  <article
+    class="page-container post-page"
+    data-pipeline={MARKDOWN_PIPELINE.renderer}
+    data-math={mathMode}
+  >
+    <PostHeader entry={post} summary={summary} />
 
-    <div class="prose mt-[var(--space-block)]">
-      <Content />
+    <div class="article-layout">
+      {tocLinks.length > 0 && <PostToc links={tocLinks} />}
+      <PostBody>
+        <Content />
+      </PostBody>
     </div>
+
+    {siteConfig.posts.showPrevNext && <PostPrevNext prev={neighbours.prev} next={neighbours.next} />}
   </article>
 </BaseLayout>

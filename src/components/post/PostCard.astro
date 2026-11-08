@@ -1,0 +1,319 @@
+---
+/**
+ * PostCard: the editorial list card, reusable by the home feed and by the list
+ * page template (docs/design-language.md §6.2, §6.2.1, §10.2).
+ *
+ * - L2 acrylic sheet, whole card clickable through a stretched link, so the tag
+ *   and category links inside stay clickable (no nested anchors).
+ * - Cover frame has a fixed ratio and owns the clipping; the image only carries
+ *   fit/position/effect (parallax by default, driven by the shared engine's
+ *   normalised `--px/--py`, never by its own pointer listeners).
+ * - `entry` is the raw content entry: `coverAlt`/`coverFit` live in frontmatter
+ *   and `toPostSummary` supplies the derived metadata.
+ *
+ * Place it inside `<li data-reveal>` so reveal.ts staggers the list.
+ */
+import siteConfig from '../../config/site.config';
+import { toPostSummary, type PostEntry } from '../../lib/blog';
+import { formatDate, toISODateString } from '../../lib/date';
+import { toTaxonomyPath } from '../../lib/taxonomy';
+import Tag from '../common/Tag.astro';
+import MetaLabel from '../common/MetaLabel.astro';
+
+interface Props {
+  /** Post entry from the content collection. */
+  entry: PostEntry;
+  /** First card of the feed: larger cover and a heading-level title upgrade. */
+  featured?: boolean;
+  /** Position in the feed; drives the levitate alternation. */
+  index?: number;
+}
+
+const { entry, featured = false, index = 0 } = Astro.props;
+
+const post = toPostSummary(entry);
+const cover = post.cover;
+const coverAlt = entry.data.coverAlt ?? post.title;
+const coverFit = entry.data.coverFit ?? siteConfig.posts.cover.fit;
+const coverPosition = siteConfig.posts.cover.position;
+const coverEffect = siteConfig.posts.cover.effect;
+const visibleTags = post.tags.slice(0, 3);
+const metaSeparator = '·';
+---
+
+<article
+  class="post-card acrylic acrylic--interactive"
+  data-acrylic
+  data-featured={featured ? 'true' : undefined}
+  data-levitate={index % 2 === 0 ? 'even' : 'odd'}
+>
+  <div
+    class="post-card-cover"
+    data-cover-frame
+    data-fit={coverFit}
+    data-position={coverPosition}
+    data-effect={coverEffect}
+  >
+    {cover && <img class="post-card-cover-image" data-cover-img src={cover} alt={coverAlt} loading="lazy" decoding="async" />}
+  </div>
+
+  <div class="post-card-body">
+    <p class="post-card-meta">
+      <MetaLabel as="time" text={formatDate(post.pubDate, 'medium')} datetime={toISODateString(post.pubDate)} />
+      {
+        post.category && (
+          <>
+            <span class="post-card-meta-sep" aria-hidden="true">{metaSeparator}</span>
+            <a class="post-card-meta-link" href={toTaxonomyPath('category', post.category)}>{post.category}</a>
+          </>
+        )
+      }
+      <span class="post-card-meta-sep" aria-hidden="true">{metaSeparator}</span>
+      <span class="post-card-reading">{post.readingTime} 分钟</span>
+    </p>
+
+    <h3 class="post-card-title">
+      <a class="post-card-link" href={post.url}>{post.title}</a>
+    </h3>
+
+    <p class="post-card-description">{post.description}</p>
+
+    {
+      visibleTags.length > 0 && (
+        <ul class="post-card-tags">
+          {visibleTags.map((tag) => (
+            <li>
+              <Tag text={tag} href={toTaxonomyPath('tag', tag)} size="sm" />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<script>
+  // Cover images that fail to load fall back to the frame's token gradient
+  // instead of showing a broken-image icon. `error` does not bubble, hence the
+  // capture-phase listener on the document.
+  document.addEventListener(
+    'error',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement) || !target.matches('[data-cover-img]')) {
+        return;
+      }
+      const frame = target.closest<HTMLElement>('[data-cover-frame]');
+      frame?.setAttribute('data-cover-failed', 'true');
+    },
+    true,
+  );
+</script>
+
+<style>
+  .post-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--color-text);
+  }
+
+  /* Ambient fill difference between neighbouring cards (§4 levitate). */
+  .post-card[data-levitate='odd'] {
+    margin-block-start: var(--levitate);
+    --sheet-fill: color-mix(
+      in srgb,
+      var(--color-surface) calc((var(--sheet-alpha) + 0.03) * 100%),
+      transparent
+    );
+  }
+
+  .post-card-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--color-bg-deep);
+    background-image: var(--gradient-hero);
+  }
+
+  .post-card-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-edge) 22%, transparent);
+    pointer-events: none;
+  }
+
+  .post-card-cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    will-change: transform;
+  }
+
+  .post-card-cover[data-fit='contain'] .post-card-cover-image {
+    object-fit: contain;
+  }
+
+  .post-card-cover[data-fit='fill'] .post-card-cover-image {
+    object-fit: fill;
+  }
+
+  .post-card-cover[data-position='top'] .post-card-cover-image {
+    object-position: center top;
+  }
+
+  .post-card-cover[data-position='bottom'] .post-card-cover-image {
+    object-position: center bottom;
+  }
+
+  /* Parallax: the normalised pointer coordinates come from the shared engine;
+   * scale(1.06) keeps 8px of travel inside the frame. */
+  .post-card-cover[data-effect='parallax'] .post-card-cover-image {
+    transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -16px), 0) scale(1.06);
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+
+  .post-card-cover[data-effect='zoom'] .post-card-cover-image {
+    transform: scale(1);
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+
+  .post-card:hover .post-card-cover[data-effect='zoom'] .post-card-cover-image {
+    transform: scale(1.03);
+  }
+
+  .post-card-cover[data-effect='none'] .post-card-cover-image {
+    transform: none;
+  }
+
+  .post-card-cover[data-cover-failed='true'] .post-card-cover-image {
+    display: none;
+  }
+
+  .post-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+
+  .post-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .post-card-meta-link,
+  .post-card-reading {
+    position: relative;
+    z-index: 2;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .post-card-meta-link:hover {
+    color: var(--color-primary);
+  }
+
+  .post-card-title {
+    font-size: var(--text-h3);
+    font-weight: 540;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .post-card[data-featured='true'] .post-card-title {
+    font-size: var(--text-h2);
+  }
+
+  /* Stretched link: the whole sheet is clickable, the tag links above it are not. */
+  .post-card-link {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-text);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .post-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-sheet);
+  }
+
+  .post-card-link:focus-visible {
+    outline: none;
+  }
+
+  .post-card-link:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sheet);
+  }
+
+  .post-card:hover .post-card-link {
+    color: var(--color-primary);
+  }
+
+  .post-card-description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .post-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-card-tags li {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (min-width: 640px) {
+    .post-card {
+      grid-template-columns: 38% minmax(0, 1fr);
+    }
+
+    .post-card[data-featured='true'] {
+      grid-template-columns: 42% minmax(0, 1fr);
+    }
+
+    .post-card-cover {
+      aspect-ratio: 4 / 3;
+    }
+
+    .post-card-body {
+      padding: var(--space-6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-card-cover-image {
+      transform: none;
+      transition: none;
+    }
+
+    .post-card:hover .post-card-cover[data-effect='zoom'] .post-card-cover-image {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+/**
+ * Previous / next navigation (docs/design-language.md §10.2): two horizontal
+ * thin sheets, each a mono direction label plus the post title.
+ *
+ * `prev` is the older post and `next` the newer one (see src/lib/blog.ts); at a
+ * boundary the missing link simply renders nothing, so there are never dead
+ * links. Hover feedback comes from the shared acrylic interaction engine.
+ */
+import MetaLabel from '../common/MetaLabel.astro';
+import { getPostUrl, type PostEntry } from '../../lib/blog';
+
+interface Props {
+  prev: PostEntry | null;
+  next: PostEntry | null;
+}
+
+const { prev, next } = Astro.props;
+const hasAny = prev !== null || next !== null;
+---
+
+{
+  hasAny && (
+    <nav class="post-prev-next" aria-label="上一篇与下一篇">
+      {prev && (
+        <a
+          class="post-prev-next-card acrylic acrylic--interactive"
+          href={getPostUrl(prev)}
+          data-acrylic
+        >
+          <span class="post-prev-next-label">
+            <span aria-hidden="true">←</span>
+            <MetaLabel text="上一篇" />
+          </span>
+          <span class="post-prev-next-title">{prev.data.title}</span>
+        </a>
+      )}
+      {next && (
+        <a
+          class="post-prev-next-card post-prev-next-card--next acrylic acrylic--interactive"
+          href={getPostUrl(next)}
+          data-acrylic
+        >
+          <span class="post-prev-next-label">
+            <MetaLabel text="下一篇" />
+            <span aria-hidden="true">→</span>
+          </span>
+          <span class="post-prev-next-title">{next.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .post-prev-next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin-block-start: var(--space-section);
+  }
+
+  .post-prev-next-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    color: var(--color-text);
+  }
+
+  .post-prev-next-card--next {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .post-prev-next-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .post-prev-next-title {
+    font-size: var(--text-body);
+    font-weight: 540;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .post-prev-next-card:hover .post-prev-next-title {
+    color: var(--color-primary);
+  }
+</style>

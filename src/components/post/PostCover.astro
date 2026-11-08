@@ -1,0 +1,94 @@
+---
+/**
+ * Article cover (docs/design-language.md §6.2.1).
+ *
+ * Full container width, 16/9 crop, 18px radius and a 1px inner highlight. The
+ * article page never runs the list-card parallax/zoom effects: the image is a
+ * static frame. Crop behaviour comes from `siteConfig.posts.cover` and a post
+ * may override only the fit through `coverFit`; `coverAlt` falls back to the
+ * post title. Without a cover the frame falls back to the token ambient
+ * gradient instead of a broken image.
+ */
+interface Props {
+  /** Cover path (public folder) or absolute URL; omit to render the placeholder. */
+  src?: string;
+  /** Accessible description; callers pass `coverAlt ?? title`. */
+  alt: string;
+  /** object-fit for this frame (per-post `coverFit` ?? global fit). */
+  fit: 'cover' | 'contain' | 'fill';
+  /** object-position from the global cover config. */
+  position: 'center' | 'top' | 'bottom';
+}
+
+const { src, alt, fit, position } = Astro.props;
+---
+
+<figure class="post-cover" data-fit={fit} data-position={position}>
+  {
+    src ? (
+      <img
+        class="post-cover-image"
+        src={src}
+        alt={alt}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+    ) : (
+      <div class="post-cover-empty" aria-hidden="true"></div>
+    )
+  }
+</figure>
+
+<style>
+  .post-cover {
+    position: relative;
+    margin: var(--space-block) 0 0;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sheet);
+    background-color: var(--color-bg-deep);
+  }
+
+  /* 1px inner highlight: a layer above the image, never a blur. */
+  .post-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+    pointer-events: none;
+  }
+
+  .post-cover-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .post-cover[data-fit='contain'] .post-cover-image {
+    object-fit: contain;
+  }
+
+  .post-cover[data-fit='fill'] .post-cover-image {
+    object-fit: fill;
+  }
+
+  .post-cover[data-position='top'] .post-cover-image {
+    object-position: top;
+  }
+
+  .post-cover[data-position='bottom'] .post-cover-image {
+    object-position: bottom;
+  }
+
+  /* No cover: the token ambient gradient plus the flat base colour. */
+  .post-cover-empty {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-bg-deep);
+    background-image: var(--gradient-ambient);
+  }
+</style>

@@ -1,0 +1,56 @@
+/**
+ * Article page composition (docs/design-language.md §6.8, §10.2).
+ *
+ * Structural layout only — every colour, radius, duration and material comes
+ * from tokens elsewhere. The reading column is exactly --prose-max-width and
+ * visually centered; from the wide breakpoint up the TOC moves into the right
+ * gutter as a sticky rail, below it the same list folds into the body flow as
+ * a <details> (see PostToc.astro). There is no sidebar on the article page.
+ */
+
+/* The navigation is fixed and 64px tall (chrome.css owns --nav-height); the
+ * article clears it with the shared token instead of a hand-written offset. */
+.post-page {
+  padding-block: calc(var(--nav-height) + var(--space-section)) var(--space-section);
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: var(--space-block);
+}
+
+.post-body {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.post-toc-rail {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--prose-max-width)) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+
+  .post-body {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .post-toc-rail {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-6));
+    padding-inline-start: var(--space-4);
+  }
+
+  .post-toc-disclosure {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+---
+/**
+ * Article body: the flat L1 reading surface (docs/design-language.md §6.8,
+ * §10.4). `.prose` from global.css owns typography, spacing and the 46rem cap;
+ * this component only marks the region so the TOC script can scope its heading
+ * queries and the article grid can place the column.
+ */
+---
+
+<div class="post-body prose" data-post-body>
+  <slot />
+</div>
