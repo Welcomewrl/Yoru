@@ -167,13 +167,14 @@ samp {
     var(--sheet-fill) calc(100% - var(--press) * var(--sheet-press-mix)),
     var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
   );
-  border: var(--sheet-edge-width) solid var(--color-edge-soft);
+  border: var(--sheet-edge-width) solid color-mix(in srgb, var(--color-edge-soft) 55%, var(--color-edge));
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-float), var(--shadow-inset-bottom), inset 0 1px 0 var(--color-edge);
   backdrop-filter: blur(var(--sheet-blur)) saturate(var(--sheet-saturate));
 }
 
-/* Refraction: two soft brand gradients, accent <= 8%, brighter with the glow. */
+/* Refraction + raised-edge highlight. The direction follows the pointer
+ * (--magnet-angle) and the highlight brightens with the magnet field. */
 .acrylic::before {
   content: '';
   position: absolute;
@@ -181,9 +182,17 @@ samp {
   z-index: -1;
   border-radius: inherit;
   background-image:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 58%),
-    linear-gradient(215deg, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 52%);
-  opacity: calc(0.55 + 0.45 * var(--glow));
+    linear-gradient(
+      calc(var(--magnet-angle, 135deg) + 180deg),
+      color-mix(in srgb, var(--color-primary) 8%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      calc(var(--magnet-angle, 135deg) + 90deg),
+      color-mix(in srgb, var(--color-accent) 6%, transparent),
+      transparent 52%
+    );
+  opacity: 0.55;
   pointer-events: none;
 }
 
@@ -198,15 +207,30 @@ samp {
   backdrop-filter: blur(var(--sheet-blur-raised)) saturate(var(--sheet-saturate));
 }
 
-/* Interactive sheets: spring transform + pointer glow.
- * Transform and background-color are intentionally NOT transitioned: the engine
- * writes --press/--glow every frame and a transition would double-interpolate. */
+/* Interactive sheets: a rigid plate pivoting around its centre (§13.1/§13.2).
+ * The engine resolves the field in JS and writes --magnet-tilt-x/--magnet-tilt-y,
+ * --magnet-sink, --magnet-transmit and --magnet-angle every frame, so transform
+ * and background-color are intentionally NOT transitioned. */
 .acrylic--interactive {
-  transform: translate3d(0, calc(var(--hover-lift) * var(--hover) + var(--press-sink) * var(--press)), 0)
-    scale(calc(1 - (1 - var(--press-scale)) * var(--press) + 0.006 * var(--hover)))
-    rotate(calc(var(--press-tilt) * var(--press)));
+  background-color: color-mix(
+    in oklab,
+    color-mix(
+        in srgb,
+        var(--color-surface) calc(
+            var(--sheet-alpha) * (1 - 0.05 * var(--magnet-pressure, 0)) * (1 - 0.09 * var(--press)) * 100%
+          ),
+        transparent
+      )
+      calc(100% - var(--press) * var(--sheet-press-mix)),
+    var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
+  );
+  transform: perspective(var(--magnet-perspective))
+    rotateX(calc(var(--magnet-tilt-x, 0deg) * (1 - var(--press))))
+    rotateY(calc(var(--magnet-tilt-y, 0deg) * (1 - var(--press))))
+    translateY(calc(var(--magnet-sink, 0px) + var(--press-sink) * var(--press)))
+    scale(calc(1 - (1 - var(--press-scale)) * var(--press)));
   transform-origin: center;
-  border-color: color-mix(in srgb, var(--color-edge-soft) calc(100% - var(--hover) * 55%), var(--color-edge));
+  border-color: color-mix(in srgb, var(--color-edge-soft) calc(100% - var(--magnet) * 55%), var(--color-edge));
   transition: border-color var(--motion-base) var(--ease-out);
   will-change: transform;
 }
@@ -217,19 +241,71 @@ samp {
   }
 }
 
+/* Raised side catches the light (dimmer while pressed); the shadowed side
+ * transmits the substrate. */
+.acrylic--interactive::before {
+  opacity: calc(
+    (0.55 + 0.45 * (1 - var(--magnet-transmit, 0)) + 0.2 * var(--magnet-pressure, 0)) * (1 - 0.3 * var(--press))
+  );
+}
+
+/* Directional transmission: flattens to a uniform dim while pressed. */
 .acrylic--interactive::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background-image: radial-gradient(
-    var(--glow-size) circle at var(--mx, 50%) var(--my, 0%),
-    var(--glow-tint),
-    transparent 70%
+  background-image: linear-gradient(
+    var(--magnet-angle, 135deg),
+    transparent,
+    color-mix(in srgb, var(--color-bg) 60%, transparent)
   );
-  opacity: var(--glow);
+  opacity: calc(0.12 * var(--magnet-transmit, 0) * (1 - var(--press)));
   pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page transitions (§12): cross-document view transitions              */
+/* Pure CSS; no ClientRouter. Named elements are intentionally omitted   */
+/* so script re-entry cannot fight the document transition.             */
+/* ------------------------------------------------------------------ */
+
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes yoru-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes yoru-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+::view-transition-old(root) {
+  animation: yoru-page-out var(--motion-1) var(--ease-magnet) both;
+}
+
+::view-transition-new(root) {
+  animation: yoru-page-in calc(var(--motion-4) + 20ms) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -446,11 +522,8 @@ samp {
   }
 
   .acrylic--interactive {
+    /* Reduced motion keeps colour feedback only: no tilt, sink or scale. */
     transform: none;
-  }
-
-  .acrylic--interactive::after {
-    display: none;
   }
 
   [data-enter-ready],
