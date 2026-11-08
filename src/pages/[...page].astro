@@ -1,0 +1,45 @@
+---
+/**
+ * Generic page route: every folder in `src/content/pages/` becomes `/<slug>/`
+ * (docs/feature-spec.md §8, docs/design-language.md §10.2).
+ *
+ * This route owns *page folders only*. It deliberately cannot shadow the real
+ * routes: `src/lib/pages.ts` drops reserved slugs (`/page/*`, `/posts/*`,
+ * `/tags/*`, `/categories/*`, `/404`, static endpoints) when it builds the route
+ * table, so `/posts/<slug>/` still belongs to the article route and `/page/2/`
+ * to the paginated feed.
+ *
+ * The page config supplies the title, description, template and optional hero;
+ * the template component renders the layout and the Markdown body.
+ */
+import PageTemplate from '../components/page/PageTemplate.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPageRoutes, renderPageContent, resolvePageConfig } from '../lib/pages';
+
+export function getStaticPaths() {
+  return getPageRoutes().map((route) => ({
+    params: { page: route.slug },
+    props: { slug: route.slug },
+  }));
+}
+
+interface Props {
+  /** Route slug of the page folder (`about`, `docs/intro`, …). */
+  slug: string;
+}
+
+const { slug } = Astro.props;
+
+const page = await resolvePageConfig(slug);
+if (!page) {
+  // Unreachable while getStaticPaths() and resolvePageConfig() share the same
+  // resolver; failing loudly beats shipping a blank page.
+  throw new Error(`Page folder for slug "${slug}" is missing its configuration.`);
+}
+
+const intro = await renderPageContent(page.content);
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <PageTemplate page={page} intro={intro} />
+</BaseLayout>
