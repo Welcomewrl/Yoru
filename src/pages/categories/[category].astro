@@ -1,0 +1,61 @@
+---
+/**
+ * Category detail route: `/categories/<slug>/` (docs/design-language.md §11.1).
+ *
+ * `getStaticPaths()` is derived from `getAllCategories()`, so a route exists if
+ * and only if at least one published post carries that category — there is no
+ * empty route and therefore no 404 a visitor can reach from a link. Slugs come
+ * from `toTaxonomySlug()`, the same function the post header and the cards use
+ * to build `/categories/<slug>/` links, so links and routes can never drift.
+ *
+ * The list itself is the shared PostCard feed wrapped in the shared
+ * SectionHeader block: no second listing implementation.
+ */
+import PageHead from '../../components/page/PageHead.astro';
+import PostList from '../../components/page/PostList.astro';
+import { resolveTemplateIcon } from '../../config/page-icons';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllCategories, getPostsByCategory } from '../../lib/blog';
+import { toTaxonomySlug } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const categories = await getAllCategories();
+  const seen = new Set<string>();
+
+  return categories.flatMap((category) => {
+    const slug = toTaxonomySlug(category.name);
+    // Two names can normalise to one slug; the first one owns the route.
+    if (seen.has(slug)) {
+      return [];
+    }
+    seen.add(slug);
+    return [{ params: { category: slug }, props: { category: category.name } }];
+  });
+}
+
+interface Props {
+  /** Category display name (not the slug), used for filtering and headings. */
+  category: string;
+}
+
+const { category } = Astro.props;
+const posts = await getPostsByCategory(category);
+const description = `收录在「${category}」分类下的文章，共 ${posts.length} 篇。`;
+---
+
+<BaseLayout title={`${category} · 分类`} description={description}>
+  <PageHead
+    kicker="category"
+    title={category}
+    description={description}
+    icon={resolveTemplateIcon('categories')}
+  />
+  <PostList
+    posts={posts}
+    index="01"
+    title="文章"
+    href="/categories/"
+    linkLabel="全部分类"
+    emptyText="这个分类下还没有文章。"
+  />
+</BaseLayout>

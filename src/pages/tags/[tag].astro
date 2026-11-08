@@ -1,0 +1,57 @@
+---
+/**
+ * Tag detail route: `/tags/<slug>/` (docs/design-language.md §11.1).
+ *
+ * Same contract as the category route: `getStaticPaths()` only produces tags
+ * that real published posts carry, and the slug comes from `toTaxonomySlug()`,
+ * the same helper `toTaxonomyPath()` uses for the links in the post header and
+ * in the cards. A tag nobody uses generates no route and no dead link.
+ */
+import PageHead from '../../components/page/PageHead.astro';
+import PostList from '../../components/page/PostList.astro';
+import { resolveTemplateIcon } from '../../config/page-icons';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTags, getPostsByTag } from '../../lib/blog';
+import { toTaxonomySlug } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const tags = await getAllTags();
+  const seen = new Set<string>();
+
+  return tags.flatMap((tag) => {
+    const slug = toTaxonomySlug(tag.name);
+    // Tags are case-sensitive in the data layer but share one URL space.
+    if (seen.has(slug)) {
+      return [];
+    }
+    seen.add(slug);
+    return [{ params: { tag: slug }, props: { tag: tag.name } }];
+  });
+}
+
+interface Props {
+  /** Tag display name (not the slug), used for filtering and headings. */
+  tag: string;
+}
+
+const { tag } = Astro.props;
+const posts = await getPostsByTag(tag);
+const description = `带有「${tag}」标签的文章，共 ${posts.length} 篇。`;
+---
+
+<BaseLayout title={`${tag} · 标签`} description={description}>
+  <PageHead
+    kicker="tag"
+    title={tag}
+    description={description}
+    icon={resolveTemplateIcon('tags')}
+  />
+  <PostList
+    posts={posts}
+    index="01"
+    title="文章"
+    href="/tags/"
+    linkLabel="全部标签"
+    emptyText="这个标签下还没有文章。"
+  />
+</BaseLayout>
