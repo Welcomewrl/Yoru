@@ -681,5 +681,32 @@ K = k × (1 + 3 × (1 - min(1, |x| / 2px))²)  // 越接近静止位置，回力
 --px / --py                          // ±1 归一化偏移（封面视差等复用）
 ```
 
+### 13.3 Hover 与 Press 是两个独立状态（不可互相放大）
+
+Hover 是"被磁力吸着看"，Press 是"被压到基座上"，两者视觉与物理都不同：
+
+| 状态 | 触发 | 形态 | 颜色 |
+|---|---|---|---|
+| rest | 默认 | 悬浮在基底上方，无倾斜 | 基础透明度 |
+| hover | 指针进入 | 磁力倾斜（§13.2），下沉仅 `0.4px × P`，**不缩放** | 方向性透色 + 整体略透 |
+| press | pointerdown / hold | 磁力让位：倾斜被压平、均匀下沉、整体缩小 | 更透出底层、方向性趋均匀、提光减弱 |
+| release | pointerup / leave | 弹簧回弹：仍在控件上则回到 hover，否则回 rest | 随回弹过渡 |
+
+按压的具体映射（press ∈ 0..1，由独立弹簧驱动）：
+
+```text
+tilt_press      = tilt_hover × (1 - press)        // 压平，绝不放大
+sink_press      = sink_hover + 1.2px × press      // 均匀下沉，与指针位置无关
+scale_press     = 1 - 0.01 × press                // 仅 1%，不下陷软变形
+alpha_press     = 0.08 × press                    // 整体更透（底层色上浮）
+transmit_press  = transmit_hover × (1 - press)     // 压平后方向性趋均匀
+edge_light      = (0.55 + 0.45 × (1 - transmit)) × (1 - 0.25 × press)
+```
+
+- 下压弹簧：`k=700, c=42`（快速压到位，约 120ms）；释放：`k=520, c=43`，颜色/边缘光用 `--ease-magnet`。
+- 按压过程中指针移动：倾斜始终乘 `(1 - press)`；按到底时只更新透色方向并快速收敛为均匀态。
+- 触屏只有 press（无 hover）：同样压平 + 下沉 + 缩小；`prefers-reduced-motion` 下取消所有位移与倾斜，仅保留颜色状态切换。
+- 组件不得自行把 hover 样式拼接到 press 上（例如 `:active` 复用 magent 倾斜），press 只能由 `--press` 弹簧与上述映射表达。
+
 
 
