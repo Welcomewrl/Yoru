@@ -1,13 +1,55 @@
 import { rm } from 'node:fs/promises';
 
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 import UnoCSS from 'unocss/vite';
+import type { Plugin } from 'vite';
 
 import siteConfig from './src/config/site.config';
+import { rehypePlugins, remarkPlugins } from './src/lib/markdown/pipeline';
+
+/** Virtual module id for the build-time conditional math stylesheet. */
+const MATH_STYLES_ID = 'virtual:yoru-math-styles';
+
+const MATH_STYLES_RESOLVED_ID = `\0${MATH_STYLES_ID}`;
+
+/** Extra KaTeX layout rules that must only ship when KaTeX is active. */
+const KATEX_LAYOUT_STYLESHEET = '/src/components/math/katex-layout.css';
+
+/**
+ * Conditional math styles.
+ *
+ * A virtual module is required here, not a conditionally rendered component:
+ * Astro collects the CSS of every module reachable from a page's module graph,
+ * so `MathStyles.astro` (or even `await import('katex/dist/katex.min.css')`)
+ * keeps shipping the KaTeX stylesheet and fonts with math disabled. Resolving
+ * this module per build keeps the graph clean: when math is off (or the engine
+ * is MathJax) it exports nothing, so no KaTeX CSS, font or rule reaches the
+ * output; when KaTeX is active it pulls the stylesheet plus the KaTeX-only
+ * layout rules.
+ */
+function mathStylesPlugin(): Plugin {
+  return {
+    name: 'yoru-math-styles',
+    resolveId(id: string) {
+      return id === MATH_STYLES_ID ? MATH_STYLES_RESOLVED_ID : undefined;
+    },
+    load(id: string) {
+      if (id !== MATH_STYLES_RESOLVED_ID) {
+        return undefined;
+      }
+      const katexActive = siteConfig.math.enabled && siteConfig.math.engine === 'katex';
+      if (!katexActive) {
+        return 'export {};';
+      }
+      return `import 'katex/dist/katex.min.css';\nimport '${KATEX_LAYOUT_STYLESHEET}';`;
+    },
+  };
+}
 
 /**
  * Static endpoints are always emitted, so a disabled RSS feed still produces
@@ -29,7 +71,14 @@ const feedGuard: AstroIntegration = {
  * Astro config is driven by src/config/site.config.ts:
  * - `site` is the deployment origin used for canonical/OG URLs;
  * - the MDX integration is only enabled when markdown.renderer === 'mdx';
- * - UnoCSS replaces Tailwind as the only styling engine.
+ * - UnoCSS replaces Tailwind as the only styling engine;
+ * - the Markdown processor is `unified()` (not the default Sätteri one) because
+ *   the math pipeline is built from remark/rehype plugins. The plugin lists come
+ *   from src/lib/markdown/pipeline.ts, so enabling math or switching the engine
+ *   only touches the config file, never this build file. With math disabled the
+ *   lists are empty and unified runs without any math plugin;
+ * - math styles are resolved through a virtual module so a math-free build
+ *   contains no KaTeX CSS, fonts or JS.
  */
 const integrations: AstroIntegration[] = [react()];
 
@@ -51,11 +100,13 @@ if (!siteConfig.seo.feed) {
   integrations.push(feedGuard);
 }
 
-
 export default defineConfig({
   site: siteConfig.site.url,
   integrations,
+  markdown: {
+    processor: unified({ remarkPlugins, rehypePlugins }),
+  },
   vite: {
-    plugins: [UnoCSS()],
+    plugins: [UnoCSS(), mathStylesPlugin()],
   },
 });
