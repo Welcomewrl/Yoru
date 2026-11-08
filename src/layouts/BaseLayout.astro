@@ -33,6 +33,10 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** True on pages whose first section is a full-bleed hero. */
   heroOverlay?: boolean;
+  /** Page language (BCP 47); defaults to siteConfig.site.lang. */
+  lang?: string;
+  /** Translation alternates for hreflang; the default language doubles as x-default. */
+  alternates?: { lang: string; href: string }[];
 }
 
 const {
@@ -41,8 +45,17 @@ const {
   ogType = 'website',
   jsonLd,
   heroOverlay = false,
+  lang = siteConfig.site.lang,
+  alternates,
 } = Astro.props;
 const { site, theme } = siteConfig;
+const defaultLang = siteConfig.i18n.languages[0]?.code ?? site.lang;
+const alternateLinks = (alternates ?? []).map((alternate) => ({
+  lang: alternate.lang,
+  href: new URL(alternate.href, site.url).href,
+}));
+const xDefaultHref =
+  alternateLinks.find((alternate) => alternate.lang === defaultLang)?.href ?? alternateLinks[0]?.href;
 
 /** Every page carries the WebSite entity; page-specific nodes come from `jsonLd`. */
 const websiteJsonLd: Record<string, unknown> = {
@@ -76,7 +89,7 @@ const themeStyle = [
 ---
 
 <!doctype html>
-<html lang={site.lang}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -84,6 +97,12 @@ const themeStyle = [
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {
+      alternateLinks.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />
+      ))
+    }
+    {xDefaultHref && <link rel="alternate" hreflang="x-default" href={xDefaultHref} />}
     <link rel="icon" href={site.favicon} />
     {
       siteConfig.seo.feed && (
@@ -98,7 +117,7 @@ const themeStyle = [
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={site.title} />
-    <meta property="og:locale" content={site.lang.replace('-', '_')} />
+    <meta property="og:locale" content={lang.replace('-', '_')} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
