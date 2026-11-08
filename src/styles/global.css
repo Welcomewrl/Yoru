@@ -167,9 +167,9 @@ samp {
     var(--sheet-fill) calc(100% - var(--press) * var(--sheet-press-mix)),
     var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
   );
-  border: var(--sheet-edge-width) solid color-mix(in srgb, var(--color-edge-soft) 55%, var(--color-edge));
+  border: var(--sheet-edge-width) solid color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
   border-radius: var(--radius-sheet);
-  box-shadow: var(--shadow-float), var(--shadow-inset-bottom), inset 0 1px 0 var(--color-edge);
+  box-shadow: var(--shadow-float), var(--shadow-inset-bottom);
   backdrop-filter: blur(var(--sheet-blur)) saturate(var(--sheet-saturate));
 }
 
@@ -202,7 +202,7 @@ samp {
     var(--sheet-fill-raised) calc(100% - var(--press) * var(--sheet-press-mix)),
     var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
   );
-  border-color: color-mix(in srgb, var(--color-edge-soft) 55%, var(--color-edge));
+  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
   border-radius: var(--radius-raised);
   backdrop-filter: blur(var(--sheet-blur-raised)) saturate(var(--sheet-saturate));
 }
@@ -231,8 +231,7 @@ samp {
     translateY(calc(var(--magnet-sink, 0px) + var(--press-sink) * var(--press)))
     scale(calc(1 - (1 - var(--press-scale)) * var(--press)));
   transform-origin: center;
-  border-color: color-mix(in srgb, var(--color-edge-soft) calc(100% - var(--magnet) * 55%), var(--color-edge));
-  transition: border-color var(--motion-base) var(--ease-out);
+  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
 }
 
 /* §13.4 single pivot: a translucent surface hosts child sheets but never
@@ -243,7 +242,8 @@ samp {
 
 [data-acrylic-surface]:has([data-acrylic]:hover) {
   --child-active: 1;
-  border-color: color-mix(in srgb, var(--color-edge-soft) 60%, var(--color-primary));
+  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
+  box-shadow: var(--shadow-float), 0 0 0 1px color-mix(in srgb, var(--color-primary) 5%, transparent);
 }
 
 /* Nested sheets cannot use backdrop-filter inside a transformed container
