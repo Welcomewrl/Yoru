@@ -1,0 +1,17 @@
+---
+/**
+ * JSON-LD structured data.
+ *
+ * Renders a single `application/ld+json` script. `<` is escaped as `\u003c` so a
+ * string containing `</script>` cannot terminate the tag early; the result is
+ * still valid JSON for search engines.
+ */
+interface Props {
+  data: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { data } = Astro.props;
+const jsonLd = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={jsonLd}></script>

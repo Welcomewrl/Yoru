@@ -13,6 +13,7 @@ import 'uno.css';
 
 import Footer from '../components/footer/Footer.astro';
 import Navbar from '../components/nav/Navbar.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
 import { THEME_COLOR_META } from '../lib/theme';
 import { getThemeInitScript } from '../lib/theme-init';
@@ -24,10 +25,27 @@ interface Props {
   description?: string;
   /** Open Graph object type. */
   ogType?: 'website' | 'article';
+  /** Extra JSON-LD nodes (Article, BreadcrumbList, …) rendered next to WebSite. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description = siteConfig.site.description, ogType = 'website' } = Astro.props;
+const {
+  title,
+  description = siteConfig.site.description,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
 const { site, theme } = siteConfig;
+
+/** Every page carries the WebSite entity; page-specific nodes come from `jsonLd`. */
+const websiteJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.title,
+  url: site.url,
+  description: site.description,
+  inLanguage: site.lang,
+};
 
 const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
 const canonicalUrl = new URL(Astro.url.pathname, site.url).href;
@@ -60,6 +78,11 @@ const themeStyle = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href={site.favicon} />
+    {
+      siteConfig.seo.feed && (
+        <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+      )
+    }
     <meta name="theme-color" content={THEME_COLOR_META.light} />
 
     <meta property="og:type" content={ogType} />
@@ -71,6 +94,9 @@ const themeStyle = [
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
+
+    <JsonLd data={websiteJsonLd} />
+    {jsonLd && <JsonLd data={jsonLd} />}
 
     <script is:inline set:html={themeInitScript} />
     <style is:inline set:html={`:root { ${themeStyle} }`} />
