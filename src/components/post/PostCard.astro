@@ -42,7 +42,12 @@ const metaSeparator = '·';
 ---
 
 <div class="post-card-item" data-levitate={index % 2 === 0 ? 'even' : 'odd'}>
-  <article class="post-card acrylic acrylic--interactive" data-acrylic data-magnet="card" data-featured={featured ? 'true' : undefined}>
+  <article
+    class="post-card acrylic acrylic--interactive"
+    data-acrylic
+    data-acrylic-surface
+    data-featured={featured ? 'true' : undefined}
+  >
     <div
       class="post-card-cover"
       data-cover-frame
@@ -50,8 +55,8 @@ const metaSeparator = '·';
       data-position={coverPosition}
       data-effect={coverEffect}
     >
-    {cover && <img class="post-card-cover-image" data-cover-img src={cover} alt={coverAlt} loading="lazy" decoding="async" />}
-  </div>
+      {cover && <img class="post-card-cover-image" data-cover-img src={cover} alt={coverAlt} loading="lazy" decoding="async" />}
+    </div>
 
   <div class="post-card-body">
     <p class="post-card-meta">

@@ -123,6 +123,7 @@ export default function ThemeToggle(): ReactElement {
       aria-label="切换明暗主题"
       title={isDark ? '切换到浅色模式' : '切换到深色模式'}
       data-dark={isDark ? 'true' : undefined}
+      data-acrylic data-magnet-depth="2"
       onClick={onToggle}
     >
       {/* Both glyphs stay mounted so the switch can crossfade and rotate (§12). */}

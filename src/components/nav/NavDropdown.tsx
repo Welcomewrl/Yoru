@@ -175,6 +175,7 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
         aria-haspopup="menu"
         aria-expanded={open && !closing}
         aria-controls={panelId}
+        data-acrylic data-magnet-depth="2"
         data-active={active ? 'true' : undefined}
         onClick={() => {
           if (open) {
@@ -196,6 +197,7 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
           className="acrylic acrylic--raised nav-dropdown-panel"
           role="menu"
           aria-label={label}
+          data-acrylic-surface
           data-closing={closing ? 'true' : undefined}
         >
           {items.map((item, index) => (
@@ -208,6 +210,8 @@ export default function NavDropdown({ label, items, variant }: NavDropdownProps)
               href={item.href}
               role="menuitem"
               tabIndex={-1}
+              data-acrylic
+              data-magnet-depth="2"
               data-depth={item.depth}
               data-active={item.active ? 'true' : undefined}
               aria-current={item.active ? 'page' : undefined}

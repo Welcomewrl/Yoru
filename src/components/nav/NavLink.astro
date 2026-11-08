@@ -20,7 +20,7 @@ const { label, href, external = false, active = false } = Astro.props;
 ---
 
 <a
-  class="nav-link"
+  class="nav-link" data-acrylic data-magnet-depth="2"
   href={href}
   data-active={active ? 'true' : undefined}
   aria-current={active ? 'page' : undefined}
