@@ -1,0 +1,60 @@
+---
+/**
+ * Paginated home feed: /page/2 … /page/N (page 1 is `src/pages/index.astro`).
+ *
+ * The routes are derived from `siteConfig.posts.perPage`, so the only thing a
+ * site owner changes is the configuration. Each page renders its own compact
+ * header instead of the hero — a 100dvh media window on every page would bury
+ * the archive.
+ */
+import HomeSection from '../../components/home/HomeSection.astro';
+import siteConfig from '../../config/site.config';
+import { getAllTags, getPublishedPosts } from '../../lib/blog';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const perPage = Math.max(1, siteConfig.posts.perPage);
+  const totalPages = Math.max(1, Math.ceil(posts.length / perPage));
+
+  return Array.from({ length: Math.max(totalPages - 1, 0) }, (_, index) => ({
+    params: { page: String(index + 2) },
+    props: { page: index + 2 },
+  }));
+}
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+
+const perPage = Math.max(1, siteConfig.posts.perPage);
+const posts = await getPublishedPosts();
+const tags = await getAllTags();
+const totalPages = Math.max(1, Math.ceil(posts.length / perPage));
+const pagePosts = posts.slice((page - 1) * perPage, page * perPage);
+const pageLabel = `第 ${page} 页`;
+const pad = (value: number): string => String(value).padStart(2, '0');
+---
+
+<BaseLayout title={pageLabel} description={`${siteConfig.site.description}（${pageLabel}）`}>
+  <header class="page-container page-heading">
+    <p class="meta text-fg-muted">page {pad(page)} / {pad(totalPages)}</p>
+    <h1 class="title-h1 mt-3">{pageLabel}</h1>
+  </header>
+
+  <HomeSection
+    posts={pagePosts}
+    tags={tags}
+    page={page}
+    totalPages={totalPages}
+    compact
+  />
+</BaseLayout>
+
+<style>
+  .page-heading {
+    padding-block-start: calc(var(--nav-height) + var(--space-10));
+  }
+</style>

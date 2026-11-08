@@ -1,0 +1,303 @@
+---
+/**
+ * Hero: the full-viewport L0 media window + the hero copy
+ * (docs/design-language.md §6.7 and §10.2).
+ *
+ * Layer order is fixed and every strength comes from `siteConfig.hero`:
+ * media → ambient veil → bottom scrim → vignette → copy. The copy is anchored
+ * bottom-left on the page container, and the only sheet on top of the media is
+ * the primary CTA button.
+ *
+ * The global style block at the bottom flips the navbar to the media palette
+ * while it floats transparently over the photo: with the theme's dark title-bar
+ * text the navigation would otherwise disappear into the image before it
+ * collapses into its sheet.
+ */
+import siteConfig from '../../config/site.config';
+import Button from '../common/Button.astro';
+import HeroMedia from './HeroMedia.astro';
+
+const { site, hero } = siteConfig;
+
+const clamp01 = (value: number): number => Math.min(Math.max(value, 0), 1);
+const ambient = clamp01(hero.overlay.ambient);
+const strength = clamp01(hero.overlay.strength);
+const vignette = clamp01(hero.overlay.vignette);
+const showScrim = hero.overlay.scrim === 'bottom' && strength > 0;
+const scrollTarget = '#latest';
+---
+
+<section
+  class="hero"
+  data-hero
+  aria-labelledby={hero.title ? 'hero-title' : undefined}
+  aria-label={hero.title ? undefined : site.title}
+>
+  <HeroMedia media={hero.media} />
+
+  <div class="hero-ambient" style={`opacity:${ambient}`} aria-hidden="true"></div>
+  {
+    showScrim && (
+      <div class="hero-scrim" style={`opacity:${strength}`} aria-hidden="true" />
+    )
+  }
+  <div class="hero-vignette" style={`opacity:${vignette}`} aria-hidden="true"></div>
+
+  <div class="hero-inner page-container">
+    <div class="hero-content" data-enter>
+      <p class="hero-kicker">
+        <span class="hero-kicker-dash" aria-hidden="true"></span>
+        <span>{site.title}</span>
+      </p>
+
+      {hero.title && <h1 id="hero-title" class="hero-title display">{hero.title}</h1>}
+      {hero.subtitle && <p class="hero-subtitle">{hero.subtitle}</p>}
+
+      <div class="hero-actions">
+        {hero.cta && <Button variant="primary" href={hero.cta.href}>{hero.cta.label}</Button>}
+        <a class="hero-secondary" href={scrollTarget}>
+          <span>LATEST</span>
+          <svg
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 3v10" />
+            <path d="M3.5 8.5 8 13l4.5-4.5" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true">
+      <span class="hero-scroll-label">SCROLL</span>
+      <span class="hero-scroll-line"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: clip;
+    background-color: var(--color-bg);
+    background-image: var(--gradient-hero);
+    isolation: isolate;
+  }
+
+  /* Readability layers (§6.7): ambient, bottom scrim, vignette — in that order. */
+  .hero-ambient,
+  .hero-scrim,
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-ambient {
+    background-color: var(--hero-ambient-color);
+  }
+
+  .hero-scrim {
+    height: 62%;
+    top: auto;
+    background-image: linear-gradient(
+      to top,
+      var(--color-bg) 0%,
+      color-mix(in srgb, var(--color-bg) 72%, transparent) 18%,
+      transparent 58%
+    );
+  }
+
+  .hero-vignette {
+    background-image: radial-gradient(
+      120% 100% at 50% 42%,
+      transparent 52%,
+      color-mix(in srgb, var(--color-shadow) 62%, transparent) 100%
+    );
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block-start: calc(var(--nav-height) + var(--space-section));
+    padding-block-end: clamp(72px, 9vh, 96px);
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 100%;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: color-mix(in srgb, var(--hero-on-media) 72%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+  }
+
+  .hero-kicker-dash {
+    width: 24px;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  .hero-title {
+    margin: 0;
+    color: var(--hero-on-media);
+    text-shadow: var(--shadow-text-hero);
+  }
+
+  .hero-subtitle {
+    max-width: 30ch;
+    color: color-mix(in srgb, var(--hero-on-media) 80%, transparent);
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+    text-shadow: var(--shadow-text-hero);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin-block-start: var(--space-2);
+  }
+
+  .hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: color-mix(in srgb, var(--hero-on-media) 82%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .hero-secondary:hover {
+    color: var(--hero-on-media);
+  }
+
+  .hero-secondary svg {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .hero-secondary:hover svg {
+    transform: translateY(2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(72px, 9vh, 96px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    color: color-mix(in srgb, var(--hero-on-media) 60%, transparent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: var(--tracking-meta);
+  }
+
+  .hero-scroll-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  .hero-scroll-line {
+    width: 1px;
+    height: 48px;
+    background-color: currentColor;
+    transform-origin: top;
+    animation: hero-scroll-breathe 3.2s var(--ease-in-out) infinite;
+  }
+
+  @keyframes hero-scroll-breathe {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scaleY(0.7);
+    }
+
+    50% {
+      opacity: 0.8;
+      transform: scaleY(1);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero-content {
+      max-width: min(60%, 42ch);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-scroll {
+      display: flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-line {
+      animation: none;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    .hero-secondary:hover svg {
+      transform: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Hero copy sits on media, so it must stay light in both themes. §10.2 calls
+   * this `--color-on-overlay`; tokens.css has no such token yet, and
+   * `--color-edge` is the palette's pure-white value in light and dark. */
+  :root {
+    --hero-on-media: var(--color-edge);
+  }
+
+  /* While the bar is the transparent overlay over the hero media it has to speak
+   * the media palette; once it becomes the floating sheet the normal title-bar
+   * colours apply again. Only the variable is flipped, so every colour
+   * derivation in chrome.css (links, brand meta, hover) follows automatically.
+   * `auto` covers the first paint before the navbar script picks a state. */
+  .nav-shell:is([data-nav-state='overlay'], [data-nav-state='auto']) {
+    --titlebar-text: var(--hero-on-media);
+  }
+
+  /* The hairline divider is derived from the theme text colour, not the bar. */
+  .nav-shell:is([data-nav-state='overlay'], [data-nav-state='auto']) .nav-divider {
+    background-color: color-mix(in srgb, var(--hero-on-media) 24%, transparent);
+  }
+
+  /* The current entry keeps its primary tint but needs light text on media. */
+  .nav-shell:is([data-nav-state='overlay'], [data-nav-state='auto']) .nav-link[data-active='true'],
+  .nav-shell:is([data-nav-state='overlay'], [data-nav-state='auto']) .nav-link[aria-expanded='true'] {
+    color: var(--hero-on-media);
+  }
+</style>

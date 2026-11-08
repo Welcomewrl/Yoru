@@ -1,0 +1,101 @@
+---
+/**
+ * HomeSection: the feed column plus the optional author sidebar
+ * (docs/design-language.md §10.2), shared by the home page and the paginated
+ * pages so both render the same rhythm.
+ *
+ * Layout: 8/4 columns from 768px up, 24px gap; the sidebar can be moved to the
+ * left through `siteConfig.layout.sidebarPosition` and is switched off with
+ * `layout.showSidebar`. On small screens it simply follows the feed in DOM
+ * order — no duplicated markup, no visual reordering of the source.
+ */
+import siteConfig from '../../config/site.config';
+import type { PostEntry, TagCount } from '../../lib/blog';
+import SectionHeader from '../common/SectionHeader.astro';
+import HomeSidebar from './HomeSidebar.astro';
+import Pagination from './Pagination.astro';
+import PostFeed from './PostFeed.astro';
+
+interface Props {
+  posts: PostEntry[];
+  tags: TagCount[];
+  page: number;
+  totalPages: number;
+  /** Anchor target (the hero links to `#latest`). */
+  id?: string;
+  /** Optional section head; paginated pages use their own <h1> instead. */
+  title?: string;
+  index?: string;
+  href?: string;
+  linkLabel?: string;
+  /** Tighter top spacing when the page already renders a header above. */
+  compact?: boolean;
+}
+
+const { posts, tags, page, totalPages, id, title, index, href, linkLabel, compact = false } = Astro.props;
+const { layout } = siteConfig;
+---
+
+<section id={id} class="home-section page-container" data-compact={compact ? 'true' : undefined}>
+  {title && <SectionHeader index={index} title={title} href={href} linkLabel={linkLabel} />}
+
+  <div
+    class="home-grid"
+    data-sidebar={layout.showSidebar ? 'true' : 'false'}
+    data-position={layout.sidebarPosition}
+  >
+    <div class="home-main">
+      <PostFeed posts={posts} />
+      <Pagination page={page} totalPages={totalPages} />
+    </div>
+
+    {
+      layout.showSidebar && (
+        <aside class="home-side" aria-label="站点信息">
+          <HomeSidebar tags={tags} />
+        </aside>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .home-section {
+    padding-block: var(--space-section);
+  }
+
+  .home-section[data-compact='true'] {
+    padding-block-start: var(--space-8);
+  }
+
+  .home-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .home-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .home-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .home-grid[data-sidebar='true'] {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    /* Configurable side: the DOM order stays feed → sidebar. */
+    .home-grid[data-sidebar='true'][data-position='left'] .home-side {
+      order: -1;
+    }
+  }
+</style>

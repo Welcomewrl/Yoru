@@ -1,0 +1,159 @@
+---
+/**
+ * Pagination: 44×44 sheet squares for the home feed (docs/design-language.md §6.5).
+ *
+ * Page 1 lives at "/" so its URL is never duplicated as "/page/1/"; page N is
+ * "/page/N/". At the boundaries the arrow is rendered as an inert span instead
+ * of a link, so the component can never emit a link to a page that does not
+ * exist. Long lists show a window around the current page.
+ */
+interface Props {
+  page: number;
+  totalPages: number;
+}
+
+const { page, totalPages } = Astro.props;
+
+const pagePath = (target: number): string => (target <= 1 ? '/' : `/page/${target}/`);
+
+/** First, last and the neighbours of the current page, with ellipsis gaps. */
+function buildItems(current: number, total: number): Array<number | 'gap'> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+  const wanted = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter((value) => value >= 1 && value <= total)
+    .sort((a, b) => a - b);
+  const items: Array<number | 'gap'> = [];
+  let previous = 0;
+  for (const value of wanted) {
+    if (previous !== 0 && value - previous > 1) {
+      items.push('gap');
+    }
+    items.push(value);
+    previous = value;
+  }
+  return items;
+}
+
+const items = buildItems(page, totalPages);
+const pad = (value: number): string => String(value).padStart(2, '0');
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pagination" aria-label="分页">
+      {page > 1 ? (
+        <a class="pagination-step" href={pagePath(page - 1)} aria-label="上一页" rel="prev" data-acrylic>
+          ←
+        </a>
+      ) : (
+        <span class="pagination-step" data-disabled="true" aria-hidden="true">
+          ←
+        </span>
+      )}
+
+      <ul class="pagination-pages">
+        {items.map((item) =>
+          item === 'gap' ? (
+            <li class="pagination-gap" aria-hidden="true">
+              …
+            </li>
+          ) : item === page ? (
+            <li>
+              <span class="pagination-page" aria-current="page">
+                {pad(item)}
+              </span>
+            </li>
+          ) : (
+            <li>
+              <a class="pagination-page" href={pagePath(item)} aria-label={`第 ${item} 页`} data-acrylic>
+                {pad(item)}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+
+      {page < totalPages ? (
+        <a class="pagination-step" href={pagePath(page + 1)} aria-label="下一页" rel="next" data-acrylic>
+          →
+        </a>
+      ) : (
+        <span class="pagination-step" data-disabled="true" aria-hidden="true">
+          →
+        </span>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .pagination-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pagination-page,
+  .pagination-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    border-radius: var(--radius-sheet-sm);
+    background-color: var(--sheet-fill);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+
+  a.pagination-page:hover,
+  a.pagination-step:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    color: var(--color-text);
+  }
+
+  .pagination-page[aria-current='page'] {
+    border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-edge-soft));
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .pagination-step[data-disabled='true'] {
+    border-color: transparent;
+    background-color: transparent;
+    color: color-mix(in srgb, var(--color-text) 24%, transparent);
+    cursor: default;
+  }
+
+  .pagination-gap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-4);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+</style>

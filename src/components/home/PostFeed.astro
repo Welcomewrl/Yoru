@@ -1,0 +1,45 @@
+---
+/**
+ * PostFeed: the editorial list of the home page and the paginated pages
+ * (docs/design-language.md §10.2). Cards are 20px apart; every second card is
+ * levitated by --levitate, which PostCard applies itself from `index`.
+ *
+ * Scroll reveal comes from reveal.ts: each item carries `data-reveal`, so the
+ * stagger is computed inside this list and nowhere else.
+ */
+import type { PostEntry } from '../../lib/blog';
+import PostCard from '../post/PostCard.astro';
+
+interface Props {
+  posts: PostEntry[];
+  /** Copy for the empty state; the home page never hides an empty feed. */
+  emptyText?: string;
+}
+
+const { posts, emptyText = '还没有文章。' } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty-state">{emptyText}</p>
+  ) : (
+    <ul class="post-feed">
+      {posts.map((entry, index) => (
+        <li data-reveal>
+          <PostCard entry={entry} index={index} featured={index === 0 && entry.data.featured} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .post-feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

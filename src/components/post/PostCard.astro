@@ -41,19 +41,15 @@ const visibleTags = post.tags.slice(0, 3);
 const metaSeparator = '·';
 ---
 
-<article
-  class="post-card acrylic acrylic--interactive"
-  data-acrylic
-  data-featured={featured ? 'true' : undefined}
-  data-levitate={index % 2 === 0 ? 'even' : 'odd'}
->
-  <div
-    class="post-card-cover"
-    data-cover-frame
-    data-fit={coverFit}
-    data-position={coverPosition}
-    data-effect={coverEffect}
-  >
+<div class="post-card-item" data-levitate={index % 2 === 0 ? 'even' : 'odd'}>
+  <article class="post-card acrylic acrylic--interactive" data-acrylic data-magnet="card" data-featured={featured ? 'true' : undefined}>
+    <div
+      class="post-card-cover"
+      data-cover-frame
+      data-fit={coverFit}
+      data-position={coverPosition}
+      data-effect={coverEffect}
+    >
     {cover && <img class="post-card-cover-image" data-cover-img src={cover} alt={coverAlt} loading="lazy" decoding="async" />}
   </div>
 
@@ -90,7 +86,8 @@ const metaSeparator = '·';
       )
     }
   </div>
-</article>
+  </article>
+</div>
 
 <script>
   // Cover images that fail to load fall back to the frame's token gradient
@@ -111,6 +108,12 @@ const metaSeparator = '·';
 </script>
 
 <style>
+  /* Levitate comes from the wrapper, never from the sheet's own transform — the
+   * magnetic primitive owns that and a second transform would fight it (§13.1). */
+  .post-card-item[data-levitate='odd'] {
+    margin-block-start: var(--levitate);
+  }
+
   .post-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -118,8 +121,7 @@ const metaSeparator = '·';
   }
 
   /* Ambient fill difference between neighbouring cards (§4 levitate). */
-  .post-card[data-levitate='odd'] {
-    margin-block-start: var(--levitate);
+  .post-card-item[data-levitate='odd'] .post-card {
     --sheet-fill: color-mix(
       in srgb,
       var(--color-surface) calc((var(--sheet-alpha) + 0.03) * 100%),
@@ -167,16 +169,16 @@ const metaSeparator = '·';
     object-position: center bottom;
   }
 
-  /* Parallax: the normalised pointer coordinates come from the shared engine;
-   * scale(1.06) keeps 8px of travel inside the frame. */
+  /* Parallax: the shared engine writes `--px/--py` normalised to -1..1 (§13);
+   * scale(1.06) keeps the 8px of travel inside the frame. */
   .post-card-cover[data-effect='parallax'] .post-card-cover-image {
-    transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -16px), 0) scale(1.06);
-    transition: transform var(--motion-base) var(--ease-out);
+    transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px), 0) scale(1.06);
+    transition: transform var(--motion-3, 200ms) var(--ease-out);
   }
 
   .post-card-cover[data-effect='zoom'] .post-card-cover-image {
     transform: scale(1);
-    transition: transform var(--motion-base) var(--ease-out);
+    transition: transform var(--motion-3, 200ms) var(--ease-out);
   }
 
   .post-card:hover .post-card-cover[data-effect='zoom'] .post-card-cover-image {
@@ -239,7 +241,8 @@ const metaSeparator = '·';
     color: var(--color-text);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    transition: color var(--motion-fast) var(--ease-out);
+    /* Leaving the card uses the magnetic easing, entering uses ease-out (§13). */
+    transition: color var(--motion-2, 160ms) var(--ease-magnet, var(--ease-in-out));
   }
 
   .post-card-link::after {
@@ -262,6 +265,7 @@ const metaSeparator = '·';
 
   .post-card:hover .post-card-link {
     color: var(--color-primary);
+    transition: color var(--motion-2, 160ms) var(--ease-out);
   }
 
   .post-card-description {
