@@ -111,6 +111,45 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar::before {
   opacity: 0;
 }
 
+/* Hero-owned navigation (user request): a fully transparent strip that belongs
+ * to the hero — no sheet, no border, no shadow, no backdrop blur and no filled
+ * active pill. Links are plain text with a hairline underline for the current
+ * page, so the hero media stays unobstructed. */
+.nav-shell[data-nav-state='overlay'] .nav-bar,
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar {
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.nav-shell[data-nav-state='overlay'] .nav-bar :is(.nav-link, .nav-dropdown-trigger, .nav-drawer-trigger),
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-link, .nav-dropdown-trigger, .nav-drawer-trigger) {
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.nav-shell[data-nav-state='overlay'] .nav-bar :is(.nav-link[data-active='true'], .nav-link[aria-expanded='true'], .nav-dropdown-trigger[aria-expanded='true']),
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-link[data-active='true'], .nav-link[aria-expanded='true'], .nav-dropdown-trigger[aria-expanded='true']) {
+  background-color: transparent;
+  color: var(--hero-on-media, var(--color-on-overlay));
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--hero-on-media, var(--color-on-overlay)) 65%, transparent);
+}
+
+/* Search, theme and drawer triggers sit directly on the media in the hero nav. */
+.nav-shell[data-nav-state='overlay'] .nav-bar :is(.nav-search, .nav-theme, .nav-drawer-slot) :is(button, a),
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-search, .nav-theme, .nav-drawer-slot) :is(button, a) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.nav-shell[data-nav-state='overlay'] .nav-bar :is(.nav-link, .nav-dropdown-trigger, .nav-drawer-trigger, .nav-search button, .nav-theme button):hover,
+html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-link, .nav-dropdown-trigger, .nav-drawer-trigger, .nav-search button, .nav-theme button):hover {
+  background-color: color-mix(in srgb, var(--hero-on-media, var(--color-on-overlay)) 10%, transparent);
+  border-radius: var(--radius-pill);
+}
+
 /* Floating state: fixed, centred sheet that slides in once the hero is gone. */
 .nav-shell[data-nav-state='floating'] .nav-bar {
   animation: nav-float-in var(--chrome-motion-nav) var(--ease-out) both;
