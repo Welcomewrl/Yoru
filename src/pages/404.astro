@@ -1,0 +1,137 @@
+---
+/**
+ * 404: the only route a visitor can reach without a page folder
+ * (docs/design-language.md §10.2).
+ *
+ * A `--text-display` ghost number behind the copy, a short mono kicker, one
+ * sentence and a sheet button back home — no illustration, no centred hero
+ * stack, no apology paragraph.
+ *
+ * The number is decorative (`aria-hidden`) and the document still has a real
+ * `<h1>`, so screen readers hear "页面不存在" instead of "four hundred four".
+ */
+import Button from '../components/common/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面不存在">
+  <section class="not-found page-container">
+    <span class="not-found-ghost" aria-hidden="true">404</span>
+
+    <div class="not-found-copy" data-enter>
+      <p class="not-found-kicker">not found</p>
+      <h1 class="not-found-title">这一页走丢了</h1>
+      <p class="not-found-text">地址可能拼错了，链接可能过期了，或者它从来就没有存在过。</p>
+
+      <div class="not-found-actions">
+        <Button variant="secondary" href="/">返回首页</Button>
+        <a class="not-found-secondary" href="/archives/">
+          <span>看看归档</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 70vh;
+    min-height: 70dvh;
+    padding-block: calc(var(--nav-height) + var(--space-section)) var(--space-section);
+    overflow: clip;
+  }
+
+  /* Ghost numeral: the only "illustration" the theme allows here (§10.4). */
+  .not-found-ghost {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    z-index: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-display);
+    font-weight: 550;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    opacity: 0.12;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .not-found-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 42ch;
+  }
+
+  .not-found-kicker {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .not-found-title {
+    margin: 0;
+    font-size: var(--text-h1);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .not-found-text {
+    color: var(--color-text-soft);
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+    text-wrap: pretty;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin-block-start: var(--space-2);
+  }
+
+  .not-found-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .not-found-secondary:hover {
+    color: var(--color-text);
+  }
+
+  /* Narrow screens: the copy drops to the bottom of the section and the ghost
+   * numeral moves into the empty upper band, so the two never overlap. */
+  @media (max-width: 767px) {
+    .not-found {
+      align-items: flex-end;
+    }
+
+    .not-found-ghost {
+      inset-block-start: 26%;
+    }
+  }
+</style>
