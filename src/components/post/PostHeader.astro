@@ -12,20 +12,25 @@
 import MetaLabel from '../common/MetaLabel.astro';
 import Tag from '../common/Tag.astro';
 import type { PostEntry, PostSummary } from '../../lib/blog';
+import { getPostLang } from '../../lib/blog';
 import { formatDate, toISODateString } from '../../lib/date';
 import { toTaxonomyPath } from '../../lib/taxonomy';
 import siteConfig from '../../config/site.config';
+import LanguageSwitch from './LanguageSwitch.astro';
 import PostCover from './PostCover.astro';
 
 interface Props {
   entry: PostEntry;
   /** Card/list projection of the same entry (computed once by the page). */
   summary: PostSummary;
+  /** Language versions of this slug; the switcher renders when there are 2+. */
+  translations?: Map<string, PostEntry>;
 }
 
-const { entry, summary } = Astro.props;
+const { entry, summary, translations } = Astro.props;
 const { data } = entry;
 const { cover } = siteConfig.posts;
+const articleLang = getPostLang(entry);
 
 const publishedAt = formatDate(summary.pubDate);
 const updatedAt = summary.updatedDate ? formatDate(summary.updatedDate, 'medium') : null;
@@ -69,6 +74,8 @@ const categoryPath = category ? toTaxonomyPath('category', category) : null;
 
     <h1 class="post-title title-h1">{summary.title}</h1>
 
+    {translations && <LanguageSwitch translations={translations} current={articleLang} />}
+
     {
       summary.tags.length > 0 && (
         <ul class="post-tags" aria-label="文章标签">
@@ -92,8 +99,23 @@ const categoryPath = category ? toTaxonomyPath('category', category) : null;
 
 <style>
   .post-header-text {
+    position: relative;
     max-width: var(--prose-max-width);
     margin-inline: auto;
+  }
+
+  /* Desktop: the switch sits at the right end of the mono meta row.
+   * Mobile: it flows below the title, left-aligned. */
+  @media (min-width: 768px) {
+    .post-header-text :global(.language-switch) {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+
+    .post-meta {
+      padding-right: 9rem;
+    }
   }
 
   .post-meta {

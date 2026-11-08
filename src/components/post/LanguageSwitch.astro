@@ -1,0 +1,95 @@
+---
+/**
+ * Language switcher for an article header (docs/feature-spec.md i18n).
+ *
+ * Rendered only when the same slug exists in more than one configured language.
+ * Pure links (no JS): each entry carries hreflang/lang/aria-current so search
+ * engines and assistive technology see the relationship, and the current
+ * language is marked as selected.
+ */
+import siteConfig, { type I18nLanguage } from '../../config/site.config';
+import { getPostUrl, type PostEntry } from '../../lib/blog';
+
+interface Props {
+  /** Language versions of the current slug, keyed by language code. */
+  translations: Map<string, PostEntry>;
+  /** Language of the page being rendered. */
+  current: string;
+}
+
+const { translations, current } = Astro.props;
+const items = siteConfig.i18n.languages
+  .map((language) => ({ language, entry: translations.get(language.code) }))
+  .filter((item): item is { language: I18nLanguage; entry: PostEntry } => item.entry !== undefined);
+const visible = items.length > 1;
+---
+
+{
+  visible && (
+    <nav class="language-switch" aria-label="文章语言 / Article language">
+      <ul class="language-switch-list">
+        {items.map(({ language, entry }) => {
+          const isCurrent = language.code === current;
+          return (
+            <li>
+              <a
+                class:list={['language-switch-link', { 'is-current': isCurrent }]}
+                href={getPostUrl(entry)}
+                hreflang={language.code}
+                lang={language.code}
+                aria-current={isCurrent ? 'true' : 'false'}
+                data-acrylic
+                data-magnet-depth="2"
+              >
+                {language.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .language-switch {
+    margin-top: var(--space-4);
+  }
+
+  .language-switch-list {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+    border: 1px solid var(--color-edge-soft);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--sheet-fill) 70%, transparent);
+    box-shadow: var(--shadow-float);
+  }
+
+  .language-switch-link {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out);
+  }
+
+  .language-switch-link:hover {
+    color: var(--color-text);
+  }
+
+  .language-switch-link.is-current {
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
+  }
+</style>
