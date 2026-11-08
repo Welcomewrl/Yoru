@@ -738,7 +738,10 @@ F = p²                           // 磁力：随接近程度平方增长
 6. **防穿帮**：带 transform 的容器内子层禁止 `backdrop-filter`；原子控件内文字不做 `scale`；transform 值量化到 0.05° / 0.1px；`will-change: transform` 只在激活项添加、离开移除。
 7. **易用性红线**：hover 引起的命中区漂移 ≤1px（原子控件），容器为 0；按下位置必须仍落在控件内；文字不得因动画短暂模糊影响阅读。若磁力影响点击/阅读，直接关闭该控件磁力——功能优先于观感。
 
+8. **`will-change` 激活定义**：引擎全局维护一个 `activeSheet`——指针命中的**最内层** `[data-acrylic]`，同一时刻至多一个。仅它 inline 添加 `will-change: transform`；切换到另一张时先移除旧值，再写新的；`pointerup`、`pointerleave`、`pointercancel`、窗口失焦、页面隐藏、滚动中都立即移除。滚动场景（指针不动、列表在滚）由 scroll 监听处理：滚动期间清空激活（0 个 will-change），滚动停止 120ms 后用 `elementFromPoint` 重新解析，最多恢复 1 个；按下时用 `setPointerCapture` 维持唯一激活，不随滚动漂移。容器永不激活。
+
 标记约定：`data-acrylic`（参与磁力）、`data-magnet="card"`（卡片）、`data-magnet-depth="2|3"`（衰减）、`data-acrylic-surface`（仅颜色/边缘，无 transform）。
+
 
 ### 13.1 修订：悬浮板 + 中心支点模型（以此为准，取代 §13 的平移公式）
 
