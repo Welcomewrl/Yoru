@@ -1,0 +1,12 @@
+---
+/**
+ * head injections (siteConfig.injections position "head").
+ * Rendered just before </head>; emits nothing when no entry targets it.
+ * No nonce is generated — strict CSP sites must allow the source themselves.
+ */
+import { getInjectionHtml } from '../../lib/injections';
+
+const html = getInjectionHtml('head');
+---
+
+{html && <Fragment set:html={html} />}

@@ -1,0 +1,11 @@
+---
+/**
+ * body-start injections (siteConfig.injections position "body-start").
+ * Rendered right after <body>; emits nothing when no entry targets it.
+ */
+import { getInjectionHtml } from '../../lib/injections';
+
+const html = getInjectionHtml('body-start');
+---
+
+{html && <Fragment set:html={html} />}

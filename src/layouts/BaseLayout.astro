@@ -12,6 +12,10 @@ import '../styles/global.css';
 import 'uno.css';
 
 import Footer from '../components/footer/Footer.astro';
+import BodyEndInjections from '../components/injections/BodyEndInjections.astro';
+import BodyStartInjections from '../components/injections/BodyStartInjections.astro';
+import FooterInjections from '../components/injections/FooterInjections.astro';
+import HeadInjections from '../components/injections/HeadInjections.astro';
 import Navbar from '../components/nav/Navbar.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
@@ -104,22 +108,34 @@ const themeStyle = [
 
     <script is:inline set:html={themeInitScript} />
     <style is:inline set:html={`:root { ${themeStyle} }`} />
+
+    {/* siteConfig.injections position "head": emitted just before </head>. */}
+    <HeadInjections />
   </head>
 
   <body class="flex min-h-[100dvh] flex-col bg-bg text-fg">
+    {/* siteConfig.injections position "body-start": emitted right after <body>. */}
+    <BodyStartInjections />
+
     <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <Navbar />
+    <Navbar heroOverlay={heroOverlay} />
 
     <main id="main" class="flex-1">
       <slot />
     </main>
 
-    <Footer />
+    <Footer>
+      {/* siteConfig.injections position "footer": inside the <footer> element. */}
+      <FooterInjections slot="footer-extra" />
+    </Footer>
 
     <script>
       import '../scripts/acrylic';
       import '../scripts/reveal';
     </script>
+
+    {/* siteConfig.injections position "body-end": emitted before </body>. */}
+    <BodyEndInjections />
   </body>
 </html>

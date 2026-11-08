@@ -113,6 +113,9 @@ const columns: FooterColumn[] = [
       <BackToTop />
     </div>
   </div>
+
+  {/* siteConfig.injections position "footer". */}
+  <slot name="footer-extra" />
 </footer>
 
 <style>
