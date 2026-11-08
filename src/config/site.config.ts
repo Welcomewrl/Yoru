@@ -808,6 +808,34 @@ export interface PagesConfig {
 }
 
 /* ------------------------------------------------------------------ */
+/* SEO：sitemap、RSS 与 robots.txt                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * SEO 基础设施开关：全部在构建期生成，不引入运行时依赖。
+ */
+export interface SeoConfig {
+  /**
+   * 是否生成 sitemap。
+   * 类型：boolean；默认 true。
+   * 影响：为 true 时输出 /sitemap-index.xml 与 /sitemap-0.xml（只含已生成路由，
+   * 排除 /404 与草稿文章），并在 robots.txt 中追加 Sitemap 行；为 false 时两者都不产出。
+   */
+  sitemap: boolean;
+  /**
+   * 是否生成 /rss.xml 并在页面 <head> 输出订阅链接。
+   * 类型：boolean；默认 true。
+   * 影响：为 false 时不产出 feed，head 也不输出 alternate 链接。
+   */
+  feed: boolean;
+  /**
+   * RSS 最多包含的条目数。
+   * 类型：number（正整数）；默认 20；按发布时间倒序取前 N 篇已发布文章。
+   */
+  feedMaxItems: number;
+}
+
+/* ------------------------------------------------------------------ */
 /* 顶层聚合类型与默认导出                                             */
 /* ------------------------------------------------------------------ */
 
@@ -839,6 +867,8 @@ export interface SiteConfig {
   footer: FooterConfig;
   /** 页面模板图标（PagesConfig）。 */
   pages: PagesConfig;
+  /** SEO 基础设施（SeoConfig）。 */
+  seo: SeoConfig;
 }
 
 const siteConfig: SiteConfig = {
@@ -1020,6 +1050,12 @@ const siteConfig: SiteConfig = {
       tags: 'tag',
       archive: 'archive',
     },
+  },
+
+  seo: {
+    sitemap: true,
+    feed: true,
+    feedMaxItems: 20,
   },
 };
 
