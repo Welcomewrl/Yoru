@@ -1,16 +1,4 @@
-/**
- * Word count and reading-time estimation for post bodies.
- *
- * Chinese is counted per character and Latin text per word, then the two are
- * combined with their own reading speeds. A mixed-language post therefore gets
- * one stable estimate that is meaningful for both halves of the text.
- *
- * The functions are pure: they only read the input string and return numbers.
- * Markdown syntax (fenced code fences, inline code, images, link targets, HTML
- * tags, list/heading markers, table pipes and emphasis markers) is stripped
- * first so punctuation and markup do not inflate the count. Code text inside
- * fences is not counted because readers skim it rather than read it linearly.
- */
+// src/lib/reading-time.ts — word count and reading-time estimation.
 
 /** CJK characters: kana, hangul syllables, CJK extension A, unified ideographs, compatibility ideographs. */
 const CJK_CHAR_PATTERN = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/g;

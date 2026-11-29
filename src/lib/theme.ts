@@ -1,3 +1,4 @@
+// src/lib/theme.ts — theme mode resolution and storage helpers.
 import type { ThemeMode } from '../config/site.config';
 
 export type { ThemeMode };
@@ -11,13 +12,7 @@ export const STORAGE_KEY = 'yoru-theme-mode';
 /** Attribute written on <html>; tokens.css and theme-init.ts rely on it. */
 export const THEME_ATTRIBUTE = 'data-theme';
 
-/**
- * Browser chrome colors for <meta name="theme-color">.
- *
- * meta theme-color accepts only concrete colors (CSS variables cannot be read
- * there), so these mirror --color-bg in src/styles/tokens.css. Keep both in
- * sync when changing the background tokens.
- */
+/** Browser chrome colours for `<meta name="theme-color">`. */
 export const THEME_COLOR_META: Record<ResolvedMode, string> = {
   light: '#f3f5f8',
   dark: '#07080b',

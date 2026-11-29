@@ -1,34 +1,4 @@
-/**
- * Declarative plugin injection (siteConfig.injections, docs/feature-spec.md §6).
- *
- * The configuration is resolved once per build into raw HTML fragments that the
- * layout drops in with `set:html`. Four mount points exist:
- * - head       → just before </head>
- * - body-start → right after <body>
- * - body-end   → just before </body>
- * - footer     → inside the site footer region
- *
- * Three entry types:
- * - inline: the snippet is emitted verbatim, no escaping and no wrapper;
- * - module: `<script type="module" src="…">` pointing at an external URL;
- * - npm:    the file is read from `node_modules/<package>/<file>` and inlined —
- *           `.css` becomes `<style>`, anything else becomes `<script>`. When
- *           `file` is omitted the package entry is resolved through its
- *           package.json `module` → `browser` → `main` fields.
- *
- * npm entries are NOT bundled: no import/require resolution happens, so only
- * UMD/IIFE scripts or plain CSS can be inlined. A script file that still
- * contains `import`/`export`/`require(` fails the build with the package and
- * file path instead of silently breaking in the browser.
- *
- * CSP: no nonce is generated. Sites with a strict Content-Security-Policy must
- * allow the injected sources themselves (or inject them through the `module`
- * type with an allowed origin).
- *
- * Comments vs injections: the two systems are independent and never
- * deduplicated. If `siteConfig.comments` already loads giscus/Waline, do not
- * inject the same script here as well — it would load twice.
- */
+// src/lib/injections.ts — declarative plugin injection for `siteConfig.injections`.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve, sep } from 'node:path';
@@ -187,11 +157,7 @@ function entriesFor(position: InjectionPosition): InjectionEntry[] {
   return siteConfig.injections.filter((entry) => entry.position === position);
 }
 
-/**
- * Raw HTML for one mount point; an empty string when nothing is configured for
- * it. Components render it with `set:html` only when non-empty, so a position
- * without injections adds no node to the document.
- */
+/** Raw HTML for one mount point; an empty string when nothing is configured. */
 export function getInjectionHtml(position: InjectionPosition): string {
   const cached = fragmentCache.get(position);
   if (cached !== undefined) {

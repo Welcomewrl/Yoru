@@ -1,3 +1,4 @@
+// src/lib/theme-init.ts — blocking theme bootstrap and theme-color sync.
 import { STORAGE_KEY, THEME_ATTRIBUTE, THEME_COLOR_META, type ResolvedMode, type ThemeMode } from './theme';
 
 /** Options for the blocking theme bootstrap script. */
@@ -17,14 +18,7 @@ function resolveThemeColor(mode: ResolvedMode, colors: Record<ResolvedMode, stri
   return computed || colors[mode];
 }
 
-/**
- * Keep <meta name="theme-color"> in sync with the resolved theme.
- *
- * The document is rendered with two metas: one without media (current theme)
- * and one `media="(prefers-color-scheme: dark)"` as the no-JS fallback. Once JS
- * knows the real theme, the first meta gets the live `--color-bg` and the media
- * attributes are dropped so the address bar matches the page without flashing.
- */
+/** Keep `<meta name="theme-color">` in sync with the resolved theme. */
 export function syncThemeColorMeta(
   mode: ResolvedMode,
   colors: Record<ResolvedMode, string> = THEME_COLOR_META,
@@ -44,19 +38,7 @@ export function syncThemeColorMeta(
   });
 }
 
-/**
- * Build the blocking inline script that applies the theme before first paint.
- *
- * Why inline and why here: the SSR/static HTML cannot know localStorage or the
- * OS color scheme, so the attribute must be set by a tiny synchronous script in
- * <head>. Doing it in an external module would run after paint and cause a
- * light -> dark flash. The algorithm mirrors resolveMode() in theme.ts; it is
- * duplicated as plain ES5 on purpose because the script runs without bundling.
- *
- * The script also syncs <meta name="theme-color"> from the resolved --color-bg
- * (falling back to the static map before stylesheets are parsed) so the browser
- * chrome matches the active theme even before the theme toggle island hydrates.
- */
+/** Build the blocking inline script that applies the theme before first paint. */
 export function getThemeInitScript({ defaultMode, colors = THEME_COLOR_META }: ThemeInitOptions): string {
   return `(function () {
   var mode = 'light';

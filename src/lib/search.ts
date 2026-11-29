@@ -1,21 +1,4 @@
-/**
- * Pure search layer for the static site index (docs/feature-spec.md §5).
- *
- * Nothing here touches the network or the DOM: the build-time endpoint
- * (src/pages/search-index.json.ts) uses `extractHeadings`, the client island
- * uses `parseSearchIndex` / `searchIndex`, and both share the same tokenising,
- * scoring and highlighting rules so results never disagree between the two.
- *
- * Matching contract:
- * - the query is NFKC-normalised + lowercased, split on whitespace;
- * - every token must match at least one field (multi-word AND);
- * - a token matches a field when the field text contains it, which gives CJK
- *   substring matching for free;
- * - each matching field contributes its weight once per token
- *   (title 5 / tags 3 / headings 2 / description 1);
- * - ties are broken by publication date, newest first;
- * - at most `MAX_SEARCH_HITS` hits are returned.
- */
+// src/lib/search.ts — pure search over the static site index.
 
 /** One entry of `/search-index.json`. */
 export interface SearchIndexEntry {
@@ -99,10 +82,7 @@ function stripInlineMarkdown(value: string): string {
 const HEADING_PATTERN = /^#{2,3}\s+(.+?)\s*#*\s*$/;
 const FENCE_PATTERN = /^\s*(?:```|~~~)/;
 
-/**
- * Extract plain-text h2/h3 headings from a raw Markdown body.
- * Fenced code blocks are skipped so `# comments` inside code never match.
- */
+/** Extract plain-text h2/h3 headings from a raw Markdown body. */
 export function extractHeadings(markdown: string): string[] {
   const headings: string[] = [];
   let insideFence = false;
@@ -128,10 +108,7 @@ export function extractHeadings(markdown: string): string[] {
   return headings;
 }
 
-/**
- * Validate and narrow a decoded `/search-index.json` payload.
- * Invalid entries are dropped instead of crashing the island.
- */
+/** Validate and narrow a decoded `/search-index.json` payload. */
 export function parseSearchIndex(data: unknown): SearchIndexEntry[] {
   if (!Array.isArray(data)) {
     return [];
@@ -269,10 +246,7 @@ function pickSnippet(entry: SearchIndexEntry, tokens: readonly string[]): string
   return entry.headings.length > 0 ? truncate(entry.headings[0], SNIPPET_MAX_LENGTH) : '';
 }
 
-/**
- * Rank the index against a query.
- * Returns at most `MAX_SEARCH_HITS` hits, ordered by score and then date.
- */
+/** Rank the index against a query; at most `MAX_SEARCH_HITS` hits. */
 export function searchIndex(
   entries: readonly SearchIndexEntry[],
   query: string,

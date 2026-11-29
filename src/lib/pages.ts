@@ -1,28 +1,4 @@
-/**
- * Page template system: page folders + page-level configuration become routes.
- *
- * A page is a folder under `src/content/pages/`:
- *
- * ```
- * src/content/pages/about/config.ts   // page-level configuration (this module)
- * src/content/pages/about/content.md  // optional Markdown body
- * ```
- *
- * The folder name is the route segment (`/about/`), the template decides the
- * layout, and nothing in the core code has to change to add a page: create the
- * folder, run the build, the route exists. This module is the only place that
- * reads those folders (`import.meta.glob`, eager, build time) and the only place
- * that merges a page with `siteConfig`.
- *
- * Contract (docs/feature-spec.md §8): a page folder only produces a route — it
- * never appears in the navigation by itself, and it can never shadow a real
- * route (`/page/*`, `/404`, `/posts/*`, `/tags/*`, `/categories/*`, static
- * assets). See {@link isReservedPageSlug}.
- *
- * Markdown is rendered through the project's own unified pipeline
- * (`src/lib/markdown/pipeline.ts`), so page bodies support exactly the same
- * Markdown, math delimiters and highlighting as posts — one pipeline, no drift.
- */
+// src/lib/pages.ts — page folders and page config resolved into routes.
 import { unified } from '@astrojs/markdown-remark';
 import type { MarkdownRenderer } from '@astrojs/markdown-remark';
 
@@ -32,15 +8,13 @@ import { rehypePlugins, remarkPlugins } from './markdown/pipeline';
 
 export type { PageTemplateId };
 
-/* ------------------------------------------------------------------ */
-/* Page-level configuration                                           */
-/* ------------------------------------------------------------------ */
+/* --- page configuration --- */
 
-/** A friend link shown by the `links` template (data lives in config.ts). */
+/** A friend link shown by the `links` template. */
 export interface FriendLink {
   /** Display name of the site or person. */
   name: string;
-  /** Absolute URL; the domain is derived from it for the mono meta line. */
+  /** Absolute URL; its domain is shown in the mono meta line. */
   url: string;
   /** One-line description; hidden when omitted. */
   description?: string;
@@ -48,10 +22,7 @@ export interface FriendLink {
   avatar?: string;
 }
 
-/**
- * Page-level hero: when `media` is set the standard page header is replaced by
- * a compact banner (42vh). Everything else is optional.
- */
+/** Page-level hero: a compact banner replacing the standard page header. */
 export interface PageHeroConfig {
   /** Banner media. Images and GIFs render directly; a video needs `poster`. */
   media?: HeroMedia;
@@ -59,58 +30,33 @@ export interface PageHeroConfig {
   title?: string;
   /** Banner subtitle; defaults to the page description. */
   subtitle?: string;
-  /** Per-page override of `siteConfig.hero.overlay` (any subset of the four). */
+  /** Per-page override of `siteConfig.hero.overlay`. */
   overlay?: Partial<HeroOverlay>;
 }
 
-/**
- * 页面导航元数据（t18 自动合并导航的输入）。
- *
- * 「页面存在 ≠ 导航可见」：页面文件夹只负责生成路由；是否出现在导航里、以什么
- * 文案与顺序出现，由这里声明。t18 会把所有页面的 nav 元数据与
- * `siteConfig.nav.items` 合并：显式写进 `nav.items` 的条目优先，同 href 的页面项
- * 跳过；`hidden` 只影响自动合并，手动写进 `nav.items` 仍然可见。
- */
+/** Page navigation metadata merged into the configured nav. */
 export interface PageNavConfig {
-  /** 导航文案；缺省用页面 title（含 config.title 覆盖与模板默认标题）。 */
+  /** Nav label; defaults to the page title. */
   label?: string;
-  /**
-   * 排序权重，升序排列；缺省 100。
-   * 同权重按页面路径排序，保证不同机器上的构建结果一致。
-   */
+  /** Sort weight, ascending; defaults to 100. */
   order?: number;
-  /**
-   * 是否排除出自动合并；缺省 false。
-   * 为 true 时页面照常生成路由，但不会自动进入导航，仍可手动写进 nav.items。
-   */
+  /** Exclude the page from the automatic merge; defaults to false. */
   hidden?: boolean;
 }
 
-/**
- * Page-level configuration written in `src/content/pages/<folder>/config.ts`.
- *
- * Every field is optional: a folder that only contains `content.md` still
- * becomes a page (generic Markdown template, title from the template default).
- */
+/** Page-level configuration written in `src/content/pages/<folder>/config.ts`. */
 export interface PageConfig {
-  /**
-   * Layout id from the template registry; omitted = `about`, the generic
-   * Markdown page. This is what makes fully custom pages possible without
-   * touching the theme code.
-   */
+  /** Layout id from the template registry; omitted = `about`. */
   template?: PageTemplateId;
   /** Page title (browser tab + `<h1>`); omitted = template default title. */
   title?: string;
   /** Meta description and lead paragraph; omitted = `siteConfig.site.description`. */
   description?: string;
-  /**
-   * Route slug; omitted = the folder name. Use `docs/intro` for a nested route.
-   * Reserved slugs are ignored (see {@link isReservedPageSlug}).
-   */
+  /** Route slug; omitted = the folder name. */
   slug?: string;
   /** Page-level hero (compact banner); omitted = standard page header. */
   hero?: PageHeroConfig;
-  /** 页面导航元数据；不声明则不参与自动合并（feature-spec §8 的「页面存在 ≠ 导航可见」）。 */
+  /** Page navigation metadata; omitted pages skip the automatic merge. */
   nav?: PageNavConfig;
   /** Friend links for the `links` template. */
   links?: FriendLink[];
@@ -118,23 +64,14 @@ export interface PageConfig {
   kicker?: string;
 }
 
-/**
- * Identity helper used by every `config.ts`, exactly like `defineCollection`.
- *
- * Declared as a hoisted function on purpose: page configs are imported eagerly
- * by this module and import this helper back, so the binding must already be
- * initialized when the config module body runs (a `const` arrow would be in the
- * temporal dead zone during that cycle).
- */
+/** Identity helper used by every page `config.ts`. */
 export function definePageConfig(config: PageConfig): PageConfig {
   return config;
 }
 
-/* ------------------------------------------------------------------ */
-/* Template registry                                                  */
-/* ------------------------------------------------------------------ */
+/* --- template registry --- */
 
-/** Everything the page shell and the navigation need to know about a template. */
+/** Metadata the page shell and the navigation need about a template. */
 export interface PageTemplateDefinition {
   id: PageTemplateId;
   /** Default `<h1>` when the page config omits `title`. */
@@ -145,14 +82,7 @@ export interface PageTemplateDefinition {
   summary: string;
 }
 
-/**
- * Template registry: the single list of built-in layouts and their defaults.
- *
- * The rendered components live in `src/components/page/<Name>Template.astro`
- * and are dispatched by `src/components/page/PageTemplate.astro`; this table is
- * the metadata half (titles, kickers, descriptions) so a page config only has
- * to say `template: 'archive'`.
- */
+/** Built-in layout registry: one entry per template, with its defaults. */
 export const PAGE_TEMPLATES: Record<PageTemplateId, PageTemplateDefinition> = {
   about: {
     id: 'about',
@@ -200,9 +130,7 @@ export function isPageTemplateId(value: unknown): value is PageTemplateId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(PAGE_TEMPLATES, value);
 }
 
-/* ------------------------------------------------------------------ */
-/* Page folders → definitions                                         */
-/* ------------------------------------------------------------------ */
+/* --- page folders to definitions --- */
 
 /** A page folder after the eager glob, before merging with `siteConfig`. */
 export interface PageDefinition {
@@ -227,11 +155,7 @@ interface PageConfigModule {
   default?: PageConfig;
 }
 
-/**
- * Eager globs: the page folders are read at build time, so a new folder is a
- * new route without any registry to update. Both files are optional on their
- * own — a folder with only `content.md` still renders.
- */
+/** Eager globs over the page folders: `config.ts` and `content.md` are both optional. */
 const configModules = import.meta.glob<PageConfigModule>('../content/pages/*/config.ts', {
   eager: true,
 });
@@ -272,13 +196,7 @@ export function toPagePath(slug: string): string {
   return `/${slug}/`;
 }
 
-/**
- * Slugs owned by real routes and static files; a page folder may not use them.
- *
- * - `page/*` is the paginated home feed, `posts/*` the article route,
- *   `tags/*` / `categories/*` the taxonomy detail routes;
- * - the rest are static endpoints/assets that must never be shadowed.
- */
+/** Slugs owned by real routes and static files; a page folder may not use them. */
 const RESERVED_SLUGS = new Set([
   '404',
   'page',
@@ -354,12 +272,7 @@ export function getPageDefinitions(): PageDefinition[] {
   return definitionsCache;
 }
 
-/**
- * Routes for `[...page].astro`: valid, non-reserved, de-duplicated slugs.
- *
- * Reserved slugs and empty slugs are dropped here instead of throwing, so a
- * stray folder can never break the build or shadow `/posts/…`.
- */
+/** Routes for `[...page].astro`: valid, non-reserved, de-duplicated slugs. */
 export function getPageRoutes(): PageRoute[] {
   const seen = new Set<string>();
   const routes: PageRoute[] = [];
@@ -381,11 +294,9 @@ export function getPageDefinition(slug: string): PageDefinition | null {
   return getPageDefinitions().find((definition) => definition.slug === normalized) ?? null;
 }
 
-/* ------------------------------------------------------------------ */
-/* Resolved page (config merged with siteConfig)                      */
-/* ------------------------------------------------------------------ */
+/* --- resolved page (config merged with siteConfig) --- */
 
-/** Banner media after normalisation (always a still image, see below). */
+/** Banner media after normalisation (always a still image). */
 export interface ResolvedPageHero {
   media: HeroMedia;
   /** Site overlay with the page's own values merged on top. */
@@ -394,35 +305,30 @@ export interface ResolvedPageHero {
   subtitle: string;
 }
 
-/** 解析后的导航元数据：默认值已补齐（label=title、order=100、hidden=false）。 */
+/** Resolved navigation metadata with defaults filled in. */
 export interface ResolvedPageNav {
-  /** 导航文案，t18 直接用作 NavItem.label。 */
+  /** Nav label used as NavItem.label. */
   label: string;
-  /** 排序权重，升序；同权重按路径排序。 */
+  /** Sort weight, ascending; ties fall back to the path. */
   order: number;
-  /** 是否排除出自动合并（页面本身照常可达）。 */
+  /** Whether the page is excluded from the automatic merge. */
   hidden: boolean;
 }
 
-/** 未声明 order 的页面使用的默认权重。 */
+/** Default sort weight for pages that do not declare `order`. */
 export const DEFAULT_PAGE_NAV_ORDER = 100;
 
-/**
- * t18 自动合并导航的一行：页面身份 + 已补齐默认值的导航元数据。
- *
- * 只有**声明了 `nav`** 的页面才会出现在 {@link getPageNavItems} 里；
- * 手动写进 `siteConfig.nav.items` 的条目不受此列表影响。
- */
+/** One page entry for the automatic nav merge. */
 export interface PageNavItem extends ResolvedPageNav {
   slug: string;
   path: string;
-  /** 页面标题（config.title 覆盖后），label 缺省时与它相同。 */
+  /** Page title (after the config override), equal to `label` by default. */
   title: string;
 }
 
-/** {@link getPageNavItems} 的查询参数。 */
+/** Query options for {@link getPageNavItems}. */
 export interface PageNavQuery {
-  /** 是否带出 `hidden: true` 的页面；默认 false（自动合并只需可见项）。 */
+  /** Include pages marked `hidden: true`; defaults to false. */
   includeHidden?: boolean;
 }
 
@@ -438,19 +344,14 @@ export interface ResolvedPageConfig {
   iconName: string;
   /** Banner model, or `null` for the standard page header. */
   hero: ResolvedPageHero | null;
-  /** 导航元数据；页面未声明 `nav` 时为 `null`（该页面不参与自动合并）。 */
+  /** Navigation metadata; `null` when the page declares no `nav`. */
   nav: ResolvedPageNav | null;
   links: FriendLink[];
   /** Raw Markdown body; render it with {@link renderPageContent}. */
   content: string;
 }
 
-/**
- * Compact banners are still windows: they never autoplay, never carry controls
- * and never animate (§10.2 keeps them quieter than the home hero), so a video
- * degrades to its poster. Without a poster there is nothing honest to show and
- * the page falls back to the standard header.
- */
+/** Compact banners never autoplay: a video degrades to its poster. */
 function toBannerMedia(media: HeroMedia): HeroMedia | null {
   if (media.type === 'image') {
     const src = media.src.trim();
@@ -460,14 +361,7 @@ function toBannerMedia(media: HeroMedia): HeroMedia | null {
   return poster.length > 0 ? { type: 'image', src: poster } : null;
 }
 
-/**
- * Effective template + title of a page folder.
- *
- * A page that names its template inherits that template's copy (the archives
- * page is titled 「归档」 without writing it down); a page that does not is a
- * free-form custom page, so it falls back to its own folder name instead of
- * borrowing the about template's title.
- */
+/** Effective template and title of a page folder. */
 interface PageIdentity {
   template: PageTemplateId;
   /** True when the page folder named its own template. */
@@ -486,7 +380,7 @@ function resolvePageIdentity(definition: PageDefinition): PageIdentity {
   return { template, explicitTemplate, title };
 }
 
-/** 补齐导航默认值：label 缺省用页面标题、order 缺省 100、hidden 缺省 false。 */
+/** Fill in the nav defaults: label from the title, order 100, hidden false. */
 function resolvePageNav(config: PageNavConfig | undefined, title: string): ResolvedPageNav {
   const order = config?.order;
   return {
@@ -496,23 +390,12 @@ function resolvePageNav(config: PageNavConfig | undefined, title: string): Resol
   };
 }
 
-/**
- * 供 t18 自动合并导航的页面列表（同步，无需渲染 Markdown）。
- *
- * 规则（docs/feature-spec.md §8）：
- * - 只包含**声明了 `PageConfig.nav`** 的页面 —— 页面文件夹本身只产生路由；
- * - `hidden: true` 默认被过滤掉，页面仍照常可达，也可被手动写进 `nav.items`；
- * - 排序 = order 升序，同 order 按路径（受 `siteConfig.site.lang` 影响）升序，
- *   保证不同机器上的导航顺序一致。
- *
- * 与 `siteConfig.nav.items` 的合并（去重、显式优先）由 t18 负责，本模块不做。
- */
+/** Pages that opted into the automatic nav merge, sorted by order then path. */
 export function getPageNavItems(query: PageNavQuery = {}): PageNavItem[] {
   const includeHidden = query.includeHidden === true;
   const definitions = new Map(getPageDefinitions().map((definition) => [definition.slug, definition]));
   const items: PageNavItem[] = [];
 
-  // Reuse the route table so a nav entry can never point at a page without a route.
   for (const route of getPageRoutes()) {
     const definition = definitions.get(route.slug);
     if (!definition?.config.nav) {
@@ -531,14 +414,7 @@ export function getPageNavItems(query: PageNavQuery = {}): PageNavItem[] {
   );
 }
 
-/**
- * Merge a page folder with the site configuration.
- *
- * Precedence is always page → template default → site default, and the
- * returned object is a new plain object: callers never mutate the eager glob.
- *
- * @returns `null` for an unknown or reserved slug.
- */
+/** Merge a page folder with the site configuration; `null` for an unknown slug. */
 export async function resolvePageConfig(slug: string): Promise<ResolvedPageConfig | null> {
   const definition = getPageDefinition(slug);
   if (!definition || !definition.slug || isReservedPageSlug(definition.slug)) {
@@ -577,27 +453,17 @@ export async function resolvePageConfig(slug: string): Promise<ResolvedPageConfi
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Markdown body                                                      */
-/* ------------------------------------------------------------------ */
+/* --- markdown body --- */
 
 let rendererPromise: Promise<MarkdownRenderer> | null = null;
 
-/** Lazily created shared renderer: one pipeline, one highlighter for all pages. */
+/** Lazily created shared renderer: one pipeline and one highlighter for all pages. */
 function getMarkdownRenderer(): Promise<MarkdownRenderer> {
   rendererPromise ??= unified({ remarkPlugins, rehypePlugins }).createRenderer({});
   return rendererPromise;
 }
 
-/**
- * Render a page Markdown body to HTML with the site's Markdown pipeline.
- *
- * Page bodies deliberately share the post pipeline (math delimiters, GFM,
- * build-time highlighting), so an author can paste the same Markdown into a
- * page or a post and get the same result.
- *
- * @returns `''` for an empty body, so templates can skip the container.
- */
+/** Render a page Markdown body to HTML with the site's Markdown pipeline. */
 export async function renderPageContent(markdown: string): Promise<string> {
   if (markdown.trim().length === 0) {
     return '';

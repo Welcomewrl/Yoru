@@ -1,16 +1,4 @@
-/**
- * Date helpers for the content layer.
- *
- * Post frontmatter dates are date-only values (`pubDate: 2025-03-02`); they are
- * always interpreted as UTC so the rendered date never shifts by one day
- * depending on the build machine's timezone. Formatting goes through
- * `Intl.DateTimeFormat` with `siteConfig.site.lang`, so a site switched to
- * `en-US` prints English dates without touching any component.
- *
- * Every function is pure: it takes a value and returns a new value, with the
- * only module state being an internal `Intl` formatter cache (invisible to
- * callers and safe to share across pages).
- */
+// src/lib/date.ts — UTC date parsing and site-language formatting.
 import siteConfig from '../config/site.config';
 
 /** Presentation styles accepted by {@link formatDate}. */
@@ -33,16 +21,7 @@ const DATE_STYLE_OPTIONS: Record<DateFormatStyle, Intl.DateTimeFormatOptions> = 
 /** Formatter cache keyed by language + style + timezone (formatting is expensive). */
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
-/**
- * Parse an ISO date and return the instant as a `Date` at UTC.
- *
- * - `YYYY-MM-DD` → 00:00:00 UTC of that day (never local midnight).
- * - `YYYY-MM-DDTHH:mm[:ss[.SSS]]` without a zone → treated as UTC.
- * - Strings with `Z` or an offset keep their explicit instant.
- * - `Date` input is copied so callers cannot mutate the collection cache.
- *
- * @throws Error when the value cannot be parsed.
- */
+/** Parse an ISO date and return the instant as a `Date` at UTC. */
 export function parseISODate(value: string | Date): Date {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) {
@@ -87,14 +66,7 @@ function getFormatter(options: Intl.DateTimeFormatOptions, key: string): Intl.Da
   return formatter;
 }
 
-/**
- * Format a post date with the site language.
- *
- * @param value ISO string or `Date`.
- * @param style `full` | `long` (default) | `medium` | `short`.
- * @param timeZone IANA zone used for display; defaults to `UTC` so the day part
- * matches the authored date on every machine.
- */
+/** Format a post date with the site language. */
 export function formatDate(
   value: string | Date,
   style: DateFormatStyle = 'long',

@@ -1,29 +1,11 @@
-/**
- * Comments resolution (docs/feature-spec.md §6).
- *
- * `siteConfig.comments` is a discriminated union:
- * - 'none'   → nothing at all is rendered: no container, no script, no request;
- * - 'giscus' → GitHub Discussions client (script + data-* attributes);
- * - 'waline' → self-hosted Waline server (CDN client + init script).
- *
- * Comments are only mounted by the post page, and a single post can opt out
- * with `comments: false` in its frontmatter. The `injections` system is
- * independent and never deduplicated: when a provider is active here, do not
- * inject the same provider script through `siteConfig.injections`.
- *
- * No nonce is generated for the inline scripts; strict CSP sites must allow the
- * provider origins and the inline init themselves.
- */
+// src/lib/comments.ts — comments provider resolution for post pages.
 import siteConfig from '../config/site.config';
 import type { GiscusCommentsConfig, WalineCommentsConfig } from '../config/site.config';
 
 /** A provider that actually renders something ('none' is filtered out). */
 export type ActiveComments = GiscusCommentsConfig | WalineCommentsConfig;
 
-/**
- * The active provider for one post, or `null` when comments are off globally or
- * for that post.
- */
+/** The active provider for one post, or `null` when comments are off. */
 export function resolveComments(postEnabled: boolean): ActiveComments | null {
   if (!postEnabled || siteConfig.comments.provider === 'none') {
     return null;

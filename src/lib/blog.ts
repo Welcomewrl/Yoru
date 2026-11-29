@@ -1,15 +1,4 @@
-/**
- * Content query layer for the `posts` collection.
- *
- * Every page, card and template reads posts through this module instead of
- * calling `getCollection` on its own, so ordering, draft handling and URL
- * generation stay identical everywhere. The functions are pure with respect to
- * their arguments: they never mutate the arrays returned by `getCollection`
- * (`sortPostsDesc` copies before sorting) and only read data.
- *
- * Drafts are filtered in production builds; `astro dev` keeps them visible so
- * authors can preview them, matching the behaviour of the post route.
- */
+// src/lib/blog.ts — content query layer for posts.
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 import siteConfig from '../config/site.config';
@@ -93,12 +82,7 @@ function getNestedDir(entry: PostEntry): string | null {
   return slash === -1 ? null : entry.id.slice(0, slash);
 }
 
-/**
- * Language of a post. Non-default translations live in `posts/<code>/<slug>.md`.
- * Unknown language directories are a configuration error once i18n is enabled;
- * with a single language configured they are ignored so removing a language
- * from the config does not break the build while its drafts remain on disk.
- */
+/** Language of a post: `posts/<code>/<slug>.md` for non-default translations. */
 export function getPostLang(entry: PostEntry): string {
   const dir = getNestedDir(entry);
   if (dir === null || dir === DEFAULT_LANG) {
@@ -129,18 +113,12 @@ export function getPostUrl(entry: PostEntry): string {
   return lang === DEFAULT_LANG ? `${POSTS_BASE_PATH}/${slug}/` : `/${lang}${POSTS_BASE_PATH}/${slug}/`;
 }
 
-/**
- * Whether an entry can be shown to visitors.
- * Drafts are excluded from production builds and kept in `astro dev` for preview.
- */
+/** Whether an entry can be shown to visitors. */
 function isPublishedEntry(entry: PostEntry): boolean {
   return import.meta.env.PROD ? !entry.data.draft : true;
 }
 
-/**
- * Newest-first sort. Returns a new array; the collection cache is untouched.
- * Equal dates fall back to the id so the order is deterministic.
- */
+/** Newest-first sort; returns a new array. */
 export function sortPostsDesc(posts: readonly PostEntry[]): PostEntry[] {
   return [...posts].sort((a, b) => {
     const byDate = b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
@@ -151,7 +129,7 @@ export function sortPostsDesc(posts: readonly PostEntry[]): PostEntry[] {
 /** All visible posts in every configured language, newest first (search, i18n). */
 export async function getAllPublishedPosts(): Promise<PostEntry[]> {
   const posts = await getCollection('posts', isPublishedEntry);
-  // Validates configured-language directories; unknown ones throw when i18n is on.
+  // Validates the configured language directories.
   posts.forEach((entry) => getPostLang(entry));
   return sortPostsDesc(
     posts.filter((entry) => {

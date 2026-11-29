@@ -1,15 +1,5 @@
+// src/lib/nav.ts — navigation helpers for the configured nav items.
 import type { NavItem } from '../config/site.config';
-
-/**
- * Navigation helpers (see docs/design-language.md §6.1).
- *
- * The navbar, the custom dropdown and the "more" overflow dropdown are all
- * derived from `siteConfig.nav.items` through the pure functions below, so the
- * configuration file stays the only place where navigation is declared.
- *
- * `NavEntry` is the serialisable shape handed to the React islands
- * (NavDropdown / NavDrawer): plain data only, no functions, no class instances.
- */
 
 /** Result of splitting the configured top-level items. */
 export interface NavPartition {
@@ -57,12 +47,7 @@ function normalizePath(value: string): string {
   return pathname;
 }
 
-/**
- * Whether `href` points at the current route.
- *
- * A section link such as `/posts` also matches its children (`/posts/hello`),
- * while the site root only matches itself. External targets are never active.
- */
+/** Whether `href` points at the current route. */
 export function isActivePath(pathname: string, href: string): boolean {
   if (isExternalHref(href) || !href.startsWith('/')) {
     return false;
@@ -75,14 +60,7 @@ export function isActivePath(pathname: string, href: string): boolean {
   return current === target || current.startsWith(`${target}/`);
 }
 
-/**
- * Split the configured top-level items into inline items and overflow items.
- *
- * `threshold` is the maximum number of inline top-level entries: `0` disables
- * the overflow (everything stays inline) and a value greater than or equal to
- * the item count keeps everything inline as well. Overflow items keep their
- * configured order.
- */
+/** Split the top-level items into inline items and overflow items. */
 export function partitionNavItems(items: readonly NavItem[], threshold: number): NavPartition {
   if (!Number.isFinite(threshold) || threshold <= 0 || threshold >= items.length) {
     return { visible: [...items], overflow: [] };
@@ -107,11 +85,7 @@ export function toNavEntries(items: readonly NavItem[], pathname: string): NavEn
   return items.map((item) => toEntry(item, pathname, true));
 }
 
-/**
- * Flatten entries (plus their children) into the flat rows consumed by a
- * dropdown panel. Passing a single entry yields the entry followed by its
- * children, which is how a custom dropdown keeps `NavItem.href` reachable.
- */
+/** Flatten entries and their children into the flat rows of a dropdown panel. */
 export function toMenuEntries(entries: readonly NavEntry[]): NavMenuItem[] {
   const rows: NavMenuItem[] = [];
   for (const entry of entries) {
@@ -135,30 +109,16 @@ export function toMenuEntries(entries: readonly NavEntry[]): NavMenuItem[] {
   return rows;
 }
 
-/* ------------------------------------------------------------------ */
-/* Page-provided entries (feature-spec §8)                            */
-/* ------------------------------------------------------------------ */
+/* --- page-provided entries --- */
 
-/**
- * Minimal shape of a page that opted into the navigation.
- * `src/lib/pages.ts` produces `PageNavItem`, which is structurally compatible;
- * keeping the type here avoids pulling the page loader (and its content glob)
- * into the client bundles that import this module.
- */
+/** Minimal shape of a page that opted into the navigation. */
 export interface PageNavLink {
   label: string;
   /** Root-relative page path (`/links/`). */
   path: string;
 }
 
-/**
- * Append page-provided entries to the configured navigation.
- *
- * The explicit `siteConfig.nav.items` always wins: a page whose path already
- * exists in the configuration (trailing slash and query ignored) is skipped, so
- * no target renders twice. Page entries keep the order they arrive in — the
- * page loader already sorts them by `order` and then by path.
- */
+/** Append page-provided entries to the configured navigation. */
 export function mergeNavItems(
   configured: readonly NavItem[],
   pageLinks: readonly PageNavLink[],
@@ -178,15 +138,9 @@ export function mergeNavItems(
   return merged;
 }
 
-/* ------------------------------------------------------------------ */
-/* "More" panel groups (feature-spec §13)                             */
-/* ------------------------------------------------------------------ */
+/* --- more panel groups --- */
 
-/**
- * One overflow entry rendered as a collapsible group in the "more" panel.
- * The group's own page stays reachable as its first row, so an overflow item
- * with children never loses its `href`.
- */
+/** One overflow entry rendered as a collapsible group in the "more" panel. */
 export interface NavMenuGroup {
   label: string;
   href: string;
@@ -235,14 +189,7 @@ export type MorePanelNode =
       rows: MorePanelRow[];
     };
 
-/**
- * Build the renderable "more" panel rows and their DOM focus order.
- *
- * Pure on purpose: the panel and its keyboard model must agree on exactly which
- * rows are focusable, so indices are assigned in render order (trigger first,
- * then the group page, then the children) and the total count is returned with
- * the nodes.
- */
+/** Build the renderable "more" panel rows and their DOM focus order. */
 export function buildMorePanelNodes(
   groups: readonly NavMenuGroup[],
   expandedLabel: string | null,

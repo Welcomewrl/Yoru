@@ -1,15 +1,4 @@
-/**
- * Table of contents derived from the headings returned by src/lib/renderer.ts.
- *
- * Two shapes are exported on purpose:
- * - `buildTocTree()` keeps the h2→h3→h4 hierarchy for templates that need it;
- * - `getTocLinks()` flattens the same data because the article page renders a
- *   flat list with a hairline rail (design-language.md §6.8: no nested boxes),
- *   and a flat list is also what the mobile `<details>` reuses.
- *
- * Both are pure: the heading array is never mutated, and heading levels outside
- * h2–h4 are ignored (h1 is the article title, h5/h6 are too deep for a TOC).
- */
+// src/lib/toc.ts — table of contents built from post headings.
 import type { MarkdownHeading } from 'astro';
 
 /** Lowest heading level shown in the TOC. */
