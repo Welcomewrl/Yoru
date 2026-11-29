@@ -1,47 +1,12 @@
-/**
- * zh-CN UI dictionary — the canonical shape of `src/i18n`.
- *
- * This object is the single source of truth for every piece of chrome copy in
- * the theme. It is declared `as const` and `Dictionary` is derived from it, so
- * `./en.ts` must provide exactly the same keys (missing key = compile error).
- *
- * Rules for editing:
- * - Every key must have a real consumer in a component (the comment above each
- *   group names the files). No speculative keys.
- * - `{name}` is a placeholder for `t(key, { name })`; literal braces are not
- *   escaped, so a value that legitimately contains `{` should not be put here.
- * - Strings that are configuration (`siteConfig.nav.items`, `footer.text`,
- *   `hero.title`, page titles, post titles) stay in the configuration; the
- *   dictionary only covers copy the theme itself writes.
- *
- * Group map (also the wiring guide for the task that replaces the literals):
- * - `nav`      → components/nav/**
- * - `search`   → components/search/SearchDialog.tsx
- * - `home`     → components/home/**, components/hero/**, pages/index.astro,
- *                pages/page/[page].astro
- * - `post`     → components/post/**, components/comments/Comments.astro
- * - `taxonomy` → components/page/{Tags,Categories,Archive}Template.astro,
- *                components/page/{ArchiveYear,TagGroups}.astro,
- *                pages/{tags,categories}/[detail].astro
- * - `footer`   → components/footer/Footer.astro
- * - `common`   → layouts/BaseLayout.astro, components/common/BackToTop.astro,
- *                components/theme/ThemeToggle.tsx, pages/404.astro,
- *                empty states shared by more than one template
- */
+// src/i18n/zh-CN.ts — canonical zh-CN UI dictionary.
 import type { DeepDictionary } from './types';
 
 export const zhCN = {
-  /* ---------------------------------------------------------------- */
-  /* 导航：主导航、溢出「更多」、外链提示、移动端抽屉                   */
-  /* ---------------------------------------------------------------- */
+  /* --- nav --- */
   nav: {
     /** Navbar `<nav>` accessible name (components/nav/Navbar.astro). */
     mainLabel: '主导航',
-    /**
-     * Built-in default of `siteConfig.nav.moreLabel` (the overflow trigger).
-     * `nav.moreLabel` stays authoritative; use this only as the fallback copy
-     * when a site leaves the field empty.
-     */
+    /** Overflow trigger fallback for `siteConfig.nav.moreLabel`. */
     more: '更多',
     /** Screen-reader hint appended to external nav links (components/nav/NavLink.astro). */
     externalHint: '（在新标签页打开）',
@@ -64,9 +29,7 @@ export const zhCN = {
     },
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 搜索：入口按钮、对话框、状态文案与读屏播报                        */
-  /* ---------------------------------------------------------------- */
+  /* --- search --- */
   search: {
     /** Search trigger `aria-label` and the drawer's visible search label. */
     trigger: '搜索',
@@ -100,9 +63,7 @@ export const zhCN = {
     noResults: '没有匹配结果',
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 首页：区块标题、侧栏、分页、首屏滚动提示                          */
-  /* ---------------------------------------------------------------- */
+  /* --- home --- */
   home: {
     /** Section title of the home feed (pages/index.astro). */
     latestTitle: '最新文章',
@@ -137,9 +98,7 @@ export const zhCN = {
     },
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 文章页：阅读时长、更新日期、标签、目录、上一篇/下一篇、评论       */
-  /* ---------------------------------------------------------------- */
+  /* --- post --- */
   post: {
     /** Reading time; `{count}` is the estimated number of minutes. */
     readingTime: '{count} 分钟',
@@ -170,9 +129,7 @@ export const zhCN = {
     },
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 分类 / 标签 / 归档：标题、计数、空状态                            */
-  /* ---------------------------------------------------------------- */
+  /* --- taxonomy --- */
   taxonomy: {
     /** Section title of the detail listing shared by tag and category routes. */
     postListTitle: '文章',
@@ -235,9 +192,7 @@ export const zhCN = {
     },
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 页脚：两列链接的标题与版权行                                      */
-  /* ---------------------------------------------------------------- */
+  /* --- footer --- */
   footer: {
     /** Accessible name of the "site pages" column. */
     siteColumn: '站点页面',
@@ -251,9 +206,7 @@ export const zhCN = {
     copyright: '© {years} {author}',
   },
 
-  /* ---------------------------------------------------------------- */
-  /* 通用：跳转链接、回到顶部、主题开关、计数单位、空状态、404          */
-  /* ---------------------------------------------------------------- */
+  /* --- common --- */
   common: {
     /** Skip link of the document shell (layouts/BaseLayout.astro). */
     skipToContent: '跳到主要内容',
@@ -302,11 +255,7 @@ export const zhCN = {
   },
 } as const;
 
-/**
- * The canonical dictionary shape with literal leaves widened to `string`.
- * `./en.ts` annotates its object with this type, so a missing key in any
- * language is a compile-time failure.
- */
+/** Canonical dictionary shape with literal leaves widened to `string`. */
 export type Dictionary = DeepDictionary<typeof zhCN>;
 
 export default zhCN;

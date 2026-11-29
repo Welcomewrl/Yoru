@@ -1,14 +1,4 @@
-/**
- * English UI dictionary.
- *
- * Annotated with `Dictionary` (derived from `./zh-CN.ts`), so this object must
- * contain exactly the same keys: a missing key — or a typo — fails `tsc`.
- * Values are copy, not types, so they may differ in length and punctuation.
- *
- * The hero labels `LATEST` / `SCROLL` are design marks and stay uppercase in
- * both languages; the archive month suffix is empty in English because the
- * numeric label (`04`) already reads as a month.
- */
+// src/i18n/en.ts — English UI dictionary.
 import type { Dictionary } from './zh-CN';
 
 export const en: Dictionary = {
@@ -116,7 +106,6 @@ export const en: Dictionary = {
       empty: 'No posts yet — the archive is empty.',
       yearIndex: 'Year index',
       meta: '{years} years · {posts} posts',
-      // The numeric label already reads `04`; English needs no suffix.
       monthUnit: '',
     },
   },
