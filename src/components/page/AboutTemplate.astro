@@ -18,7 +18,8 @@ const { author } = siteConfig.site;
 <PageHeader page={page} />
 
 <section class="page-section page-container">
-  <div class="about-identity acrylic" data-reveal>
+  <div data-reveal>
+    <div class="about-identity acrylic acrylic--interactive" data-acrylic data-magnet="card">
     <img
       class="about-avatar"
       src={author.avatar}
@@ -51,6 +52,7 @@ const { author } = siteConfig.site;
       )
     }
   </div>
+  </div>
 
   {intro && <div class="prose about-body" set:html={intro} data-reveal />}
 </section>
@@ -67,6 +69,11 @@ const { author } = siteConfig.site;
     gap: var(--space-4);
     padding: var(--space-5);
     margin-block-end: var(--space-8);
+    transform-style: preserve-3d;
+  }
+
+  .about-identity > * {
+    transform: translateZ(10px);
   }
 
   .about-avatar {
