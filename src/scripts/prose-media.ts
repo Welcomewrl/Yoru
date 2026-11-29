@@ -163,7 +163,10 @@ function enhance(media: HTMLMediaElement): void {
 
 /** Click a prose image to open the full-size preview dialog. */
 function initImagePreview(): void {
-  if (!LABELS.imageZoom) {
+  const scope = document.querySelector<HTMLElement>('[data-image-zoom]');
+  const scoped = scope?.getAttribute('data-image-zoom');
+  const enabled = scoped === 'false' ? false : scoped === 'true' ? true : LABELS.imageZoom;
+  if (!enabled) {
     return;
   }
   const images = document.querySelectorAll<HTMLImageElement>('.prose img');

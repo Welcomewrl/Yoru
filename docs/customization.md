@@ -242,11 +242,15 @@ coverFit: contain              # 可选：单篇覆盖 posts.cover.fit
 draft: false                   # 默认 false：true 时生产构建不输出
 featured: false                # 默认 false：首页第一张卡片使用强调样式
 comments: true                 # 默认 true：单篇评论开关
+toc: false                     # 可选：单篇目录开关，缺省用 posts.toc.enabled
+related: 0                     # 可选：单篇相关文章数量，0 关闭，缺省用 posts.relatedPosts
+readingProgress: false         # 可选：单篇阅读进度条，缺省用 posts.readingProgress
+imageZoom: false               # 可选：单篇图片点击放大，缺省用 posts.imageZoom
 ---
 正文从这里开始，支持 GFM、表格与 `$…$` / `$$…$$` 数学公式。
 ```
 
-**影响范围**：文章列表（首页、`/posts/`、分类与标签详情页）、文章页、RSS、搜索索引与归档。生产构建（`npm run build`）会排除 `draft: true` 的文章，`npm run dev` 仍可预览；`_` 开头的文件被 glob 忽略，可作为私有片段。文章 URL 由文件名派生（`hello-world.md` → `/posts/hello-world/`）。
+**影响范围**：文章列表（首页、`/posts/`、分类与标签详情页）、文章页、RSS、搜索索引与归档。生产构建（`npm run build`）会排除 `draft: true` 的文章，`npm run dev` 仍可预览；`_` 开头的文件被 glob 忽略，可作为私有片段。文章 URL 由文件名派生（`hello-world.md` → `/posts/hello-world/`）。`toc` / `related` / `readingProgress` / `imageZoom` 是文章级覆盖：写出即覆盖站点默认值，适合长文关目录、短讯关相关推荐这类差异。
 
 **验证方式**：
 

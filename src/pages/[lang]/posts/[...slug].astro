@@ -50,12 +50,14 @@ const alternates = [...translations.values()].map((translation) => ({
   href: getPostUrl(translation),
 }));
 
-const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
+const showToc = post.data.toc ?? siteConfig.posts.toc.enabled;
+const showProgress = post.data.readingProgress ?? siteConfig.posts.readingProgress;
+const relatedLimit = post.data.related ?? siteConfig.posts.relatedPosts;
+const tocLinks = showToc ? getTocLinks(headings) : [];
 const neighbours = siteConfig.posts.showPrevNext
   ? await getPrevNext(post)
   : { prev: null, next: null };
-const related =
-  siteConfig.posts.relatedPosts > 0 ? await getRelatedPosts(post, siteConfig.posts.relatedPosts) : [];
+const related = relatedLimit > 0 ? await getRelatedPosts(post, relatedLimit) : [];
 const postsLabel = siteConfig.nav.items.find((item) => item.href === '/posts')?.label ?? 'Posts';
 
 const jsonLd = [
@@ -82,8 +84,9 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
     class="page-container post-page"
     data-pipeline={MARKDOWN_PIPELINE.renderer}
     data-math={mathMode}
+    data-image-zoom={post.data.imageZoom === undefined ? undefined : String(post.data.imageZoom)}
   >
-    {siteConfig.posts.readingProgress && <ReadingProgress />}
+    {showProgress && <ReadingProgress />}
     <PostHeader entry={post} summary={summary} translations={translations} />
 
     <div class="article-layout">

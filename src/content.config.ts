@@ -26,6 +26,14 @@ const posts = defineCollection({
       draft: z.boolean().default(false),
       featured: z.boolean().default(false),
       comments: z.boolean().default(true),
+      /** Per-post TOC switch; omitted = siteConfig.posts.toc.enabled. */
+      toc: z.boolean().optional(),
+      /** Per-post related-post count; 0 disables; omitted = siteConfig.posts.relatedPosts. */
+      related: z.number().int().min(0).optional(),
+      /** Per-post reading-progress switch; omitted = siteConfig.posts.readingProgress. */
+      readingProgress: z.boolean().optional(),
+      /** Per-post image-zoom switch; omitted = siteConfig.posts.imageZoom. */
+      imageZoom: z.boolean().optional(),
     })
     .strict(),
 });
