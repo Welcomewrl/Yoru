@@ -98,3 +98,76 @@
     display: none;
   }
 }
+
+/* Full-size preview opened from a prose image. */
+.prose img[data-zoomable] {
+  cursor: zoom-in;
+}
+
+html.lightbox-open {
+  overflow: hidden;
+}
+
+.prose-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background-color: color-mix(in srgb, var(--color-bg-deep) 86%, transparent);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    visibility var(--motion-base) var(--ease-out);
+}
+
+.prose-lightbox[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.prose-lightbox-image {
+  max-width: min(94vw, 1400px);
+  max-height: 88vh;
+  border-radius: var(--radius-sheet-sm);
+  box-shadow: var(--shadow-float);
+  object-fit: contain;
+}
+
+.prose-lightbox-close {
+  position: fixed;
+  inset-block-start: clamp(0.75rem, 3vw, 1.75rem);
+  inset-inline-end: clamp(0.75rem, 3vw, 1.75rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--sheet-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--sheet-bg);
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(var(--sheet-blur));
+}
+
+.prose-lightbox-close:hover {
+  color: var(--color-primary);
+}
+
+.prose-lightbox-close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose-lightbox {
+    transition: none;
+  }
+}

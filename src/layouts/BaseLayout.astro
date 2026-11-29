@@ -95,6 +95,18 @@ const customThemeStyle = `
     --sheet-border: ${themeColors.dark.sheetBorder};
   }
 `;
+
+// Media-control and image-preview labels consumed by src/scripts/prose-media.ts.
+const mediaLabels = {
+  play: t('post.media.play'),
+  pause: t('post.media.pause'),
+  seek: t('post.media.seek'),
+  volume: t('post.media.volume'),
+  fullscreen: t('post.media.fullscreen'),
+  imagePreview: t('post.imagePreview'),
+  closePreview: t('post.closePreview'),
+  imageZoom: siteConfig.posts.imageZoom,
+};
 ---
 
 <!doctype html>
@@ -144,6 +156,7 @@ const customThemeStyle = `
     <BodyStartInjections />
     <PageLoader />
     <a class="skip-link" href="#main">{t('common.skipToContent')}</a>
+    <script type="application/json" id="yoru-ui-labels" set:html={JSON.stringify(mediaLabels)}></script>
     <Navbar heroOverlay={heroOverlay} />
     <main id="main" class="flex-1">
       <slot />

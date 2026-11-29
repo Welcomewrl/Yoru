@@ -75,6 +75,15 @@ export const en: Dictionary = {
     },
     related: 'Related posts',
     languageLabel: 'Article language',
+    media: {
+      play: 'Play',
+      pause: 'Pause',
+      seek: 'Playback position',
+      volume: 'Volume',
+      fullscreen: 'Full screen',
+    },
+    imagePreview: 'Image preview',
+    closePreview: 'Close preview',
   },
 
   taxonomy: {

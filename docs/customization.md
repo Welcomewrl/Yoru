@@ -572,12 +572,13 @@ posts: {
   showPrevNext: true,     // 文章页上一篇/下一篇
   readingProgress: true,  // 文章页顶部阅读进度条
   relatedPosts: 3,        // 文末相关文章数量，0 关闭
+  imageZoom: true,        // 点击正文图片打开大图预览
   toc: { enabled: true }, // 目录：桌面 sticky 右栏 + 移动端折叠
   cover: { /* 见「常用 · 10」 */ },
 },
 ```
 
-**影响范围**：`maxWidth` 影响所有 `page-container`；`showSidebar` / `sidebarPosition` 只影响首页与分页页的作者侧栏（文章页 TOC 侧栏不受影响）；`perPage` 决定分页路由数量（第一页是 `/`，其余是 `/page/N/`）；`showPrevNext` 关掉后文章页不再输出上下篇卡片；`readingProgress` 关掉后不输出顶部进度条；`relatedPosts` 按标签/分类相似度排序，不足时用同语言最新文章补齐，设为 0 不输出；`toc.enabled` 关掉后文章页不输出目录容器与脚本。
+**影响范围**：`maxWidth` 影响所有 `page-container`；`showSidebar` / `sidebarPosition` 只影响首页与分页页的作者侧栏（文章页 TOC 侧栏不受影响）；`perPage` 决定分页路由数量（第一页是 `/`，其余是 `/page/N/`）；`showPrevNext` 关掉后文章页不再输出上下篇卡片；`readingProgress` 关掉后不输出顶部进度条；`relatedPosts` 按标签/分类相似度排序，不足时用同语言最新文章补齐，设为 0 不输出；`imageZoom` 关掉后正文图片不再可点击放大；`toc.enabled` 关掉后文章页不输出目录容器与脚本。
 
 **验证方式**：
 

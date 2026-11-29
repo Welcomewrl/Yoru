@@ -131,6 +131,17 @@ export const zhCN = {
     related: '相关文章',
     /** Language switcher `aria-label` (components/post/LanguageSwitch.astro). */
     languageLabel: '文章语言',
+    /** Themed prose media controls (src/scripts/prose-media.ts). */
+    media: {
+      play: '播放',
+      pause: '暂停',
+      seek: '播放进度',
+      volume: '音量',
+      fullscreen: '全屏',
+    },
+    /** Full-size image preview (src/scripts/prose-media.ts). */
+    imagePreview: '图片预览',
+    closePreview: '关闭预览',
   },
 
   /* --- taxonomy --- */

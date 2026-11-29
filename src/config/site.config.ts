@@ -173,6 +173,8 @@ export interface PostConfig {
   readingProgress: boolean;
   /** Related-post count under an article; 0 disables the section. */
   relatedPosts: number;
+  /** Click a prose image to open the full-size preview. */
+  imageZoom: boolean;
   toc: {
     /** Render the article TOC. */
     enabled: boolean;
@@ -533,6 +535,7 @@ const siteConfig: SiteConfig = {
     showPrevNext: true,
     readingProgress: true,
     relatedPosts: 3,
+    imageZoom: true,
     toc: {
       enabled: true,
     },

@@ -1,5 +1,43 @@
 // src/scripts/prose-media.ts — themed controls for video/audio inside prose.
 const ENHANCED = new WeakSet<HTMLMediaElement>();
+interface UiLabels {
+  play: string;
+  pause: string;
+  seek: string;
+  volume: string;
+  fullscreen: string;
+  imagePreview: string;
+  closePreview: string;
+  imageZoom: boolean;
+}
+
+const FALLBACK_LABELS: UiLabels = {
+  play: 'Play',
+  pause: 'Pause',
+  seek: 'Playback position',
+  volume: 'Volume',
+  fullscreen: 'Full screen',
+  imagePreview: 'Image preview',
+  closePreview: 'Close preview',
+  imageZoom: false,
+};
+
+/** Labels rendered by BaseLayout as JSON, so the client bundle stays language-free. */
+function readLabels(): UiLabels {
+  const node = document.getElementById('yoru-ui-labels');
+  if (!node?.textContent) {
+    return FALLBACK_LABELS;
+  }
+  try {
+    const parsed = JSON.parse(node.textContent) as Partial<UiLabels>;
+    return { ...FALLBACK_LABELS, ...parsed };
+  } catch {
+    return FALLBACK_LABELS;
+  }
+}
+
+const LABELS = readLabels();
+
 
 const ICONS = {
   play: 'M8 5.5 15 10l-7 4.5Z',
@@ -42,7 +80,7 @@ function enhance(media: HTMLMediaElement): void {
   const play = document.createElement('button');
   play.type = 'button';
   play.className = 'prose-media-button';
-  play.setAttribute('aria-label', '播放');
+  play.setAttribute('aria-label', LABELS.play);
   play.innerHTML = icon(ICONS.play);
 
   const time = document.createElement('span');
@@ -55,7 +93,7 @@ function enhance(media: HTMLMediaElement): void {
   seek.min = '0';
   seek.max = '1000';
   seek.value = '0';
-  seek.setAttribute('aria-label', '播放进度');
+  seek.setAttribute('aria-label', LABELS.seek);
 
   const volume = document.createElement('input');
   volume.type = 'range';
@@ -63,7 +101,7 @@ function enhance(media: HTMLMediaElement): void {
   volume.min = '0';
   volume.max = '100';
   volume.value = '100';
-  volume.setAttribute('aria-label', '音量');
+  volume.setAttribute('aria-label', LABELS.volume);
 
   bar.append(play, time, seek, volume);
 
@@ -71,7 +109,7 @@ function enhance(media: HTMLMediaElement): void {
     const fullscreen = document.createElement('button');
     fullscreen.type = 'button';
     fullscreen.className = 'prose-media-button';
-    fullscreen.setAttribute('aria-label', '全屏');
+    fullscreen.setAttribute('aria-label', LABELS.fullscreen);
     fullscreen.innerHTML = icon(ICONS.fullscreen);
     fullscreen.addEventListener('click', () => {
       void (media.requestFullscreen?.() ?? Promise.resolve()).catch(() => undefined);
@@ -82,7 +120,7 @@ function enhance(media: HTMLMediaElement): void {
 
   const syncPlay = (): void => {
     play.innerHTML = icon(media.paused ? ICONS.play : ICONS.pause);
-    play.setAttribute('aria-label', media.paused ? '播放' : '暂停');
+    play.setAttribute('aria-label', media.paused ? LABELS.play : LABELS.pause);
   };
   const syncTime = (): void => {
     time.textContent = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
@@ -123,8 +161,88 @@ function enhance(media: HTMLMediaElement): void {
   syncTime();
 }
 
+/** Click a prose image to open the full-size preview dialog. */
+function initImagePreview(): void {
+  if (!LABELS.imageZoom) {
+    return;
+  }
+  const images = document.querySelectorAll<HTMLImageElement>('.prose img');
+  if (images.length === 0) {
+    return;
+  }
+
+  const root = document.createElement('div');
+  root.className = 'prose-lightbox';
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', LABELS.imagePreview);
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'prose-lightbox-close';
+  closeButton.setAttribute('aria-label', LABELS.closePreview);
+  closeButton.textContent = '×';
+
+  const preview = document.createElement('img');
+  preview.className = 'prose-lightbox-image';
+  preview.alt = '';
+  root.append(closeButton, preview);
+  document.body.append(root);
+
+  let source: HTMLImageElement | null = null;
+
+  const closePreview = (): void => {
+    if (!root.hasAttribute('data-open')) {
+      return;
+    }
+    root.removeAttribute('data-open');
+    document.documentElement.classList.remove('lightbox-open');
+    source?.focus({ preventScroll: true });
+    if (source) {
+      source.removeAttribute('tabindex');
+    }
+    source = null;
+  };
+
+  const openPreview = (image: HTMLImageElement): void => {
+    source = image;
+    image.setAttribute('tabindex', '0');
+    preview.src = image.currentSrc || image.src;
+    preview.alt = image.alt;
+    root.setAttribute('data-open', '');
+    document.documentElement.classList.add('lightbox-open');
+    closeButton.focus({ preventScroll: true });
+  };
+
+  closeButton.addEventListener('click', closePreview);
+  root.addEventListener('click', (event) => {
+    if (event.target === root) {
+      closePreview();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.hasAttribute('data-open')) {
+      closePreview();
+    }
+  });
+
+  for (const image of images) {
+    // Decorative images (empty alt / aria-hidden) are not content to inspect.
+    if (image.alt.trim().length === 0 || image.closest('[aria-hidden="true"]')) {
+      continue;
+    }
+    image.setAttribute('data-zoomable', '');
+    image.addEventListener('click', () => {
+      if (!image.closest('a')) {
+        openPreview(image);
+      }
+    });
+  }
+}
+
 function init(): void {
   document.querySelectorAll<HTMLMediaElement>('.prose video, .prose audio').forEach(enhance);
+  initImagePreview();
 }
 
 if (typeof document !== 'undefined') {
