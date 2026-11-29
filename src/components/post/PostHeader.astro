@@ -124,6 +124,14 @@ const categoryPath = category ? toTaxonomyPath('category', category) : null;
     line-height: 1;
   }
 
+  /* Narrow screens wrap the meta line; the flex gap separates items instead of
+   * dots that can be left dangling at the end of a line. */
+  @media (max-width: 640px) {
+    .post-meta-sep {
+      display: none;
+    }
+  }
+
   /* Category link keeps the mono metadata look; only the colour changes. */
   .post-meta-link {
     color: inherit;
