@@ -17,7 +17,7 @@
 | 内容组织（分类/标签/归档/详情路由） | ✅（t7/t18） |
 | 文章渲染终点（TOC/前后篇/代码/图片） | ✅（t5/t17） |
 | 阅读进度与相关文章 | ✅（`posts.readingProgress` / `posts.relatedPosts`） |
-| 正文图片大图预览 | ✅（`posts.imageZoom`，Esc / 点击背景关闭） |
+| 正文图片大图预览 | ✅（`posts.imageZoom`，Esc / 点击背景关闭，焦点圈定 + 背景 inert） |
 | 可发现性（canonical/OG） | ✅ |
 | 可发现性（sitemap/RSS/robots/JSON-LD） | ✅（t14；文章 Article/Breadcrumb、模板 WebPage/Breadcrumb） |
 | 搜索 | ✅（t13） |

@@ -193,6 +193,7 @@ function initImagePreview(): void {
   document.body.append(root);
 
   let source: HTMLImageElement | null = null;
+  let inertNodes: Element[] = [];
 
   const closePreview = (): void => {
     if (!root.hasAttribute('data-open')) {
@@ -200,6 +201,10 @@ function initImagePreview(): void {
     }
     root.removeAttribute('data-open');
     document.documentElement.classList.remove('lightbox-open');
+    for (const node of inertNodes) {
+      node.removeAttribute('inert');
+    }
+    inertNodes = [];
     source?.focus({ preventScroll: true });
     if (source) {
       source.removeAttribute('tabindex');
@@ -214,6 +219,10 @@ function initImagePreview(): void {
     preview.alt = image.alt;
     root.setAttribute('data-open', '');
     document.documentElement.classList.add('lightbox-open');
+    inertNodes = [...document.querySelectorAll('main, header, footer, .skip-link')];
+    for (const node of inertNodes) {
+      node.setAttribute('inert', '');
+    }
     closeButton.focus({ preventScroll: true });
   };
 
@@ -224,8 +233,16 @@ function initImagePreview(): void {
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.hasAttribute('data-open')) {
+    if (!root.hasAttribute('data-open')) {
+      return;
+    }
+    if (event.key === 'Escape') {
       closePreview();
+      return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      closeButton.focus({ preventScroll: true });
     }
   });
 
