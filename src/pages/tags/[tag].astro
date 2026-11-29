@@ -1,12 +1,5 @@
 ---
-/**
- * Tag detail route: `/tags/<slug>/` (docs/design-language.md §11.1).
- *
- * Same contract as the category route: `getStaticPaths()` only produces tags
- * that real published posts carry, and the slug comes from `toTaxonomySlug()`,
- * the same helper `toTaxonomyPath()` uses for the links in the post header and
- * in the cards. A tag nobody uses generates no route and no dead link.
- */
+// src/pages/tags/[tag].astro — tag detail route.
 import PageHead from '../../components/page/PageHead.astro';
 import PostList from '../../components/page/PostList.astro';
 import { resolveTemplateIcon } from '../../config/page-icons';

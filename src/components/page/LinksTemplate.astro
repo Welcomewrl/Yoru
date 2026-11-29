@@ -1,17 +1,5 @@
 ---
-/**
- * LinksTemplate (`template: 'links'`): the friend-link wall
- * (docs/design-language.md §10.2).
- *
- * Two columns of L2 sheets from 640px up, one column below; every card is a
- * 40px avatar + name + description + the bare domain in mono. Cards are real
- * links (whole surface clickable) and go through the shared acrylic engine, so
- * hover lightens the edge instead of scaling the card.
- *
- * The data is a typed array in the page config (`links: FriendLink[]`), which is
- * what keeps a hand-maintained list out of the Markdown body and lets the theme
- * validate it at build time.
- */
+// src/components/page/LinksTemplate.astro — friend-link wall template.
 import { isExternalHref } from '../../lib/nav';
 import type { FriendLink, ResolvedPageConfig } from '../../lib/pages';
 import PageHeader from './PageHeader.astro';

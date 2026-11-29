@@ -14,12 +14,12 @@
 | 功能域 | 状态 |
 |---|---|
 | 站点外壳（布局/主题/导航/配置） | ✅ |
-| 内容组织（分类/标签/归档/详情路由） | ⏳（t7/t18） |
-| 文章渲染终点（TOC/前后篇/代码/图片） | 🟡（t5 完成基础，t17 补内容能力） |
+| 内容组织（分类/标签/归档/详情路由） | ✅（t7/t18） |
+| 文章渲染终点（TOC/前后篇/代码/图片） | ✅（t5/t17） |
 | 可发现性（canonical/OG） | ✅ |
-| 可发现性（sitemap/RSS/robots/JSON-LD） | 🟡（t14 基础设施；t17 文章 JSON-LD） |
-| 搜索 | ⏳（t13） |
-| 多语言 | ⏳（t16 文章级可选） |
+| 可发现性（sitemap/RSS/robots/JSON-LD） | ✅（t14；文章 Article/Breadcrumb、模板 WebPage/Breadcrumb） |
+| 搜索 | ✅（t13） |
+| 多语言 | ✅（t16 文章级可选） |
 
 ---
 
@@ -177,7 +177,7 @@
 
 - RSS 摘要 = `description` 去 Markdown/HTML 后最多 280 字符，超出截断；条目按发布日期降序，数量 ≤ `feedMaxItems`；`pubDate` 使用 **RFC 822**（RSS 2.0 规范，`@astrojs/rss` 输出 `toUTCString()`），不改为 ISO。
 - sitemap：不生成 `/page/1`（首页分页从 2 起）；文章 lastmod 取 `updatedDate ?? pubDate`，静态页不输出 lastmod；排除 `/404`、`/search-index.json`、`/rss.xml`、`/robots.txt`。
-- 可发现性状态行拆分：`canonical/OG ✅`；`sitemap/robots/RSS 🟡`；`JSON-LD 🟡`（t14 基础设施 + t17 文章/面包屑），不再合并为单个 "SEO ✅"。
+- 可发现性状态行拆分：`canonical/OG ✅`；`sitemap/robots/RSS ✅`；`JSON-LD ✅`（WebSite + Article/WebPage + BreadcrumbList，每页一个脚本、一个数组）。
 
 **文档一致性**
 

@@ -1,18 +1,5 @@
 ---
-/**
- * Hero: the full-viewport L0 media window + the hero copy
- * (docs/design-language.md §6.7 and §10.2).
- *
- * Layer order is fixed and every strength comes from `siteConfig.hero`:
- * media → ambient veil → bottom scrim → vignette → copy. The copy is anchored
- * bottom-left on the page container, and the only sheet on top of the media is
- * the primary CTA button.
- *
- * The global style block at the bottom flips the navbar to the media palette
- * while it floats transparently over the photo: with the theme's dark title-bar
- * text the navigation would otherwise disappear into the image before it
- * collapses into its sheet.
- */
+// src/components/hero/Hero.astro — full-viewport hero with media layers and copy.
 import siteConfig from '../../config/site.config';
 import Button from '../common/Button.astro';
 import HeroMedia from './HeroMedia.astro';

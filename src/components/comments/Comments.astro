@@ -1,12 +1,5 @@
 ---
-/**
- * Comments section for the post page (docs/feature-spec.md §6).
- *
- * With `provider: 'none'` (the default) or `comments: false` on the post, the
- * component renders nothing at all — the provider components are not mounted,
- * so no container, script or request reaches the output. When a provider is
- * active the client sits on one L2 sheet (design-language §6.10).
- */
+// src/components/comments/Comments.astro — post comments section that mounts the configured provider.
 import type { ActiveComments } from '../../lib/comments';
 import { resolveComments } from '../../lib/comments';
 import GiscusComments from './GiscusComments.astro';

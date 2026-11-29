@@ -1,15 +1,5 @@
 ---
-/**
- * HomeSidebar: the three sheet modules of the home sidebar
- * (docs/design-language.md §6.9, §10.2).
- *
- * 1. author — 72px avatar with a 1px inner highlight, name, bio, social capsules;
- * 2. topics — tags with counts, linking to the taxonomy routes;
- * 3. elsewhere — the same socials as a mono list.
- *
- * Everything comes from `siteConfig.site.author` and the `tags` prop, so the
- * module list is identical for every site that uses the theme.
- */
+// src/components/home/HomeSidebar.astro — home sidebar with author, topics and elsewhere blocks.
 import siteConfig from '../../config/site.config';
 import type { TagCount } from '../../lib/blog';
 import { isExternalHref } from '../../lib/nav';
@@ -19,7 +9,6 @@ import MetaLabel from '../common/MetaLabel.astro';
 
 interface Props {
   tags: TagCount[];
-  /** Maximum number of tags in the topics module. */
   maxTags?: number;
 }
 
@@ -29,213 +18,74 @@ const visibleTags = tags.slice(0, maxTags);
 ---
 
 <div class="sidebar">
-  <section class="sidebar-module acrylic" aria-labelledby="sidebar-author-name">
+  <section class="sidebar-module acrylic acrylic--interactive" data-acrylic data-magnet-depth="1" aria-labelledby="sidebar-author-name">
     <div class="sidebar-author">
-      <img
-        class="sidebar-avatar"
-        src={author.avatar}
-        alt={author.name}
-        width="72"
-        height="72"
-        loading="lazy"
-        decoding="async"
-      />
+      <img class="sidebar-avatar" src={author.avatar} alt={author.name} width="72" height="72" loading="lazy" decoding="async" />
       <div class="sidebar-author-text">
         <p id="sidebar-author-name" class="sidebar-name">{author.name}</p>
         <p class="sidebar-bio">{author.bio}</p>
       </div>
     </div>
-
-    {
-      author.socials.length > 0 && (
-        <ul class="sidebar-socials">
-          {author.socials.map((social) => (
-            <li>
-              <a
-                class="sidebar-social"
-                href={social.href}
-                target={isExternalHref(social.href) ? '_blank' : undefined}
-                rel={isExternalHref(social.href) ? 'noopener noreferrer' : undefined}
-              >
-                {social.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {author.socials.length > 0 && (
+      <ul class="sidebar-socials">
+        {author.socials.map((social) => (
+          <li>
+            <a class="sidebar-social" href={social.href} target={isExternalHref(social.href) ? '_blank' : undefined} rel={isExternalHref(social.href) ? 'noopener noreferrer' : undefined} data-acrylic data-magnet-depth="3">
+              {social.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 
-  {
-    visibleTags.length > 0 && (
-      <section class="sidebar-module acrylic" aria-labelledby="sidebar-topics">
-        <h2 id="sidebar-topics" class="sidebar-title">
-          <MetaLabel text="topics" />
-        </h2>
-        <ul class="sidebar-tags">
-          {visibleTags.map((tag) => (
-            <li>
-              <Tag text={tag.name} href={toTaxonomyPath('tag', tag.name)} size="sm" count={tag.count} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  {visibleTags.length > 0 && (
+    <section class="sidebar-module acrylic acrylic--interactive" data-acrylic data-magnet-depth="1" aria-labelledby="sidebar-topics">
+      <h2 id="sidebar-topics" class="sidebar-title"><MetaLabel text="topics" /></h2>
+      <ul class="sidebar-tags">
+        {visibleTags.map((tag) => (
+          <li><Tag text={tag.name} href={toTaxonomyPath('tag', tag.name)} size="sm" count={tag.count} /></li>
+        ))}
+      </ul>
+    </section>
+  )}
 
-  {
-    author.socials.length > 0 && (
-      <section class="sidebar-module acrylic" aria-labelledby="sidebar-elsewhere">
-        <h2 id="sidebar-elsewhere" class="sidebar-title">
-          <MetaLabel text="elsewhere" />
-        </h2>
-        <ul class="sidebar-links">
-          {author.socials.map((social) => (
-            <li>
-              <a
-                class="sidebar-link"
-                href={social.href}
-                target={isExternalHref(social.href) ? '_blank' : undefined}
-                rel={isExternalHref(social.href) ? 'noopener noreferrer' : undefined}
-              >
-                <span>{social.label}</span>
-                <span class="sidebar-link-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  {author.socials.length > 0 && (
+    <section class="sidebar-module acrylic acrylic--interactive" data-acrylic data-magnet-depth="1" aria-labelledby="sidebar-elsewhere">
+      <h2 id="sidebar-elsewhere" class="sidebar-title"><MetaLabel text="elsewhere" /></h2>
+      <ul class="sidebar-links">
+        {author.socials.map((social) => (
+          <li>
+            <a class="sidebar-link" href={social.href} target={isExternalHref(social.href) ? '_blank' : undefined} rel={isExternalHref(social.href) ? 'noopener noreferrer' : undefined} data-acrylic data-magnet-depth="3">
+              <span>{social.label}</span>
+              <span class="sidebar-link-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </div>
 
 <style>
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .sidebar-module {
-    padding: var(--space-5);
-    border-radius: var(--radius-sheet);
-    color: var(--color-text);
-  }
-
-  .sidebar-author {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .sidebar-avatar {
-    flex: none;
-    width: 72px;
-    height: 72px;
-    border-radius: var(--radius-pill);
-    object-fit: cover;
-    box-shadow:
-      inset 0 0 0 1px var(--color-edge-soft),
-      0 0 0 1px color-mix(in srgb, var(--color-edge) 32%, transparent);
-  }
-
-  .sidebar-author-text {
-    min-width: 0;
-  }
-
-  .sidebar-name {
-    color: var(--color-text);
-    font-size: var(--text-h3);
-    font-weight: 540;
-    letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-tight);
-  }
-
-  .sidebar-bio {
-    margin-block-start: var(--space-1);
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-    line-height: var(--leading-relaxed);
-  }
-
-  .sidebar-socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .sidebar-social {
-    display: inline-flex;
-    align-items: center;
-    height: 36px;
-    padding-inline: var(--space-4);
-    border: var(--sheet-edge-width) solid var(--color-edge-soft);
-    border-radius: var(--radius-pill);
-    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
-    color: var(--color-text-soft);
-    font-size: var(--text-xs);
-    line-height: 1;
-    transition:
-      color var(--motion-fast) var(--ease-out),
-      border-color var(--motion-fast) var(--ease-out);
-  }
-
-  .sidebar-social:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
-    color: var(--color-primary);
-  }
-
-  .sidebar-title {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-muted);
-  }
-
-  .sidebar-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .sidebar-links {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-height: 44px;
-    color: var(--color-text-soft);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-meta);
-    transition: color var(--motion-fast) var(--ease-out);
-  }
-
-  .sidebar-link:hover {
-    color: var(--color-text);
-  }
-
-  .sidebar-link-arrow {
-    color: var(--color-text-muted);
-    transition: transform var(--motion-fast) var(--ease-out);
-  }
-
-  .sidebar-link:hover .sidebar-link-arrow {
-    transform: translate(1px, -1px);
-  }
+  .sidebar { display: flex; flex-direction: column; gap: var(--space-5); }
+  
+  /* 此处不设背景色：由 .acrylic 通过 --sheet-bg 提供，确保与文章卡片颜色绝对一致 */
+  .sidebar-module { padding: var(--space-5); border-radius: var(--radius-sheet); color: var(--color-text); position: relative; transform-style: preserve-3d; }
+  .sidebar-module > * { transform: translateZ(10px); }
+  .sidebar-author { display: flex; align-items: center; gap: var(--space-4); }
+  .sidebar-avatar { flex: none; width: 72px; height: 72px; border-radius: var(--radius-pill); object-fit: cover; box-shadow: inset 0 0 0 1px var(--color-edge-soft), 0 0 0 1px color-mix(in srgb, var(--color-edge) 32%, transparent); }
+  .sidebar-author-text { min-width: 0; }
+  .sidebar-name { color: var(--color-text); font-size: var(--text-h3); font-weight: 540; letter-spacing: var(--tracking-tight); line-height: var(--leading-tight); }
+  .sidebar-bio { margin-block-start: var(--space-1); color: var(--color-text-muted); font-size: var(--text-xs); line-height: var(--leading-relaxed); }
+  .sidebar-socials { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .sidebar-social { display: inline-flex; align-items: center; height: 36px; padding-inline: var(--space-4); border: 1px solid var(--sheet-border); border-radius: var(--radius-pill); background-color: var(--color-surface); color: var(--color-text-soft); font-size: var(--text-xs); line-height: 1; transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }
+  .sidebar-social:hover { border-color: color-mix(in srgb, var(--color-primary) 32%, var(--sheet-border)); color: var(--color-primary); }
+  .sidebar-title { margin: 0 0 var(--space-3); color: var(--color-text-muted); }
+  .sidebar-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .sidebar-links { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .sidebar-link { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; color: var(--color-text-soft); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--tracking-meta); transition: color var(--motion-fast) var(--ease-out); }
+  .sidebar-link:hover { color: var(--color-text); }
+  .sidebar-link-arrow { color: var(--color-text-muted); transition: transform var(--motion-fast) var(--ease-out); }
+  .sidebar-link:hover .sidebar-link-arrow { transform: translate(1px, -1px); }
 </style>

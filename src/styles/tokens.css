@@ -1,22 +1,6 @@
-/**
- * Yoru design tokens — single source of truth (see docs/design-language.md).
- *
- * Everything visual (color, material, blur, radius, motion, typography, rhythm,
- * z-index) is defined here. Components must consume these variables, directly or
- * through the token mapping / shortcuts in uno.config.ts. Literal colors, blur
- * values, durations or easings are not allowed anywhere else.
- *
- * - Light theme: `:root`
- * - Dark theme: `[data-theme='dark']` (set before paint by src/lib/theme-init.ts)
- * - `--color-primary`, `--color-accent` and `--titlebar-*` are injected from
- *   src/config/site.config.ts by BaseLayout; values below are fallbacks / dark
- *   defaults.
- *
- * Accessibility fallbacks live at the bottom:
- * - prefers-reduced-motion collapses motion tokens;
- * - prefers-reduced-transparency and missing backdrop-filter raise sheet alpha to
- *   >= 0.94 and drop the blur.
- */
+/* src/styles/tokens.css — design tokens: colour, material, motion, type and spacing. */
+/* Light theme lives on :root; dark theme on [data-theme='dark'] (set before paint). */
+
 
 /* Spring-driven interactive properties. The acrylic engine writes these values
  * every frame, which is why their consumers must not set a transition. */
@@ -75,7 +59,7 @@
   --sheet-alpha-raised: 0.58;
   --sheet-fill: color-mix(in srgb, var(--color-surface) calc(var(--sheet-alpha) * 100%), transparent);
   --sheet-fill-raised: color-mix(in srgb, var(--color-surface) calc(var(--sheet-alpha-raised) * 100%), transparent);
-  --sheet-press-mix: 16%;
+  --sheet-press-mix: 620ms;
   --sheet-hover-mix: 5%;
   --sheet-edge-width: 1px;
 
@@ -125,7 +109,7 @@
   --spring-press-damping: 42;
   --magnet-smooth-stiffness: 700;
   --magnet-smooth-damping: 42;
-  --press-scale: 0.992;
+  --press-scale: 0.95;
   --press-sink: 1.6px;
   --press-tilt: 0deg;
   --hover-lift: -0.5px;

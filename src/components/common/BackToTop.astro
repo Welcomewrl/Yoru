@@ -1,18 +1,5 @@
 ---
-/**
- * BackToTop: 44×44 acrylic sheet button that returns to the top of the page
- * (docs/design-language.md §10.2, feature-spec §9).
- *
- * Two variants share one implementation:
- * - `footer` — the small sheet in the footer row, shown after a short scroll;
- * - `floating` — fixed to the bottom-right corner for long lists, shown only
- *   after 1.5 screens so short pages never grow a stray button.
- *
- * The behaviour is one inline script with no third-party code: it wires every
- * button on the page (a long list renders two), keeps the smooth scroll only
- * when the visitor has not asked for reduced motion, and guards itself against
- * running twice when both variants are present.
- */
+// src/components/common/BackToTop.astro — back-to-top button with footer and floating variants.
 interface Props {
   /** Accessible label of the button. */
   label?: string;

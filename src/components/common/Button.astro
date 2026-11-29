@@ -1,15 +1,5 @@
 ---
-/**
- * Button: the shared sheet button primitive (docs/design-language.md §6.3).
- *
- * Renders an <a> when `href` is set, otherwise a <button>. Two of the three
- * variants reuse the L2 acrylic primitives (`acrylic acrylic--interactive` +
- * `data-acrylic`, so the shared pointer/press engine owns the feedback); the
- * ghost variant is a plain underlined text link with no sheet at all.
- *
- * Colours, radius, padding and durations come from tokens only — no literal
- * colour, no hand-written animation.
- */
+// src/components/common/Button.astro — shared sheet button primitive.
 interface Props {
   /** primary = main-colour tint (16%), secondary = plain sheet, ghost = text only. */
   variant?: 'primary' | 'secondary' | 'ghost';
@@ -32,7 +22,9 @@ const classes = [
 ]
   .filter(Boolean)
   .join(' ');
-const acrylicAttr = isGhost ? undefined : '';
+
+// 【修复】使用布尔值 true 替代空字符串，确保 JS 引擎准确抓取。
+const acrylicAttr = isGhost ? undefined : true; 
 ---
 
 {
@@ -62,6 +54,8 @@ const acrylicAttr = isGhost ? undefined : '';
     text-align: center;
     white-space: nowrap;
     cursor: pointer;
+    /* 【新增】开启 3D 渲染上下文，防止伪元素层级问题 */
+    transform-style: preserve-3d;
   }
 
   .button--md {

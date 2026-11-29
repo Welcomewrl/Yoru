@@ -6,7 +6,8 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
-import UnoCSS from 'unocss/vite';
+// 【修改点 1】将 vite 插件替换为官方 Astro 集成
+import UnoCSS from '@unocss/astro';
 import type { Plugin } from 'vite';
 
 import siteConfig from './src/config/site.config';
@@ -85,7 +86,8 @@ const feedGuard: AstroIntegration = {
  * - math styles are resolved through a virtual module so a math-free build
  *   contains no KaTeX CSS, fonts or JS.
  */
-const integrations: AstroIntegration[] = [react()];
+// 【修改点 2】在 integrations 数组中添加 UnoCSS()
+const integrations: AstroIntegration[] = [react(), UnoCSS()];
 
 if (siteConfig.markdown.renderer === 'mdx') {
   integrations.push(mdx());
@@ -123,12 +125,19 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [UnoCSS(), mathStylesPlugin()],
+    // 【修改点 3】从 vite.plugins 中移除 UnoCSS()，只保留自定义的 mathStylesPlugin
+    plugins: [mathStylesPlugin()],
     server: {
       watch: {
         // Members build verification artifacts into .tmp; the dev server must
         // not watch them (otherwise every scratch build restarts HMR).
-        ignored: ['**/.tmp/**'],
+        // 【修改点 4】保留了之前排查性能问题时加的 ignored 配置，防止 Windows 下扫描过慢
+        ignored: [
+          '**/.tmp/**',
+          '**/dist/**',
+          '**/.astro/**',
+          '**/docs/**',
+        ],
       },
     },
   },

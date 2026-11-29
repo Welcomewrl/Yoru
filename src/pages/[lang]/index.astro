@@ -1,0 +1,18 @@
+---
+// src/pages/[lang]/index.astro — localized home route (e.g. /en/).
+import HomeContent from '../../components/page/HomeContent.astro';
+import siteConfig from '../../config/site.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return siteConfig.i18n.languages.slice(1).map((language) => ({
+    params: { lang: language.code },
+  }));
+}
+
+const lang = Astro.params.lang ?? siteConfig.i18n.languages[0].code;
+---
+
+<BaseLayout lang={lang}>
+  <HomeContent lang={lang} />
+</BaseLayout>

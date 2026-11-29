@@ -1,11 +1,4 @@
-/**
- * Client-side loader for the build-time search index (docs/feature-spec.md §5).
- *
- * The payload is fetched lazily on the first dialog open and cached at module
- * level (lifetime: the current page session — no sessionStorage). A failed
- * request clears the cache so the retry button can ask again, and the in-flight
- * request can be aborted when the dialog unmounts.
- */
+// src/components/search/search-index-client.ts — lazy loader and cache for the search index.
 import { parseSearchIndex, type SearchIndexEntry } from '../../lib/search';
 
 const INDEX_URL = '/search-index.json';

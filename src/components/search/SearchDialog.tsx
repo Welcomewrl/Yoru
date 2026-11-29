@@ -1,3 +1,4 @@
+// src/components/search/SearchDialog.tsx — search dialog island with keyboard command palette.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,19 +10,6 @@ import { loadSearchIndex, resetSearchIndex } from './search-index-client';
 import { SEARCH_OPEN_EVENT } from './search-events';
 import './search.css';
 
-/**
- * SearchDialog: the ⌘/Ctrl+K command palette (docs/feature-spec.md §5).
- *
- * - Trigger: the navbar icon button, ⌘/Ctrl+K and `/` (outside editable fields),
- *   plus the drawer button through the `yoru:search-open` event.
- * - The index is fetched on first open only, cached at module level, debounced
- *   by 120ms with a request counter so a stale query can never overwrite a newer
- *   one, and the loader aborts on unmount.
- * - ARIA: dialog + combobox/listbox with `aria-activedescendant`; DOM focus
- *   never leaves the input, ↑↓ move the active option, Enter opens it, Esc
- *   closes and returns focus to the trigger.
- * - Result rows stay magnetism-free: this is a panel, not a sheet to tilt.
- */
 type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** Exit animation length; mirrors `.search-dialog[data-closing]` in search.css. */

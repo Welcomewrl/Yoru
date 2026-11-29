@@ -1,17 +1,5 @@
 ---
-/**
- * PostFeed: the editorial list of the home page, the list page and the taxonomy
- * detail routes (docs/design-language.md §10.2, feature-spec §9).
- *
- * Cards are 20px apart; every second card is levitated by --levitate, which
- * PostCard applies itself from `index`. Scroll reveal comes from reveal.ts: each
- * item carries `data-reveal`, so the stagger is computed inside this list and
- * nowhere else.
- *
- * Long-list compensation: from 13 cards on, the feed also renders the floating
- * BackToTop sheet (1.5 screens of scrolling, 44×44px), which is why no page has
- * to add it by hand.
- */
+// src/components/home/PostFeed.astro — list of post cards with reveal and floating back-to-top.
 import type { PostEntry } from '../../lib/blog';
 import BackToTop from '../common/BackToTop.astro';
 import PostCard from '../post/PostCard.astro';

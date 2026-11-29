@@ -1,3 +1,4 @@
+// src/components/theme/ThemeToggle.tsx — light/dark theme switch island.
 import { useCallback, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 
@@ -12,22 +13,6 @@ import {
 import type { ResolvedMode } from '../../lib/theme';
 import { syncThemeColorMeta } from '../../lib/theme-init';
 
-/**
- * ThemeToggle: light/dark switch (React island, hydrated by the navbar).
- *
- * State source of truth is the `data-theme` attribute on <html>, which
- * src/lib/theme-init.ts paints before first paint. The island reads it through
- * `useSyncExternalStore` instead of local state, so:
- * - the server and hydration render stay consistent (server snapshot = light);
- * - two mounted instances (navbar + drawer) never disagree.
- *
- * Toggling applies the mode, persists the explicit choice through
- * src/lib/theme.ts (STORAGE_KEY) and updates <meta name="theme-color">.
- * While no explicit choice is stored, OS colour-scheme changes are followed.
- *
- * Styling: `.theme-toggle` and the 200ms background/color theme crossfade live
- * in src/components/common/chrome.css, loaded once by the navbar.
- */
 const THEME_CHANGE_EVENT = 'yoru:themechange';
 
 /** Current mode as painted on the document (never called on the server). */

@@ -1,13 +1,5 @@
 ---
-/**
- * ListTemplate (`template: 'list'`): every published post, newest first
- * (docs/design-language.md §10.2, §11.1).
- *
- * The list is the same editorial feed as the home page — PostFeed renders
- * PostCard, which owns the cover frame, the metadata row, the tag capsules and
- * the stretched link. This template only adds the page header and the count, so
- * there is exactly one card implementation in the theme.
- */
+// src/components/page/ListTemplate.astro — full post list template.
 import { getPublishedPosts } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import PostFeed from '../home/PostFeed.astro';

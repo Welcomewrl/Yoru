@@ -1,8 +1,5 @@
 ---
-/**
- * body-end injections (siteConfig.injections position "body-end").
- * Rendered just before </body>; emits nothing when no entry targets it.
- */
+// src/components/injections/BodyEndInjections.astro — body-end injections slot.
 import { getInjectionHtml } from '../../lib/injections';
 
 const html = getInjectionHtml('body-end');

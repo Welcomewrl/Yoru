@@ -1,18 +1,6 @@
-/**
- * Yoru global stylesheet: base typography, prose, acrylic primitives and
- * accessibility fallbacks.
- *
- * Reset + tokens + this file are imported before `uno.css` in BaseLayout so that
- * utilities compose on top of the base layer. Primitive classes (.acrylic,
- * .acrylic--raised, .acrylic--interactive) are the only place where sheet
- * material is assembled; components consume them (plus Uno shortcuts) and never
- * write raw colors or durations.
- */
+/* src/styles/global.css — 基础排版、亚克力材质、页面过渡与无障碍降级。 */
 
-/* ------------------------------------------------------------------ */
-/* Base typography (§10.1)                                            */
-/* ------------------------------------------------------------------ */
-
+/* 基础排版 */
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -35,17 +23,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+a { color: inherit; text-decoration: none; }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1, h2, h3, h4, h5, h6 {
   margin: 0;
   color: var(--color-text);
   font-weight: 540;
@@ -54,85 +34,28 @@ h6 {
   text-wrap: balance;
 }
 
-h1 {
-  font-size: var(--text-h1);
-  letter-spacing: var(--tracking-display);
-}
+h1 { font-size: var(--text-h1); letter-spacing: var(--tracking-display); }
+h2 { font-size: var(--text-h2); }
+h3 { font-size: var(--text-h3); }
 
-h2 {
-  font-size: var(--text-h2);
-}
+p { margin: 0; text-wrap: pretty; }
+strong, b { font-weight: 560; }
+hr { border: 0; border-top: 1px solid var(--hairline); }
+img, video { max-width: 100%; height: auto; }
+code, pre, kbd, samp { font-family: var(--font-mono); }
 
-h3 {
-  font-size: var(--text-h3);
-}
+::selection { background-color: var(--color-selection-bg); color: var(--color-text); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 2px; }
 
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-strong,
-b {
-  font-weight: 560;
-}
-
-hr {
-  border: 0;
-  border-top: 1px solid var(--hairline);
-}
-
-img,
-video {
-  max-width: 100%;
-  height: auto;
-}
-
-code,
-pre,
-kbd,
-samp {
-  font-family: var(--font-mono);
-}
-
-::selection {
-  background-color: var(--color-selection-bg);
-  color: var(--color-text);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Scrollbar (§10.4)                                                  */
-/* ------------------------------------------------------------------ */
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--color-text-muted) 30%, transparent);
   border: 3px solid transparent;
   border-radius: var(--radius-pill);
   background-clip: content-box;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
-}
-
-/* ------------------------------------------------------------------ */
-/* Skip link (§10.4): a small sheet that appears on focus             */
-/* ------------------------------------------------------------------ */
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent); }
 
 .skip-link {
   position: fixed;
@@ -140,9 +63,9 @@ samp {
   left: 0.75rem;
   z-index: var(--z-toast);
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--color-edge-soft);
+  border: 1px solid var(--sheet-border);
   border-radius: var(--radius-pill);
-  background-color: var(--color-surface);
+  background-color: var(--sheet-bg);
   box-shadow: var(--shadow-float);
   color: var(--color-text);
   font-size: var(--text-sm);
@@ -150,216 +73,117 @@ samp {
   transform: translateY(-200%);
   transition: transform var(--motion-fast) var(--ease-out);
 }
+.skip-link:focus-visible { transform: translateY(0); }
 
-.skip-link:focus-visible {
-  transform: translateY(0);
+/* 亚克力材质 */
+
+/* 移除默认的反光伪元素层级 */
+.acrylic::before,
+.acrylic::after {
+  display: none !important;
 }
-
-/* ------------------------------------------------------------------ */
-/* Acrylic sheet primitives (§2)                                      */
-/* Structural utilities (position/overflow/isolation) come from the    */
-/* UnoCSS `acrylic*` shortcuts so components never repeat them.        */
-/* ------------------------------------------------------------------ */
 
 .acrylic {
-  background-color: color-mix(
-    in oklab,
-    var(--sheet-fill) calc(100% - var(--press) * var(--sheet-press-mix)),
-    var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
-  );
-  border: var(--sheet-edge-width) solid color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
+  background-color: var(--sheet-bg);
+  border: 1px solid var(--sheet-border);
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-float), var(--shadow-inset-bottom);
-  backdrop-filter: blur(var(--sheet-blur)) saturate(var(--sheet-saturate));
 }
 
-/* Refraction + raised-edge highlight. The direction follows the pointer
- * (--magnet-angle) and the highlight brightens with the magnet field. */
-.acrylic::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-image:
-    linear-gradient(
-      calc(var(--magnet-angle, 135deg) + 180deg),
-      color-mix(in srgb, var(--color-primary) 8%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      calc(var(--magnet-angle, 135deg) + 90deg),
-      color-mix(in srgb, var(--color-accent) 6%, transparent),
-      transparent 52%
-    );
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.acrylic--raised {
-  background-color: color-mix(
-    in oklab,
-    var(--sheet-fill-raised) calc(100% - var(--press) * var(--sheet-press-mix)),
-    var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
-  );
-  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
-  border-radius: var(--radius-raised);
-  backdrop-filter: blur(var(--sheet-blur-raised)) saturate(var(--sheet-saturate));
-}
-
-/* Interactive sheets: a rigid plate pivoting around its centre (§13.1/§13.2).
- * The engine resolves the field in JS and writes --magnet-tilt-x/--magnet-tilt-y,
- * --magnet-sink, --magnet-transmit and --magnet-angle every frame, so transform
- * and background-color are intentionally NOT transitioned. */
+/* 交互面板。Hover 与 Press 共同驱动颜色和物理形变 */
 .acrylic--interactive {
+  /* 
+   * 底色混合公式：
+   * Hover 时混入 15% 背景色，Press 时混入 60% 背景色。
+   * 两者相加最高不会超过 100%。
+   */
   background-color: color-mix(
     in oklab,
-    color-mix(
-        in srgb,
-        var(--color-surface) calc(
-            var(--sheet-alpha) *
-              (1 - min(0.15, 0.09 * var(--magnet-pressure, 0) + 0.09 * var(--press))) * 100%
-          ),
-        transparent
-      )
-      calc(100% - var(--press) * var(--sheet-press-mix)),
-    var(--color-bg) calc(var(--press) * var(--sheet-press-mix))
+    var(--sheet-bg) calc(100% - min(100%, (var(--press, 0) * 60% + var(--hover, 0) * 15%))),
+    var(--color-bg) min(100%, (var(--press, 0) * 60% + var(--hover, 0) * 15%))
   );
-  transform: perspective(var(--magnet-perspective))
+
+  /* 
+   * 跟随指针的局部凹陷光晕：
+   * Hover 时产生 15% 的浅光晕，Press 时加深到 80% 
+   */
+  background-image: radial-gradient(
+    circle at calc(50% + var(--px, 0) * 50%) calc(50% + var(--py, 0) * 50%),
+    color-mix(
+      in srgb, 
+      var(--color-bg) min(100%, calc(var(--press, 0) * 80% + var(--hover, 0) * 15%)), 
+      transparent
+    ) 0%,
+    transparent 65%
+  );
+
+  /* 磁吸位移与按压缩放 */
+  transform: perspective(var(--magnet-perspective, 800px))
     rotateX(calc(var(--magnet-tilt-x, 0deg) * (1 - var(--press))))
     rotateY(calc(var(--magnet-tilt-y, 0deg) * (1 - var(--press))))
-    translateY(calc(var(--magnet-sink, 0px) + var(--press-sink) * var(--press)))
-    scale(calc(1 - (1 - var(--press-scale)) * var(--press)));
+    translateY(calc(var(--magnet-sink, 0px) + var(--press-sink, 0px) * var(--press)))
+    scale(calc(1 - (1 - var(--press-scale, 0.97)) * var(--press)));
   transform-origin: center;
-  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
 }
 
-/* §13.4 single pivot: a translucent surface hosts child sheets but never
- * transforms; it only reflects the active child through its border. */
-[data-acrylic-surface] {
-  transform: none;
-}
-
+[data-acrylic-surface] { transform: none; }
 [data-acrylic-surface]:has([data-acrylic]:hover) {
   --child-active: 1;
-  border-color: color-mix(in srgb, var(--color-edge-soft) 70%, transparent);
+  border-color: var(--sheet-border);
   box-shadow: var(--shadow-float), 0 0 0 1px color-mix(in srgb, var(--color-primary) 5%, transparent);
 }
 
-/* Nested sheets cannot use backdrop-filter inside a transformed container
- * (compositor artefacts); they read the parent's colour instead. */
-[data-acrylic] [data-acrylic] {
-  backdrop-filter: none;
-}
+[data-acrylic] [data-acrylic] { backdrop-filter: none; }
 
 @media (hover: hover) {
-  .acrylic--interactive:hover {
-    --hover: 1;
-  }
+  .acrylic--interactive:hover { --hover: 1; }
 }
 
-/* Raised side catches the light (dimmer while pressed); the shadowed side
- * transmits the substrate. */
-.acrylic--interactive::before {
-  opacity: calc(
-    (0.55 + 0.45 * (1 - var(--magnet-transmit, 0)) + 0.2 * var(--magnet-pressure, 0)) * (1 - 0.3 * var(--press))
-  );
-}
+/* 页面过渡 */
 
-/* Directional transmission: flattens to a uniform dim while pressed. */
-.acrylic--interactive::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-image: linear-gradient(
-    var(--magnet-angle, 135deg),
-    transparent,
-    color-mix(in srgb, var(--color-bg) 60%, transparent)
-  );
-  opacity: calc(0.12 * var(--magnet-transmit, 0) * (1 - var(--press)));
-  pointer-events: none;
-}
+@view-transition { navigation: auto; }
 
-/* ------------------------------------------------------------------ */
-/* Page transitions (§12): cross-document view transitions              */
-/* Pure CSS; no ClientRouter. Named elements are intentionally omitted   */
-/* so script re-entry cannot fight the document transition.             */
-/* ------------------------------------------------------------------ */
-
-@view-transition {
-  navigation: auto;
-}
-
-@keyframes yoru-page-out {
-  to {
-    opacity: 0;
-  }
-}
-
+@keyframes yoru-page-out { to { opacity: 0; } }
 @keyframes yoru-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 ::view-transition-old(root) {
   animation: yoru-page-out var(--motion-1) var(--ease-magnet) both;
 }
-
 ::view-transition-new(root) {
   animation: yoru-page-in calc(var(--motion-4) + 20ms) var(--ease-out) both;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Entrance & reveal choreography (§10.3)                             */
-/* Ready classes are applied by src/scripts/reveal.ts; without JS the  */
-/* elements simply render in their final state.                        */
-/* ------------------------------------------------------------------ */
+/* 入场与滚动显现 */
 
 [data-enter-ready] {
   opacity: 0;
   transform: translate3d(0, var(--enter-distance), 0);
 }
-
 [data-enter-ready].is-entered {
   opacity: 1;
   transform: none;
-  transition:
-    opacity var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms),
-    transform var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms);
+  transition: opacity var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms),
+              transform var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms);
 }
 
 [data-reveal-ready] {
   opacity: 0;
   transform: translate3d(0, var(--reveal-distance), 0);
 }
-
 [data-reveal-ready].is-revealed {
   opacity: 1;
   transform: none;
-  transition:
-    opacity var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0ms),
-    transform var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0ms);
+  transition: opacity var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0ms),
+              transform var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0ms);
 }
 
-/* ------------------------------------------------------------------ */
-/* Prose: flat reading surface, never a sheet (§10.4)                 */
-/* ------------------------------------------------------------------ */
+/* 文章排版 */
 
 .prose {
   max-width: var(--prose-max-width);
@@ -369,31 +193,11 @@ samp {
   line-height: var(--leading-body);
   overflow-wrap: break-word;
 }
-
-.prose > * + * {
-  margin-top: 1.25em;
-}
-
-.prose h2,
-.prose h3,
-.prose h4 {
-  margin-top: 2.4em;
-  scroll-margin-top: 6rem;
-}
-
-.prose h2 {
-  font-size: var(--text-h2);
-}
-
-.prose h3 {
-  font-size: var(--text-h3);
-}
-
-.prose h4 {
-  font-size: var(--text-body);
-  font-weight: 560;
-}
-
+.prose > * + * { margin-top: 1.25em; }
+.prose h2, .prose h3, .prose h4 { margin-top: 2.4em; scroll-margin-top: 6rem; }
+.prose h2 { font-size: var(--text-h2); }
+.prose h3 { font-size: var(--text-h3); }
+.prose h4 { font-size: var(--text-body); font-weight: 560; }
 .prose a {
   color: var(--color-primary);
   text-decoration-line: underline;
@@ -402,46 +206,19 @@ samp {
   text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
   transition: text-decoration-color var(--motion-fast) var(--ease-out);
 }
-
-.prose a:hover {
-  text-decoration-color: var(--color-primary);
-}
-
-.prose ul,
-.prose ol {
-  padding-left: 1.5em;
-}
-
-.prose ul {
-  list-style: disc;
-}
-
-.prose ol {
-  list-style: decimal;
-}
-
-.prose li + li {
-  margin-top: 0.35em;
-}
-
+.prose a:hover { text-decoration-color: var(--color-primary); }
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 0.35em; }
 .prose blockquote {
   margin: 0;
   padding: 0.25rem 0 0.25rem 1rem;
   border-left: 2px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
   color: var(--color-text-soft);
 }
-
-.prose blockquote > * + * {
-  margin-top: 0.75em;
-}
-
-.prose code {
-  font-size: 0.9em;
-  padding: 0.15em 0.35em;
-  border-radius: 4px;
-  background-color: var(--color-code-bg);
-}
-
+.prose blockquote > * + * { margin-top: 0.75em; }
+.prose code { font-size: 0.9em; padding: 0.15em 0.35em; border-radius: 4px; background-color: var(--color-code-bg); }
 .prose pre {
   padding: 1.25rem;
   overflow-x: auto;
@@ -451,24 +228,9 @@ samp {
   font-size: 13px;
   line-height: 1.7;
 }
-
-.prose pre code {
-  padding: 0;
-  border-radius: 0;
-  background-color: transparent;
-  font-size: inherit;
-}
-
-.prose img,
-.prose video {
-  border-radius: var(--radius-sheet-sm);
-  box-shadow: inset 0 0 0 1px var(--color-edge-soft);
-}
-
-.prose figure {
-  margin: 0;
-}
-
+.prose pre code { padding: 0; border-radius: 0; background-color: transparent; font-size: inherit; }
+.prose img, .prose video { border-radius: var(--radius-sheet-sm); box-shadow: inset 0 0 0 1px var(--color-edge-soft); }
+.prose figure { margin: 0; }
 .prose figcaption {
   margin-top: 0.5rem;
   color: var(--color-text-muted);
@@ -477,38 +239,11 @@ samp {
   letter-spacing: var(--tracking-meta);
   text-align: center;
 }
+.prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: 0.5rem 0.75rem; border: 0; border-bottom: 1px solid var(--hairline); text-align: left; }
+.prose th { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-meta); font-weight: 500; letter-spacing: var(--tracking-meta); text-transform: uppercase; }
+.prose hr { margin: 2.5em 0; }
 
-.prose table {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.prose th,
-.prose td {
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  text-align: left;
-}
-
-.prose th {
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: var(--tracking-meta);
-  text-transform: uppercase;
-}
-
-.prose hr {
-  margin: 2.5em 0;
-}
-
-/* Empty states: mono copy + link, never a large illustration (§10.4). */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -521,32 +256,15 @@ samp {
   text-transform: uppercase;
 }
 
-/* ------------------------------------------------------------------ */
-/* Accessibility fallbacks                                            */
-/* ------------------------------------------------------------------ */
+/* 无障碍降级 */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-
-  .acrylic--interactive {
-    /* Reduced motion keeps colour feedback only: no tilt, sink or scale. */
-    transform: none;
-  }
-
-  [data-enter-ready],
-  [data-reveal-ready] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  .acrylic--interactive { transform: none; }
+  [data-enter-ready], [data-reveal-ready] { opacity: 1; transform: none; transition: none; }
 }

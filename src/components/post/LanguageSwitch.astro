@@ -1,12 +1,5 @@
 ---
-/**
- * Language switcher for an article header (docs/feature-spec.md i18n).
- *
- * Rendered only when the same slug exists in more than one configured language.
- * Pure links (no JS): each entry carries hreflang/lang/aria-current so search
- * engines and assistive technology see the relationship, and the current
- * language is marked as selected.
- */
+// src/components/post/LanguageSwitch.astro — article language switcher.
 import siteConfig, { type I18nLanguage } from '../../config/site.config';
 import { getPostUrl, type PostEntry } from '../../lib/blog';
 

@@ -1,22 +1,5 @@
 ---
-/**
- * HeroMedia: the L0 transparent media window of the hero
- * (docs/design-language.md §6.7).
- *
- * - `image` renders an <img>, which covers static images **and GIFs** (native loop).
- * - `video` renders a muted looping <video> without controls; the poster is a
- *   first frame, a low-bandwidth fallback and the reduced-motion surface.
- *
- * The media is decorative: it is marked `aria-hidden` with an empty alt because
- * the readable content lives in Hero's copy. It never gets a filter, a blur or a
- * scale animation — only object-fit: cover.
- *
- * Behaviour that needs JavaScript lives in the one module script below:
- * - IntersectionObserver plays the clip only while the hero is visible;
- * - `prefers-reduced-motion: reduce` shows the poster only and never autoplays;
- *   a focusable play button is the explicit opt-in, which starts the clip and
- *   reveals it (the visible-only pause behaviour stays active afterwards).
- */
+// src/components/hero/HeroMedia.astro — hero media window for image and video sources.
 import type { HeroMedia as HeroMediaConfig } from '../../config/site.config';
 
 interface Props {

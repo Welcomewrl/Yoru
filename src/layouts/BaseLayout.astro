@@ -1,11 +1,5 @@
 ---
-/**
- * BaseLayout: document shell, SEO metadata, theme bootstrap, base chrome.
- *
- * Chrome: <Navbar heroOverlay={heroOverlay} /> renders the configuration-driven navigation (fixed, so
- * full-bleed sections such as the hero start at the viewport top) and
- * <Footer /> renders the flat L1 footer. Both consume siteConfig only.
- */
+// src/layouts/BaseLayout.astro — 文档外壳、SEO 元数据与主题变量注入。构建时运行。
 import '@unocss/reset/tailwind.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -19,23 +13,17 @@ import HeadInjections from '../components/injections/HeadInjections.astro';
 import Navbar from '../components/nav/Navbar.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
+import { themeColors } from '../config/theme.config';
 import { THEME_COLOR_META } from '../lib/theme';
 import { getThemeInitScript } from '../lib/theme-init';
 
 interface Props {
-  /** Page title; the site name is appended automatically. */
   title?: string;
-  /** Meta description; defaults to siteConfig.site.description. */
   description?: string;
-  /** Open Graph object type. */
   ogType?: 'website' | 'article';
-  /** Extra JSON-LD nodes (Article, BreadcrumbList, …) rendered next to WebSite. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** True on pages whose first section is a full-bleed hero. */
   heroOverlay?: boolean;
-  /** Page language (BCP 47); defaults to siteConfig.site.lang. */
   lang?: string;
-  /** Translation alternates for hreflang; the default language doubles as x-default. */
   alternates?: { lang: string; href: string }[];
 }
 
@@ -57,7 +45,6 @@ const alternateLinks = (alternates ?? []).map((alternate) => ({
 const xDefaultHref =
   alternateLinks.find((alternate) => alternate.lang === defaultLang)?.href ?? alternateLinks[0]?.href;
 
-/** Every page carries the WebSite entity; page-specific nodes come from `jsonLd`. */
 const websiteJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -67,6 +54,12 @@ const websiteJsonLd: Record<string, unknown> = {
   inLanguage: site.lang,
 };
 
+const structuredData = Array.isArray(jsonLd)
+  ? [websiteJsonLd, ...jsonLd]
+  : jsonLd
+    ? [websiteJsonLd, jsonLd]
+    : [websiteJsonLd];
+
 const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
 const canonicalUrl = new URL(Astro.url.pathname, site.url).href;
 
@@ -75,8 +68,6 @@ const themeInitScript = getThemeInitScript({
   colors: THEME_COLOR_META,
 });
 
-// Brand, title bar and layout overrides come from the unified config file.
-// They are injected as CSS variables so components only ever consume tokens.
 const themeStyle = [
   `--color-primary: ${theme.primaryColor}`,
   `--color-accent: ${theme.accentColor}`,
@@ -86,6 +77,20 @@ const themeStyle = [
   `--titlebar-blur: ${theme.titleBar.blur}`,
   `--layout-max: ${siteConfig.layout.maxWidth}`,
 ].join('; ');
+
+// 读取配置注入为 CSS 变量，以确保色彩单一来源
+const customThemeStyle = `
+  :root {
+    --color-bg: ${themeColors.light.bg};
+    --sheet-bg: ${themeColors.light.sheetBg};
+    --sheet-border: ${themeColors.light.sheetBorder};
+  }
+  [data-theme='dark'] {
+    --color-bg: ${themeColors.dark.bg};
+    --sheet-bg: ${themeColors.dark.sheetBg};
+    --sheet-border: ${themeColors.dark.sheetBorder};
+  }
+`;
 ---
 
 <!doctype html>
@@ -122,39 +127,29 @@ const themeStyle = [
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
 
-    <JsonLd data={websiteJsonLd} />
-    {jsonLd && <JsonLd data={jsonLd} />}
+    <JsonLd data={structuredData} />
 
     <script is:inline set:html={themeInitScript} />
-    <style is:inline set:html={`:root { ${themeStyle} }`} />
+    
+    <style is:inline set:html={`:root { ${themeStyle} } ${customThemeStyle}`} />
 
-    {/* siteConfig.injections position "head": emitted just before </head>. */}
     <HeadInjections />
   </head>
 
   <body class="flex min-h-[100dvh] flex-col bg-bg text-fg">
-    {/* siteConfig.injections position "body-start": emitted right after <body>. */}
     <BodyStartInjections />
-
     <a class="skip-link" href="#main">跳到主要内容</a>
-
     <Navbar heroOverlay={heroOverlay} />
-
     <main id="main" class="flex-1">
       <slot />
     </main>
-
     <Footer>
-      {/* siteConfig.injections position "footer": inside the <footer> element. */}
       <FooterInjections slot="footer-extra" />
     </Footer>
-
     <script>
       import '../scripts/acrylic';
       import '../scripts/reveal';
     </script>
-
-    {/* siteConfig.injections position "body-end": emitted before </body>. */}
     <BodyEndInjections />
   </body>
 </html>

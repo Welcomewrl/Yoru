@@ -442,7 +442,7 @@ Select-String -Path dist\posts\mdx-demo\index.html -Pattern 'data-pipeline="mdx"
 
 ### A. 设计 token：配色、材质、圆角与动效
 
-**改哪个文件**：配色优先改 `src/config/site.config.ts`；材质/圆角/动效/间距/字号改 [`src/styles/tokens.css`](../src/styles/tokens.css)；工具类别名在 [`uno.config.ts`](../uno.config.ts)。
+**改哪个文件**：配色优先改 `src/config/site.config.ts`；基础背景与薄片底色改 [`src/config/theme.config.ts`](../src/config/theme.config.ts)；材质/圆角/动效/间距/字号改 [`src/styles/tokens.css`](../src/styles/tokens.css)；工具类别名在 [`uno.config.ts`](../uno.config.ts)。
 
 **字段**：
 
@@ -451,6 +451,15 @@ theme: {
   primaryColor: '#5b74e8', // 注入 --color-primary：链接、按钮、焦点环、当前导航项
   accentColor: '#8f7cf2',  // 注入 --color-accent：渐变、高光、选中态
 }
+```
+
+`theme.config.ts`（明暗两套，由 `BaseLayout` 注入为 `--color-bg` / `--sheet-bg` / `--sheet-border`）：
+
+```ts
+export const themeColors = {
+  light: { bg: '#f8fafc', sheetBg: '#e0e7ff', sheetBorder: '#cbd5e1' },
+  dark: { bg: '#020617', sheetBg: '#1e293b', sheetBorder: '#334155' },
+};
 ```
 
 `tokens.css` 的变量分组（所有组件的样式只允许引用这些变量）：

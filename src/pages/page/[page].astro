@@ -1,12 +1,5 @@
 ---
-/**
- * Paginated home feed: /page/2 … /page/N (page 1 is `src/pages/index.astro`).
- *
- * The routes are derived from `siteConfig.posts.perPage`, so the only thing a
- * site owner changes is the configuration. Each page renders its own compact
- * header instead of the hero — a 100dvh media window on every page would bury
- * the archive.
- */
+// src/pages/page/[page].astro — paginated home feed (/page/2 … /page/N).
 import HomeSection from '../../components/home/HomeSection.astro';
 import siteConfig from '../../config/site.config';
 import { getAllTags, getPublishedPosts } from '../../lib/blog';

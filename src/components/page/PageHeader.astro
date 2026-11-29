@@ -1,15 +1,5 @@
 ---
-/**
- * PageHeader: the page template header, in one of its two states (§10.2).
- *
- * - default: the standard heading block (PageHead);
- * - `page.hero.media` configured: the compact banner (PageBanner), with the page
- *   title and description promoted into the banner copy.
- *
- * Templates call this once at the top and never branch on the hero themselves,
- * and the Markdown intro lands in the same place in both states so the reading
- * order of every template page is identical.
- */
+// src/components/page/PageHeader.astro — page header that picks between heading block and banner.
 import { resolveTemplateIcon } from '../../config/page-icons';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import PageBanner from './PageBanner.astro';

@@ -1,12 +1,5 @@
 ---
-/**
- * Tag: the shared capsule / tag primitive (docs/design-language.md §6.4).
- *
- * A light L2 sheet at 75% of the sheet fill, pill radius, no blur and no
- * transform: hovering only brightens (colour + edge), never scales. `count`
- * renders a mono tabular counter next to the label so tag clouds and category
- * grids can reuse one component.
- */
+// src/components/common/Tag.astro — capsule tag primitive with optional counter.
 interface Props {
   text: string;
   /** Renders an anchor instead of a span. */
@@ -39,10 +32,11 @@ const classes = ['tag', `tag--${size}`].join(' ');
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    border: var(--sheet-edge-width) solid var(--color-edge-soft);
+    /* 使用统一的 sheet-border 替代过亮的 edge-soft */
+    border: 1px solid var(--sheet-border);
     border-radius: var(--radius-pill);
-    background-color: color-mix(in srgb, var(--sheet-fill) 75%, transparent);
-    box-shadow: inset 0 1px 0 var(--color-edge);
+    /* 使用不透明的 surface 底色，彻底杜绝暗色模式下的边缘漏光 */
+    background-color: var(--color-surface);
     color: var(--color-text-soft);
     font-size: var(--text-xs);
     line-height: 1;
@@ -63,7 +57,7 @@ const classes = ['tag', `tag--${size}`].join(' ');
   }
 
   .tag:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-edge-soft));
+    border-color: color-mix(in srgb, var(--color-primary) 32%, var(--sheet-border));
     color: var(--color-primary);
     transition:
       color var(--chrome-motion-tag, 140ms) var(--ease-out),

@@ -1,14 +1,5 @@
 ---
-/**
- * HomeSection: the feed column plus the optional author sidebar
- * (docs/design-language.md §10.2), shared by the home page and the paginated
- * pages so both render the same rhythm.
- *
- * Layout: 8/4 columns from 768px up, 24px gap; the sidebar can be moved to the
- * left through `siteConfig.layout.sidebarPosition` and is switched off with
- * `layout.showSidebar`. On small screens it simply follows the feed in DOM
- * order — no duplicated markup, no visual reordering of the source.
- */
+// src/components/home/HomeSection.astro — feed column with optional author sidebar.
 import siteConfig from '../../config/site.config';
 import type { PostEntry, TagCount } from '../../lib/blog';
 import SectionHeader from '../common/SectionHeader.astro';

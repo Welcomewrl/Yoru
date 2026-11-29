@@ -1,26 +1,6 @@
-/**
- * Prose details owned by the Markdown pipeline (docs/feature-spec.md §3,
- * docs/design-language.md §10.4 + §12).
- *
- * `global.css` owns `.prose` typography (scale, rhythm, links, quotes, code,
- * hr, figures, captions, base table rules). This file adds only what the
- * pipeline produces and the base sheet does not know about:
- *
- * - heading permalink anchors + the external-link marker (headings.ts/links.ts);
- * - image triggers and the load fade (images.ts);
- * - table scroll regions (tables.ts) — the base rule made `table` itself
- *   `display: block`, which breaks column layout; here the table goes back to
- *   `display: table` inside a focusable scroller;
- * - GFM footnotes and task lists (footnotes.ts/task-lists.ts);
- * - `<kbd>`, which Markdown writers use freely and nothing styled yet.
- *
- * Everything is scoped to `.prose`, so page templates that reuse the class get
- * the same details. All colours, durations and radii are tokens.
- */
+/* src/components/post/prose.css — prose details added by the Markdown pipeline. */
 
-/* ------------------------------------------------------------------ */
-/* Heading anchors (§3, §12 "标题锚点 | 透明度 0→1 | 140ms")            */
-/* ------------------------------------------------------------------ */
+/* Heading anchors (§3, §12 "标题锚点 | 透明度 0→1 | 140ms") */
 
 .prose .prose-heading {
   position: relative;
@@ -75,9 +55,7 @@
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* External links (§3 "视觉标记")                                      */
-/* ------------------------------------------------------------------ */
+/* External links (§3 "视觉标记") */
 
 .prose a.prose-external-link::after {
   content: '↗';
@@ -87,9 +65,7 @@
   color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
-/* ------------------------------------------------------------------ */
-/* Body images (§2, §12 "正文图片加载 | 透明度 0→1 | 220ms")            */
-/* ------------------------------------------------------------------ */
+/* Body images (§2, §12 "正文图片加载 | 透明度 0→1 | 220ms") */
 
 /* Set by src/scripts/prose-images.ts: a JS-less reader always sees the image. */
 .prose img.is-loading {
@@ -116,9 +92,7 @@
   display: block;
 }
 
-/* ------------------------------------------------------------------ */
-/* Table scroll region (§3 "表格包横向滚动容器")                        */
-/* ------------------------------------------------------------------ */
+/* Table scroll region (§3 "表格包横向滚动容器") */
 
 .prose .prose-table-scroll {
   max-width: 100%;
@@ -144,9 +118,7 @@
   border-collapse: collapse;
 }
 
-/* ------------------------------------------------------------------ */
-/* Task lists (§13 "checkbox disabled + aria-disabled")                 */
-/* ------------------------------------------------------------------ */
+/* Task lists (§13 "checkbox disabled + aria-disabled") */
 
 .prose ul.contains-task-list {
   padding-inline-start: 0;
@@ -164,9 +136,7 @@
   accent-color: var(--color-primary);
 }
 
-/* ------------------------------------------------------------------ */
-/* Footnotes (§3 "GFM footnotes（参考区 + 返回链接）样式完整")           */
-/* ------------------------------------------------------------------ */
+/* Footnotes (§3 "GFM footnotes（参考区 + 返回链接）样式完整") */
 
 .prose .prose-footnotes {
   margin-block-start: var(--space-block);
@@ -215,9 +185,7 @@
   white-space: nowrap;
 }
 
-/* ------------------------------------------------------------------ */
-/* Keyboard keys (§10.4 细节清单)                                      */
-/* ------------------------------------------------------------------ */
+/* Keyboard keys (§10.4 细节清单) */
 
 .prose kbd {
   padding: 0.1em 0.4em;

@@ -1,20 +1,5 @@
 ---
-/**
- * ArchiveTemplate (`template: 'archive'`): the time axis
- * (docs/design-language.md §11.1, §10.2; feature-spec §9).
- *
- * The page owns the header, the year index and the year sections; ArchiveYear
- * renders one year and `archive-tree.ts` turns the content groups into the
- * two-level tree.
- *
- * Long-list compensation: the year index is a sticky rail on the left from
- * 900px up and a horizontal strip above the timeline below that, so a visitor
- * can jump between years without scrolling through them. The current year is
- * highlighted from the scroll position (no IntersectionObserver needed: the
- * timeline is a stack of full-width sections) and the anchors respect the base
- * `scroll-padding-top` (navbar height), so a jump never hides the year under
- * the bar.
- */
+// src/components/page/ArchiveTemplate.astro — archive page template with year index and timeline.
 import { getArchiveGroups } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import ArchiveYearSection from './ArchiveYear.astro';

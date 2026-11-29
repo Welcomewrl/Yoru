@@ -1,16 +1,5 @@
 ---
-/**
- * Category detail route: `/categories/<slug>/` (docs/design-language.md §11.1).
- *
- * `getStaticPaths()` is derived from `getAllCategories()`, so a route exists if
- * and only if at least one published post carries that category — there is no
- * empty route and therefore no 404 a visitor can reach from a link. Slugs come
- * from `toTaxonomySlug()`, the same function the post header and the cards use
- * to build `/categories/<slug>/` links, so links and routes can never drift.
- *
- * The list itself is the shared PostCard feed wrapped in the shared
- * SectionHeader block: no second listing implementation.
- */
+// src/pages/categories/[category].astro — category detail route.
 import PageHead from '../../components/page/PageHead.astro';
 import PostList from '../../components/page/PostList.astro';
 import { resolveTemplateIcon } from '../../config/page-icons';

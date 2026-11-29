@@ -1,16 +1,5 @@
 ---
-/**
- * CategoriesTemplate (`template: 'categories'`): the category index
- * (docs/design-language.md §11.1, §10.2; feature-spec §9).
- *
- * Categories are grouped by their initial letter and each group is a grid of
- * thin sheets — name, article count, arrow — linking to its own detail route.
- * The counts come from `getAllCategories()` in src/lib/blog.ts, and the links are
- * built with `toTaxonomyPath()`, the same function the post header and the cards
- * use, so an index entry can never point at a route that was not generated.
- *
- * No categories means no empty grid: the template degrades to a mono line.
- */
+// src/components/page/CategoriesTemplate.astro — category index template.
 import { getAllCategories } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import { toTaxonomyPath } from '../../lib/taxonomy';

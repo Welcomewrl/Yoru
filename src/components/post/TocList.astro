@@ -1,12 +1,5 @@
 ---
-/**
- * Flat TOC list (docs/design-language.md §6.8): one hairline rail, indented
- * levels, no nested boxes. Shared by the desktop rail and the mobile
- * disclosure so both placements stay identical.
- *
- * `aria-current="location"` is written by the PostToc script; the stylesheet
- * turns it into the primary colour plus the 2px marker on the rail.
- */
+// src/components/post/TocList.astro — flat table of contents list.
 import type { TocLink } from '../../lib/toc';
 
 interface Props {

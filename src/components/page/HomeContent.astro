@@ -1,0 +1,35 @@
+---
+// src/components/page/HomeContent.astro — home page body for one language.
+import Hero from '../hero/Hero.astro';
+import HomeSection from '../home/HomeSection.astro';
+import siteConfig from '../../config/site.config';
+import { getAllPublishedPosts, getAllTags, getPostLang, getPublishedPosts } from '../../lib/blog';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = siteConfig.site.lang } = Astro.props;
+const { posts: postConfig } = siteConfig;
+const perPage = Math.max(1, postConfig.perPage);
+const defaultLang = siteConfig.i18n.languages[0]?.code ?? siteConfig.site.lang;
+
+const posts =
+  lang === defaultLang
+    ? await getPublishedPosts()
+    : (await getAllPublishedPosts()).filter((post) => getPostLang(post) === lang);
+const tags = await getAllTags();
+const totalPages = Math.max(1, Math.ceil(posts.length / perPage));
+---
+
+<Hero />
+
+<HomeSection
+  id="latest"
+  posts={posts.slice(0, perPage)}
+  tags={tags}
+  page={1}
+  totalPages={totalPages}
+  index="01"
+  title="最新文章"
+/>

@@ -1,13 +1,6 @@
+// src/components/nav/icons.tsx — inline SVG icons for the navigation islands.
 import type { ReactElement } from 'react';
 
-/**
- * Inline SVG icons for the navigation islands.
- *
- * lucide-react is not a dependency of this theme (only lucide-astro is), and the
- * navigation islands are the only place where icons are needed inside React, so
- * the handful of glyphs live here. They inherit `currentColor` and never carry
- * hard-coded colours.
- */
 
 /** Chevron used by dropdown triggers and drawer expanders. */
 export function ChevronIcon(): ReactElement {

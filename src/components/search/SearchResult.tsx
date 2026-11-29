@@ -1,15 +1,8 @@
+// src/components/search/SearchResult.tsx — one option of the search listbox.
 import type { ReactElement } from 'react';
 
 import type { SearchHighlightSegment, SearchHit } from '../../lib/search';
 
-/**
- * One option of the search listbox.
- *
- * Highlighting is rendered from pre-computed segments as React children — the
- * dialog never builds HTML strings, so no innerHTML and no escaping bugs.
- * Options are not tab stops: the combobox keeps DOM focus and points at the
- * active option with `aria-activedescendant` (feature-spec §5).
- */
 export interface SearchResultProps {
   hit: SearchHit;
   /** DOM id referenced by the combobox' aria-activedescendant. */

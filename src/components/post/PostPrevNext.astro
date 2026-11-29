@@ -1,12 +1,5 @@
 ---
-/**
- * Previous / next navigation (docs/design-language.md §10.2): two horizontal
- * thin sheets, each a mono direction label plus the post title.
- *
- * `prev` is the older post and `next` the newer one (see src/lib/blog.ts); at a
- * boundary the missing link simply renders nothing, so there are never dead
- * links. Hover feedback comes from the shared acrylic interaction engine.
- */
+// src/components/post/PostPrevNext.astro — previous/next article navigation.
 import MetaLabel from '../common/MetaLabel.astro';
 import { getPostUrl, type PostEntry } from '../../lib/blog';
 

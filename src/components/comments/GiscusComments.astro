@@ -1,13 +1,5 @@
 ---
-/**
- * giscus comment client (GitHub Discussions).
- *
- * All options are emitted as the official client's `data-*` attributes at build
- * time; the script itself is the provider's own client and is the only request
- * added by this component. The theme is the configured giscus theme (default
- * `preferred_color_scheme`); Yoru's theme toggle does not postMessage a new
- * theme, so choose a theme that matches the site default.
- */
+// src/components/comments/GiscusComments.astro — giscus comment client markup.
 import type { GiscusCommentsConfig } from '../../config/site.config';
 import { getGiscusAttributes } from '../../lib/comments';
 

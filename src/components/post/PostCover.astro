@@ -1,14 +1,5 @@
 ---
-/**
- * Article cover (docs/design-language.md §6.2.1).
- *
- * Full container width, 16/9 crop, 18px radius and a 1px inner highlight. The
- * article page never runs the list-card parallax/zoom effects: the image is a
- * static frame. Crop behaviour comes from `siteConfig.posts.cover` and a post
- * may override only the fit through `coverFit`; `coverAlt` falls back to the
- * post title. Without a cover the frame falls back to the token ambient
- * gradient instead of a broken image.
- */
+// src/components/post/PostCover.astro — article cover frame.
 interface Props {
   /** Cover path (public folder) or absolute URL; omit to render the placeholder. */
   src?: string;

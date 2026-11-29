@@ -1,11 +1,5 @@
 ---
-/**
- * JSON-LD structured data.
- *
- * Renders a single `application/ld+json` script. `<` is escaped as `\u003c` so a
- * string containing `</script>` cannot terminate the tag early; the result is
- * still valid JSON for search engines.
- */
+// src/components/seo/JsonLd.astro — JSON-LD structured data script.
 interface Props {
   data: Record<string, unknown> | Record<string, unknown>[];
 }

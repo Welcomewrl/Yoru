@@ -1,17 +1,5 @@
 ---
-/**
- * PageHead: the standard header of every page template and taxonomy detail
- * route (docs/design-language.md §10.2, §10.4).
- *
- * Composition, left-aligned on the page container — never a centred stack
- * (§10.5): mono kicker (with an optional registry glyph) → `--text-h1` title →
- * one-line lead → hairline filling the remaining width. The same rhythm as the
- * home page section headers, so a template page reads as part of the site and
- * not as a separate "landing page".
- *
- * The header owns the top offset: the navigation is fixed, so every non-hero
- * page starts at `--nav-height` + one section of breathing room.
- */
+// src/components/page/PageHead.astro — standard page header.
 import type { PageIcon } from '../../config/page-icons';
 
 interface Props {

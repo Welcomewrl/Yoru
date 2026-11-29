@@ -1,3 +1,4 @@
+// src/pages/rss.xml.ts — RSS feed endpoint.
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 

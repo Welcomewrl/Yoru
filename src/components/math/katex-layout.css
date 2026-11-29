@@ -1,11 +1,4 @@
-/**
- * KaTeX layout rules that ship only with the KaTeX engine.
- *
- * Imported by the `virtual:yoru-math-styles` module in astro.config.ts, which
- * resolves to an empty module when math is disabled or the engine is MathJax.
- * Keeping these rules here (instead of global.css) means a math-free build
- * never contains a single KaTeX string.
- */
+/* src/components/math/katex-layout.css — KaTeX layout rules shipped only with the KaTeX engine. */
 
 .prose .katex-display {
   padding-block: 0.25rem;

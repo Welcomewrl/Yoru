@@ -1,11 +1,4 @@
-/**
- * Build-time search index: `/search-index.json` (docs/feature-spec.md §5).
- *
- * Generated once per build from the published posts only, so the client never
- * queries the content collection and drafts can never leak into search. The
- * payload carries plain text (no HTML) and no body content: matching covers
- * title, tags, category, headings and description.
- */
+// src/pages/search-index.json.ts — build-time search index endpoint.
 import type { APIRoute } from 'astro';
 
 import { getAllPublishedPosts, getPostLang, getPostUrl } from '../lib/blog';

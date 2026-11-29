@@ -63,7 +63,7 @@ npm run dev
 ├── astro.config.ts          # Astro / MDX / sitemap / UnoCSS / 数学产物接线，全部读 siteConfig
 ├── uno.config.ts            # 设计 token → UnoCSS 工具类（颜色、圆角、字体、时长、快捷类）
 ├── src/
-│   ├── config/              # site.config.ts（唯一配置契约）+ page-icons.ts（图标注册表）
+│   ├── config/              # site.config.ts（唯一配置契约）+ theme.config.ts（基础颜色）+ page-icons.ts（图标注册表）
 │   ├── content.config.ts    # 文章 frontmatter schema
 │   ├── content/posts/       # 文章（Markdown / MDX）
 │   ├── content/pages/       # 页面文件夹（config.ts + content.md）
@@ -83,7 +83,7 @@ npm run dev
 
 ## 配置入口
 
-**所有可调参数都在 [`src/config/site.config.ts`](src/config/site.config.ts)**，文件本身按「常用 / 进阶」分区并带中文说明。常用的 15 项与进阶项逐条讲解见 [`docs/customization.md`](docs/customization.md)。
+**所有可调参数都在 [`src/config/site.config.ts`](src/config/site.config.ts)**；每个字段的含义、可选值与影响范围见 [`docs/customization.md`](docs/customization.md)。基础颜色另有 [`src/config/theme.config.ts`](src/config/theme.config.ts)（明暗背景下发为 CSS 变量）。
 
 | 我想改 | 字段 | 常用 / 进阶 |
 | :-- | :-- | :-- |

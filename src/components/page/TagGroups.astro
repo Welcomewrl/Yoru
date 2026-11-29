@@ -1,12 +1,5 @@
 ---
-/**
- * TagGroups: the grouped preview under the tag cloud
- * (docs/design-language.md §11.1).
- *
- * One row per tag — name, count, arrow, and the tag's first few article titles —
- * so a visitor can reach a real article without a second click. Rows are flat
- * and separated by hairlines, not cards: a long tag list must stay scannable.
- */
+// src/components/page/TagGroups.astro — grouped tag rows with post previews.
 import type { PostEntry, TagCount } from '../../lib/blog';
 import { getPostUrl } from '../../lib/blog';
 import { toTaxonomyPath } from '../../lib/taxonomy';

@@ -1,3 +1,4 @@
+// src/pages/robots.txt.ts — robots.txt endpoint.
 import siteConfig from '../config/site.config';
 
 /** robots.txt is emitted at build time; no runtime dependency is shipped. */

@@ -1,20 +1,10 @@
 ---
-/**
- * Generic page route: every folder in `src/content/pages/` becomes `/<slug>/`
- * (docs/feature-spec.md §8, docs/design-language.md §10.2).
- *
- * This route owns *page folders only*. It deliberately cannot shadow the real
- * routes: `src/lib/pages.ts` drops reserved slugs (`/page/*`, `/posts/*`,
- * `/tags/*`, `/categories/*`, `/404`, static endpoints) when it builds the route
- * table, so `/posts/<slug>/` still belongs to the article route and `/page/2/`
- * to the paginated feed.
- *
- * The page config supplies the title, description, template and optional hero;
- * the template component renders the layout and the Markdown body.
- */
+// src/pages/[...page].astro — page-folder route: /<slug>/ for each folder in src/content/pages/.
 import PageTemplate from '../components/page/PageTemplate.astro';
+import siteConfig from '../config/site.config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPageRoutes, renderPageContent, resolvePageConfig } from '../lib/pages';
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from '../lib/seo';
 
 export function getStaticPaths() {
   return getPageRoutes().map((route) => ({
@@ -38,8 +28,12 @@ if (!page) {
 }
 
 const intro = await renderPageContent(page.content);
+const jsonLd = [
+  buildWebPageJsonLd(page.title, page.description, `/${slug}/`, siteConfig.site.lang),
+  buildBreadcrumbJsonLd([{ name: siteConfig.site.title, url: '/' }, { name: page.title }]),
+];
 ---
 
-<BaseLayout title={page.title} description={page.description}>
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
   <PageTemplate page={page} intro={intro} />
 </BaseLayout>

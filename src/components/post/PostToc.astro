@@ -1,21 +1,5 @@
 ---
-/**
- * Article table of contents (docs/design-language.md §6.8, §10.2).
- *
- * One dataset, two placements:
- * - `.post-toc-rail`: sticky rail in the right gutter on wide screens;
- * - `.post-toc-disclosure`: a <details> fold above the body on narrow screens.
- * post.css swaps them at the wide breakpoint, so there is no duplicate DOM
- * state and no resize handler.
- *
- * Active tracking: an IntersectionObserver fires when headings cross the
- * reading line, then a geometry pass picks the last heading above
- * `--nav-height`. The active link gets `aria-current="location"`, which the
- * list stylesheet turns into the primary colour + 2px marker. Anchor scrolling
- * is native: global.css sets `scroll-behavior: smooth`, disables it under
- * prefers-reduced-motion, and chrome.css keeps `scroll-padding-top` so headings
- * clear the fixed navigation.
- */
+// src/components/post/PostToc.astro — article table of contents with scroll tracking.
 import MetaLabel from '../common/MetaLabel.astro';
 import type { TocLink } from '../../lib/toc';
 import TocList from './TocList.astro';
@@ -47,20 +31,19 @@ const { links } = Astro.props;
     heading: HTMLElement;
   }
 
-  /** Distance from the viewport top at which a heading counts as "current". */
+  /** 计算视口顶部的阅读线位置。下移至屏幕中上部，保证视觉切换的灵敏度。 */
   function readReadingLine(): number {
     const value = Number.parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue('--nav-height'),
     );
     const navHeight = Number.isFinite(value) ? value : 64;
-    return navHeight + 16;
+    // 阅读线 = 导航栏高度 + max(100px, 视口高度的 20%)
+    return navHeight + Math.max(100, window.innerHeight * 0.2);
   }
 
   function initToc(): void {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-    if (links.length === 0) {
-      return;
-    }
+    if (links.length === 0) return;
 
     const entries = links.map((link) => ({
       link,
@@ -69,24 +52,18 @@ const { links } = Astro.props;
 
     const targets: TocTarget[] = [];
     for (const { slug } of entries) {
-      if (targets.some((target) => target.slug === slug)) {
-        continue;
-      }
+      if (targets.some((target) => target.slug === slug)) continue;
       const heading = document.getElementById(slug);
       if (heading) {
         targets.push({ slug, heading });
       }
     }
-    if (targets.length === 0) {
-      return;
-    }
+    if (targets.length === 0) return;
 
     let activeSlug = '';
 
     function setActive(slug: string): void {
-      if (slug === activeSlug) {
-        return;
-      }
+      if (slug === activeSlug) return;
       activeSlug = slug;
       for (const { link, slug: linkSlug } of entries) {
         if (linkSlug === slug) {
@@ -100,9 +77,13 @@ const { links } = Astro.props;
     function update(): void {
       const readingLine = readReadingLine();
       let current = targets[0].slug;
+      
+      // 遍历找出最后一个位于阅读线上方的标题
       for (const target of targets) {
         if (target.heading.getBoundingClientRect().top <= readingLine) {
           current = target.slug;
+        } else {
+          break; // 由于标题是有序的，一旦遇到在阅读线下方的，即可停止遍历
         }
       }
       setActive(current);
@@ -110,21 +91,21 @@ const { links } = Astro.props;
 
     let frame = 0;
     function schedule(): void {
-      if (frame !== 0) {
-        return;
-      }
+      if (frame !== 0) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         update();
       });
     }
 
-    // The observer only decides *when* to re-evaluate; the geometry pass above
-    // stays authoritative, so fast scrolling and tall sections cannot desync.
+    // 核心修复：构建一个覆盖大半个屏幕的观察带。
+    // 顶部扣除阅读线，底部扣除 40% 视口高度。
+    // 只要标题进入或离开这个带，都会精准触发更新。
     const observer = new IntersectionObserver(schedule, {
-      rootMargin: `-${readReadingLine()}px 0px -55% 0px`,
+      rootMargin: `-${readReadingLine()}px 0px -40% 0px`,
       threshold: 0,
     });
+    
     for (const target of targets) {
       observer.observe(target.heading);
     }

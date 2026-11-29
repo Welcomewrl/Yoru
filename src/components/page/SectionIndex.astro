@@ -1,14 +1,5 @@
 ---
-/**
- * SectionIndex: the anchor strip of a long grouping
- * (docs/feature-spec.md §9, design-language.md §10.2).
- *
- * Renders one link per group heading. Targets are ≥44px in both axes, the strip
- * scrolls horizontally on small screens without widening the page, and the jump
- * respects the base `scroll-padding-top` (navbar height) declared in chrome.css.
- *
- * Stateless and data-free: the caller passes keys, ids and counts.
- */
+// src/components/page/SectionIndex.astro — anchor strip for a long grouping.
 interface IndexEntry {
   /** Visible label of the entry (`2025年`, `A`, `工`, `#`). */
   key: string;

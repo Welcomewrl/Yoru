@@ -1,10 +1,5 @@
 ---
-/**
- * Translated post page: `/<lang>/posts/<slug>/` for every non-default language.
- *
- * Shares the same renderer and article components as the default route; the
- * language switch and hreflang alternates come from src/lib/blog.ts helpers.
- */
+// src/pages/[lang]/posts/[slug].astro — translated article page.
 import Comments from '../../../components/comments/Comments.astro';
 import '../../../components/post/post.css';
 // KaTeX styles and fonts arrive through a build-time virtual module (empty
@@ -27,6 +22,7 @@ import {
   type PostEntry,
 } from '../../../lib/blog';
 import { MARKDOWN_PIPELINE, renderPost } from '../../../lib/renderer';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '../../../lib/seo';
 import { getTocLinks } from '../../../lib/toc';
 
 export async function getStaticPaths() {
@@ -55,6 +51,16 @@ const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
 const neighbours = siteConfig.posts.showPrevNext
   ? await getPrevNext(post)
   : { prev: null, next: null };
+const postsLabel = siteConfig.nav.items.find((item) => item.href === '/posts')?.label ?? 'Posts';
+
+const jsonLd = [
+  buildArticleJsonLd(summary, language),
+  buildBreadcrumbJsonLd([
+    { name: siteConfig.site.title, url: '/' },
+    { name: postsLabel, url: `/${language}/` },
+    { name: summary.title },
+  ]),
+];
 
 const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine : 'none';
 ---
@@ -65,6 +71,7 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
   ogType="article"
   lang={language}
   alternates={alternates.length > 1 ? alternates : undefined}
+  jsonLd={jsonLd}
 >
   <article
     class="page-container post-page"

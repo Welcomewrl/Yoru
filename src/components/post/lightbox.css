@@ -1,28 +1,11 @@
-/**
- * Lightbox styles (docs/feature-spec.md §2 "灯箱",
- * docs/design-language.md §12 "灯箱打开/关闭" + "正文图片加载").
- *
- * The overlay is a native `<dialog>` opened with `showModal()`, so the top
- * layer, the backdrop and the focus containment are browser behaviour; this
- * file only provides the look. Nothing here is a sheet: the article body is L1
- * (flat) and the lightbox is a full-viewport media surface, so it uses a scrim
- * plus a single hairline around the image instead of acrylic material.
- *
- * Timing: §12 asks for 220ms in / 180ms out. Durations come from the motion
- * scale tokens (the nearest steps, --motion-4 / --motion-3) instead of raw
- * milliseconds, so `prefers-reduced-motion` collapses them with everything
- * else. `src/scripts/lightbox.ts` reads the computed duration to decide when
- * to actually close the dialog, which keeps the JS in sync with the tokens.
- */
+/* src/components/post/lightbox.css — lightbox overlay, figure and close button styles. */
 
 :root {
   --lightbox-motion-open: var(--motion-4);
   --lightbox-motion-close: var(--motion-3);
 }
 
-/* ------------------------------------------------------------------ */
-/* Dialog shell                                                       */
-/* ------------------------------------------------------------------ */
+/* Dialog shell */
 
 .lightbox {
   margin: 0;
@@ -62,9 +45,7 @@
   animation: yoru-lightbox-backdrop-out var(--lightbox-motion-close) var(--ease-out) both;
 }
 
-/* ------------------------------------------------------------------ */
-/* Figure, caption, close                                             */
-/* ------------------------------------------------------------------ */
+/* Figure, caption, close */
 
 .lightbox-figure {
   display: grid;
@@ -130,9 +111,7 @@
   background-color: var(--color-surface);
 }
 
-/* ------------------------------------------------------------------ */
-/* Keyframes                                                          */
-/* ------------------------------------------------------------------ */
+/* Keyframes */
 
 @keyframes yoru-lightbox-in {
   from {

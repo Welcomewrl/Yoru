@@ -1,21 +1,10 @@
+// src/components/nav/NavMenuRows.tsx — rows of a navigation dropdown panel.
 import type { ReactElement } from 'react';
 
 import type { MorePanelNode, NavMenuItem } from '../../lib/nav';
 
 import { ChevronIcon, ExternalIcon } from './icons';
 
-/**
- * NavMenuRows: the rows of a dropdown panel.
- *
- * Shared by both navbar dropdown variants: `custom` panels pass flat link
- * nodes, `more` panels pass link nodes plus collapsible group nodes
- * (feature-spec §13). The component is presentational — the panel owns the open
- * state, the focus-order refs and the keyboard model — so every row reports its
- * focus index back through `registerRow`.
- *
- * Magnet layering (§13.4): rows are atomic controls at depth 2 and only respond
- * with colour and edge light; labels never transform on their own.
- */
 export interface NavMenuRowsProps {
   nodes: MorePanelNode[];
   /** Store the focusable element of a row by its DOM focus index. */

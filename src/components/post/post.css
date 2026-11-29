@@ -1,12 +1,4 @@
-/**
- * Article page composition (docs/design-language.md §6.8, §10.2).
- *
- * Structural layout only — every colour, radius, duration and material comes
- * from tokens elsewhere. The reading column is exactly --prose-max-width and
- * visually centered; from the wide breakpoint up the TOC moves into the right
- * gutter as a sticky rail, below it the same list folds into the body flow as
- * a <details> (see PostToc.astro). There is no sidebar on the article page.
- */
+/* src/components/post/post.css — article page composition. */
 
 /* The navigation is fixed and 64px tall (chrome.css owns --nav-height); the
  * article clears it with the shared token instead of a hand-written offset. */

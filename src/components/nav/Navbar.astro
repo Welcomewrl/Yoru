@@ -1,30 +1,5 @@
 ---
-/**
- * Navbar: configuration-driven top navigation (docs/design-language.md §6.1, §12;
- * feature-spec §8).
- *
- * - Entries start from `siteConfig.nav.items`; pages that declare `nav` in their
- *   folder config are appended in the order `getPageNavItems()` returns. An
- *   explicit configuration entry always wins: a page whose path equals an
- *   existing href is skipped, so the same target never renders twice.
- * - `partitionNavItems` then decides which entries stay inline and which move
- *   into the "more" dropdown — the overflow logic is shared by both sources.
- * - A top-level item with children renders as a custom dropdown island, the
- *   overflow renders as a second, independent "more" dropdown island.
- * - Two visual states, switched by the script at the bottom:
- *   `overlay` — on a page with a hero, the bar is an absolutely positioned,
- *   full-width transparent strip at the top of the document and scrolls away
- *   with the hero; `floating` — a fixed, centred, translucent sheet that slides
- *   in from above once the hero has left the viewport (and slides back out when
- *   it returns). Pages without a hero start directly in `floating`.
- * - `heroOverlay` is passed by BaseLayout for pages that render a full-bleed
- *   hero; without it the script detects `[data-hero]` itself so the first paint
- *   never flashes the wrong state.
- * - Below 768px the inline links are replaced by the drawer island.
- *
- * All classes live in src/components/common/chrome.css, because Astro scoped
- * styles cannot reach markup rendered by the hydrated islands.
- */
+// src/components/nav/Navbar.astro — configuration-driven top navigation.
 import siteConfig, { type NavItem } from '../../config/site.config';
 import {
   mergeNavItems,
@@ -120,62 +95,53 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
 </header>
 
 <script>
-  /**
-   * Navbar state machine (design-language §12):
-   * - `overlay` while a hero is on screen (absolute strip, transparent),
-   * - `floating` once the hero has left the viewport (fixed sheet slides in),
-   * - `hiding` plays the magnetic exit before returning to `overlay`.
-   *
-   * The timeout mirrors the 220ms exit animation in chrome.css.
-   */
   const HIDE_DURATION = 220;
 
-  const header = document.querySelector<HTMLElement>('[data-navbar]');
+  // 遍历页面上所有的 Navbar 实例，分别初始化
+  const headers = document.querySelectorAll<HTMLElement>('[data-navbar]');
   const hero = document.querySelector<HTMLElement>('[data-hero]');
 
-  if (header) {
+  headers.forEach((header) => {
     if (!hero) {
       header.dataset.navState = 'floating';
-    } else {
-      let frame = 0;
-      let hideTimer = 0;
-
-      const sync = (): void => {
-        frame = 0;
-        const heroOnScreen = hero.getBoundingClientRect().bottom > 0;
-        const state = header.dataset.navState;
-
-        if (heroOnScreen) {
-          // Only a floating bar needs to start the exit. Clearing the timer while
-          // `hiding` would cancel the pending switch to `overlay` on every scroll
-          // event and leave the nav invisible once the hero scrolls back in.
-          if (state === 'floating') {
-            window.clearTimeout(hideTimer);
-            header.dataset.navState = 'hiding';
-            hideTimer = window.setTimeout(() => {
-              if (header.dataset.navState === 'hiding') {
-                header.dataset.navState = 'overlay';
-              }
-            }, HIDE_DURATION);
-          }
-          return;
-        }
-
-        window.clearTimeout(hideTimer);
-        if (state !== 'floating') {
-          header.dataset.navState = 'floating';
-        }
-      };
-
-      const schedule = (): void => {
-        if (frame === 0) {
-          frame = window.requestAnimationFrame(sync);
-        }
-      };
-
-      sync();
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
+      return;
     }
-  }
+
+    let frame = 0;
+    let hideTimer = 0;
+
+    const sync = (): void => {
+      frame = 0;
+      const heroOnScreen = hero.getBoundingClientRect().bottom > 0;
+      const state = header.dataset.navState;
+
+      if (heroOnScreen) {
+        if (state === 'floating') {
+          window.clearTimeout(hideTimer);
+          header.dataset.navState = 'hiding';
+          hideTimer = window.setTimeout(() => {
+            if (header.dataset.navState === 'hiding') {
+              header.dataset.navState = 'overlay';
+            }
+          }, HIDE_DURATION);
+        }
+        return;
+      }
+
+      window.clearTimeout(hideTimer);
+      if (state !== 'floating') {
+        header.dataset.navState = 'floating';
+      }
+    };
+
+    const schedule = (): void => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(sync);
+      }
+    };
+
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+  });
 </script>

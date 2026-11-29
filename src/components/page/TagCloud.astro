@@ -1,12 +1,5 @@
 ---
-/**
- * TagCloud: the three-tier tag cloud (docs/design-language.md §11.1).
- *
- * A tag's tier comes from how many posts carry it, relative to the most used
- * tag: size, padding and text colour all follow, and every value is a token —
- * no per-tag inline colours. Capsules only brighten on hover; they never scale
- * (§6.4 keeps capsules flat).
- */
+// src/components/page/TagCloud.astro — three-tier tag cloud.
 import type { TagCount } from '../../lib/blog';
 import { toTaxonomyPath } from '../../lib/taxonomy';
 

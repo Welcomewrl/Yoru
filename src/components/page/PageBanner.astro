@@ -1,19 +1,5 @@
 ---
-/**
- * PageBanner: the compact page hero (docs/design-language.md §10.2, §6.7).
- *
- * Same media and readability stack as the home hero — the media element comes
- * from the shared HeroMedia component, and the ambient veil, the bottom scrim
- * and the vignette use the same tokens with the same strengths from
- * `hero.overlay` — but everything is quieter: 42vh instead of the full
- * viewport, no scroll hint, no CTA, no parallax, no autoplaying video.
- *
- * The copy is anchored bottom-left, so the media subject stays visible and the
- * photo is never turned into a grey plate.
- *
- * The navigation keeps its floating sheet state on these pages: a 42vh banner is
- * not a full-bleed first screen, so the bar does not switch to the media palette.
- */
+// src/components/page/PageBanner.astro — compact page hero banner.
 import type { PageIcon } from '../../config/page-icons';
 import type { ResolvedPageHero } from '../../lib/pages';
 import HeroMedia from '../hero/HeroMedia.astro';

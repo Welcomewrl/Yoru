@@ -1,11 +1,4 @@
-/**
- * Search chrome styles (docs/design-language.md §12, feature-spec §5).
- *
- * The dialog is rendered through a portal on <body>, so these classes are
- * global by necessity and `search-` prefixed. Every value is a token from
- * src/styles/tokens.css: the sheet material comes from the acrylic primitives,
- * the geometry and timings from the design tokens.
- */
+/* src/components/search/search.css — search dialog styles. */
 
 /* Duration for the dialog's enter/exit (§12: 220ms in, 160ms out). */
 :root {
@@ -13,9 +6,7 @@
   --search-motion-close: var(--motion-2, 160ms);
 }
 
-/* ------------------------------------------------------------------ */
-/* Navbar trigger                                                     */
-/* ------------------------------------------------------------------ */
+/* Navbar trigger */
 
 .search {
   display: inline-flex;
@@ -51,9 +42,7 @@
   height: 1.125rem;
 }
 
-/* ------------------------------------------------------------------ */
-/* Overlay + dialog shell                                             */
-/* ------------------------------------------------------------------ */
+/* Overlay + dialog shell */
 
 .search-scrim {
   position: fixed;
@@ -115,9 +104,7 @@
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Field                                                              */
-/* ------------------------------------------------------------------ */
+/* Field */
 
 .search-field {
   display: flex;
@@ -176,9 +163,7 @@
   color: var(--color-text);
 }
 
-/* ------------------------------------------------------------------ */
-/* Body, messages and results                                         */
-/* ------------------------------------------------------------------ */
+/* Body, messages and results */
 
 .search-body {
   overflow-y: auto;
@@ -294,9 +279,7 @@
   white-space: nowrap;
 }
 
-/* ------------------------------------------------------------------ */
-/* Appearance animations                                              */
-/* ------------------------------------------------------------------ */
+/* Appearance animations */
 
 @keyframes search-scrim-in {
   from {

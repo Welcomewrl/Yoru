@@ -1,15 +1,4 @@
-/**
- * View model for the archive template (docs/design-language.md §11.1).
- *
- * `getArchiveGroups()` in src/lib/blog.ts groups posts by year; an archive needs
- * one more level (months) plus the row shape (day + title + machine-readable
- * date). That derivation lives here — pure, typed, no JSX — so the template and
- * the year section stay presentational and small.
- *
- * Months come from the UTC date on purpose: post dates are authored as
- * `YYYY-MM-DD`, so reading them in the build machine's timezone could shift a
- * post into the previous month.
- */
+// src/components/page/archive-tree.ts — archive view model: years → months → rows.
 import { getPostUrl, type ArchiveGroup, type PostEntry } from '../../lib/blog';
 import { parseISODate, toISODateString } from '../../lib/date';
 

@@ -1,10 +1,5 @@
 ---
-/**
- * footer injections (siteConfig.injections position "footer").
- * BaseLayout passes this through <Footer>'s `footer-extra` slot, so the
- * fragments land inside the <footer> element; it emits nothing when no entry
- * targets it.
- */
+// src/components/injections/FooterInjections.astro — footer injections slot.
 import { getInjectionHtml } from '../../lib/injections';
 
 const html = getInjectionHtml('footer');

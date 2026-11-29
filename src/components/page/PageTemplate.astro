@@ -1,14 +1,5 @@
 ---
-/**
- * PageTemplate: the rendering half of the template registry
- * (src/lib/pages.ts owns the metadata half: ids, titles, kickers).
- *
- * A page folder names its template (`template: 'archive'`), `[...page].astro`
- * resolves the config and this component picks the layout. Keeping the switch
- * in an `.astro` file is deliberate: the template components are Astro
- * components, and only an Astro module can import them without dragging the
- * compiler into a plain `.ts` lib.
- */
+// src/components/page/PageTemplate.astro — page template switch.
 import type { ResolvedPageConfig } from '../../lib/pages';
 import AboutTemplate from './AboutTemplate.astro';
 import ArchiveTemplate from './ArchiveTemplate.astro';

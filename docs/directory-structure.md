@@ -29,6 +29,7 @@ src/
 ├── config/                          # 配置层（用户常改）
 │   ├── site.config.ts               # ★ 唯一配置契约：站点/主题/导航/首屏/布局/文章/
 │   │                                #   渲染器/数学/评论/注入/页脚/页面图标/SEO/多语言
+│   ├── theme.config.ts              # 基础颜色（明暗背景、薄片底色与描边），由 BaseLayout 注入 CSS 变量
 │   └── page-icons.ts                # 页面模板图标注册表：图标名 → lucide 组件（底层）
 ├── content.config.ts                # 文章集合的 zod schema（frontmatter 唯一真相，常读）
 ├── content/                         # 内容层（用户常改）

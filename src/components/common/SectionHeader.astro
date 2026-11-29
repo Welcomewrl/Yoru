@@ -1,12 +1,5 @@
 ---
-/**
- * SectionHeader: shared section heading for the home page and page templates
- * (docs/design-language.md §10.2).
- *
- * Layout: `[01]` mono index → title (--text-h2) → hairline filling the gap →
- * optional mono link with an arrow on the right. Stateless and data-free: the
- * caller passes every string, so any page can reuse it.
- */
+// src/components/common/SectionHeader.astro — section heading with index, hairline and optional link.
 import MetaLabel from './MetaLabel.astro';
 
 interface Props {

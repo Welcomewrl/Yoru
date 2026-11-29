@@ -1,18 +1,5 @@
 ---
-/**
- * TagsTemplate (`template: 'tags'`): the tag index
- * (docs/design-language.md §11.1; feature-spec §9).
- *
- * The page wires four pieces together: the header, the three-tier TagCloud, the
- * initial-letter index strip and the grouped tag rows. The grouping happens
- * here — once, from `group-index.ts` — so neither child has to fetch content
- * again, and every group heading carries an id the strip can jump to.
- *
- * Every link is built with `toTaxonomyPath()`, the same helper the post header
- * uses, and every tag in this list comes from `getAllTags()`, which counts
- * published posts only: an empty tag can neither appear here nor generate a
- * detail route.
- */
+// src/components/page/TagsTemplate.astro — tag index template.
 import { getAllTags, getPublishedPosts, type PostEntry } from '../../lib/blog';
 import type { ResolvedPageConfig } from '../../lib/pages';
 import SectionHeader from '../common/SectionHeader.astro';

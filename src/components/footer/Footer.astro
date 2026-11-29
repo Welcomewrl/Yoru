@@ -1,19 +1,5 @@
 ---
-/**
- * Footer: L1 flat page footer (docs/design-language.md §6.10, §10.2).
- *
- * No blur, no sheet: a hairline separates it from the content plane. Two
- * columns — brand + tagline on the left, two link columns (site pages / meta)
- * on the right — and a mono bottom row with the copyright and BackToTop.
- *
- * Every string comes from the configuration: `site.title`, `footer.text` (with
- * `site.subtitle` as fallback), `site.author.name`, `footer.since`,
- * `footer.showCopyright`, `nav.items` and `footer.links`. The two column
- * headings are structural labels of this component, not site copy.
- *
- * `.theme-surface` (from src/components/common/chrome.css, loaded by the
- * navbar) makes the footer take part in the 200ms theme crossfade.
- */
+// src/components/footer/Footer.astro — flat page footer with link columns and back-to-top.
 import siteConfig from '../../config/site.config';
 import { isExternalHref } from '../../lib/nav';
 import BackToTop from '../common/BackToTop.astro';

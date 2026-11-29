@@ -1,14 +1,4 @@
-/**
- * Initial-letter grouping for the taxonomy overview pages
- * (docs/feature-spec.md §9: 总览分组锚点).
- *
- * A group key is the first meaningful character of the name: an upper-cased
- * latin letter, the first CJK/kana/hangul character, or `#` when the name is
- * empty, numeric or starts with punctuation. Groups are ordered A–Z first and
- * `#` last so the index strip stays predictable in both languages.
- *
- * Pure and typed: the templates only render what this module returns.
- */
+// src/components/page/group-index.ts — initial-letter grouping for taxonomy overviews.
 import siteConfig from '../../config/site.config';
 
 /** Fallback bucket for names without a letter initial. */

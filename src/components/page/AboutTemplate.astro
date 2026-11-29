@@ -1,16 +1,5 @@
 ---
-/**
- * AboutTemplate (`template: 'about'`): the generic prose page
- * (docs/design-language.md §10.2).
- *
- * It is also the fallback template for a page folder that does not name one,
- * which is what makes "drop a folder with content.md into
- * src/content/pages/" a complete custom page: header → identity sheet →
- * the Markdown body rendered through the shared pipeline.
- *
- * The identity sheet reuses `siteConfig.site.author`, so the about page can
- * never disagree with the home sidebar about who runs the site.
- */
+// src/components/page/AboutTemplate.astro — about page template.
 import siteConfig from '../../config/site.config';
 import { isExternalHref } from '../../lib/nav';
 import type { ResolvedPageConfig } from '../../lib/pages';

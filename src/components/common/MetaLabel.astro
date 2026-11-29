@@ -1,12 +1,5 @@
 ---
-/**
- * MetaLabel: the single mono metadata label used for dates, categories,
- * counters and section numbers (docs/design-language.md §10.1).
- *
- * Uppercase tracking only applies to Latin text: CJK labels keep their own
- * casing and punctuation instead of being styled as all-caps English.
- * Colour is inherited, so callers decide between text / text-soft / text-muted.
- */
+// src/components/common/MetaLabel.astro — mono metadata label for dates, categories and counters.
 interface Props {
   text: string;
   /** `time` renders a <time> element (dates). */

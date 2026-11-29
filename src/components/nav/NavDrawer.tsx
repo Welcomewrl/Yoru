@@ -1,3 +1,4 @@
+// src/components/nav/NavDrawer.tsx — mobile navigation drawer island.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
@@ -7,20 +8,6 @@ import ThemeToggle from '../theme/ThemeToggle';
 
 import { ChevronIcon, CloseIcon, ExternalIcon, MenuIcon, SearchIcon } from './icons';
 
-/**
- * NavDrawer: mobile navigation drawer (client:idle island).
- *
- * Renders its own hamburger trigger so the open state, the focus trap and the
- * scroll lock live in one place (docs/design-language.md §6.6):
- * - L3 sheet sliding in from the right, scrim `color-mix(bg 46%)`;
- * - body scroll lock while open, Escape closes, focus is trapped inside the
- *   panel and returned to the hamburger on close;
- * - entries with children expand on click/tap (parents keep their own link);
- * - the theme toggle is part of the drawer, not a separate island.
- *
- * The drawer is covered by CSS above 768px; a resize listener closes it so the
- * scroll lock can never outlive the breakpoint.
- */
 export interface NavDrawerProps {
   /** Every top-level entry: inline items plus the overflow items, in order. */
   items: NavEntry[];

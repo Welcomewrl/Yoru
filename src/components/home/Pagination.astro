@@ -1,12 +1,5 @@
 ---
-/**
- * Pagination: 44×44 sheet squares for the home feed (docs/design-language.md §6.5).
- *
- * Page 1 lives at "/" so its URL is never duplicated as "/page/1/"; page N is
- * "/page/N/". At the boundaries the arrow is rendered as an inert span instead
- * of a link, so the component can never emit a link to a page that does not
- * exist. Long lists show a window around the current page.
- */
+// src/components/home/Pagination.astro — paged feed navigation.
 interface Props {
   page: number;
   totalPages: number;

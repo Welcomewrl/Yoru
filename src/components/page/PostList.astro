@@ -1,12 +1,5 @@
 ---
-/**
- * PostList: one titled section of article cards (§10.2, §11.1).
- *
- * The single listing block reused by the list template and by the taxonomy
- * detail routes, so `/categories/设计/` and `/posts/` can never drift apart:
- * both get the shared SectionHeader (mono index → title → hairline → optional
- * "back" link) and the shared PostFeed/PostCard pair.
- */
+// src/components/page/PostList.astro — titled section of post cards.
 import type { PostEntry } from '../../lib/blog';
 import SectionHeader from '../common/SectionHeader.astro';
 import PostFeed from '../home/PostFeed.astro';
