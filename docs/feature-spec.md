@@ -20,6 +20,8 @@
 | 可发现性（sitemap/RSS/robots/JSON-LD） | ✅（t14；文章 Article/Breadcrumb、模板 WebPage/Breadcrumb） |
 | 搜索 | ✅（t13） |
 | 多语言 | ✅（t16 文章级可选） |
+| 全局音乐播放器 | ✅（APlayer / MetingJS，按需加载） |
+| 文章内嵌媒体与脚本 | ✅（video/audio 主题化控件、iframe、内联 script） |
 
 ---
 
@@ -172,6 +174,15 @@
 
 - npm 内联只支持**无模块语法的 UMD/IIFE/纯 CSS 单文件**；检测到 `import`/`export`/`require(` 时构建报错并指出文件。
 - 不注入 nonce；严格 CSP 站点需自行放行或改用 external 注入，文档注明。
+
+**播放器 / 内嵌媒体**
+
+- 全局播放器由 `player.enabled` 控制；关闭时 DOM 中不出现 `[data-yoru-player]`，播放器库不加载。
+- `player.audio[].url` 支持 `/public` 相对路径与外部 HTTP(S)；`provider: 'meting'` 时使用 `meting` 段，`audio` 被忽略。
+- APlayer 皮肤全部走 token（薄片背景、发丝描边、主色进度条、列表高亮）；`listFolded` 默认折叠，`position` 支持左右下角。
+- 正文 `video`/`audio` 由 `src/scripts/prose-media.ts` 接管 `controls`，输出主题化播放条（播放、进度、时间、音量、视频全屏）；原生控件不再出现。
+- 正文原始 HTML（`video`/`audio`/`iframe`）与内联 `<script>` 原样输出并执行；仅对可信内容开放，`iframe` 内部样式不受主题控制。
+- 加载进度条只在首屏出现，`DOMContentLoaded` 或 1.5s 后移除；`prefers-reduced-motion` 下隐藏。
 
 **SEO / 产物**
 

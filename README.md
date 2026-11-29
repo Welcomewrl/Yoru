@@ -29,6 +29,9 @@ Yoru 是一个配置驱动的 Astro 博客主题：悬浮亚克力薄片（局�
 - **SEO 基础设施**：canonical / Open Graph / Twitter 卡片、`sitemap-index.xml`、`rss.xml`、`robots.txt` 与 `WebSite` JSON-LD；三者的开关都在 `seo` 配置里。
 - **文章级多语言（可选）**：`siteConfig.i18n.languages` 声明语言列表（第一项是默认语言），译文放在 `src/content/posts/<code>/`，自动生成 `/<code>/posts/<slug>/`、语言切换器与 `hreflang`；只有一种语言时整项功能关闭，列表/归档只列默认语言。
 - **类型化 UI 字典**：`src/i18n` 提供 zh-CN（`as const` 规范形状）与 en 两套文案，`t(key, params?)` 支持 `{name}` 插值；en 缺 key 会编译失败。
+- **全局音乐播放器（可选）**：`player` 支持 APlayer 曲目列表与 MetingJS 歌单；音频地址可用 `/public` 相对路径或外部 HTTP(S)，皮肤走主题 token；库文件按需加载，关闭时不渲染。
+- **文章内嵌媒体与脚本**：Markdown 正文可直接写 `<video>` / `<audio>` / `<iframe>` 与内联 `<script>`；视频与音频的 `controls` 由主题接管为主题化播放条（播放、进度、时间、音量、全屏）。
+- **加载与导航优化**：首屏进度条、`prefetch`（悬停预取）、播放器与数学样式按需加载、`prefers-reduced-motion` 降级。
 - **无障碍与降级**：跳过链接、`header`/`nav`/`main`/`footer` 地标、`:focus-visible` 焦点环、≥44px 触控目标、`prefers-reduced-motion` 与 `prefers-reduced-transparency` 的完整降级。
 - **其他**：404 页面、`/page/2` 起的首页分页（`posts.perPage`）、文章上一篇/下一篇、返回顶部按钮。
 

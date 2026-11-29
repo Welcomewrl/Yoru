@@ -66,6 +66,9 @@ src/
 │   │   ├── search-index-client.ts   #   索引懒加载与缓存
 │   │   ├── search-events.ts         #   抽屉 → 对话框的打开事件
 │   │   └── search.css               #   搜索薄片样式
+│   ├── player/                      # 全局音乐播放器（底层）
+│   │   ├── MusicPlayer.astro        #   APlayer / MetingJS 挂载与按需加载
+│   │   └── player.css               #   播放器皮肤（token 配色）
 │   ├── theme/ThemeToggle.tsx        # 明暗切换岛（读 data-theme，写 localStorage）
 │   ├── hero/                        # 首屏（底层）
 │   │   ├── Hero.astro               #   首屏结构：媒体 + 三层可读性 + 文案 + 滚动提示
@@ -152,9 +155,11 @@ src/
 │   └── types.ts                     # DeepDictionary / DictionaryKey 等类型工具
 ├── scripts/
 │   ├── acrylic.ts                   # 材质与磁力引擎（指针、按压、will-change 生命周期）
+│   ├── prose-media.ts               # 正文 video/audio 的主题化播放条
 │   └── reveal.ts                    # 滚动显现与首屏入场编排
 └── styles/
     ├── tokens.css                   # ★ 设计 token 单一来源（明暗两套 + 无障碍降级）
+    ├── prose-media.css              # 正文媒体播放条样式（token 配色）
     └── global.css                   # 基础层：排版、跳过链接、焦点环、prose、视图过渡
 ```
 

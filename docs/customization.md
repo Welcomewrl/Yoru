@@ -12,7 +12,7 @@
 章节目录：
 
 - [一、常用定制](#一常用定制)：15 项，覆盖 90% 的需求
-- [二、进阶定制](#二进阶定制)：设计 token、主题、导航、布局、数学、SEO、多语言、无障碍、注入、模板图标与故障排查
+- [二、进阶定制](#二进阶定制)：设计 token、主题、导航、布局、数学、SEO、多语言、无障碍、注入、模板图标、音乐播放器与内嵌媒体、故障排查
 
 ---
 
@@ -735,7 +735,81 @@ pages: {
 Select-String -Path dist\about\index.html -Pattern 'page-head-icon'
 ```
 
-### K. 故障排查
+### K. 全局音乐播放器与文章内嵌媒体
+
+**改哪个文件**：`src/config/site.config.ts` 的 `player` 段。
+
+**字段**：
+
+```ts
+player: {
+  enabled: true,                 // 关闭时不渲染容器、不加载播放器库
+  provider: 'aplayer',           // 'aplayer' 用 audio 列表；'meting' 用 Meting API
+  position: 'bottom-left',       // 固定面板角落：bottom-left / bottom-right
+  mini: false,                   // true = 只显示封面小条
+  volume: 0.7,
+  theme: '#5b74e8',              // 进度条与列表高亮色
+  storageKey: 'yoru-player',     // 音量与列表状态写入 localStorage 的键
+  audio: [
+    {
+      name: '本地音频',
+      artist: 'Yoru',
+      url: '/media/demo-audio.wav',          // /public 相对路径
+      cover: '/images/posts/liquid-glass-math.svg',
+    },
+    {
+      name: '外链音频',
+      artist: 'Yoru',
+      url: 'https://example.com/track.mp3',  // 外部 HTTP(S)
+    },
+  ],
+}
+```
+
+`provider: 'meting'` 时改用 `meting` 段（忽略 `audio`）：
+
+```ts
+player: {
+  enabled: true,
+  provider: 'meting',
+  meting: {
+    server: 'netease',   // netease / tencent / kugou / xiami / baidu
+    type: 'playlist',    // playlist / song / album / search / artist
+    id: '12345678',
+    // api: 'https://your-meting-api.example.com/api', // 自建 Meting API 时填写
+    auto: '',
+  },
+  // 其余字段同上
+}
+```
+
+**影响范围**：`BaseLayout` 在 `<body>` 末尾挂载固定面板；APlayer 与 MetingJS 只在 `enabled: true` 时运行时按需加载（`aplayer` / `meting` 依赖），皮肤走 `src/components/player/player.css` 的 token 配色（薄片背景、发丝描边、主色进度条、列表高亮）。音频地址支持 `/public` 相对路径与外部 HTTP(S)。MetingJS 需要可用的 Meting API；默认公共 API 可被限流。
+
+**文章内嵌媒体**：Markdown 正文允许原始 HTML 与内联脚本，直接写即可：
+
+```md
+<video controls src="/media/demo-video.mp4"></video>
+
+<audio controls src="https://example.com/track.mp3"></audio>
+
+<iframe src="https://www.youtube.com/embed/ID" title="视频" loading="lazy"></iframe>
+
+<script>/* 外部播放器初始化 */</script>
+```
+
+`video` / `audio` 的 `controls` 会由 `src/scripts/prose-media.ts` 接管，替换为与主题一致的播放条（播放/进度/时间/音量/全屏，样式见 `src/styles/prose-media.css`）；`iframe` 内部样式由第三方页面决定。内联 `<script>` 原样输出并执行，仅对可信内容开放，不要贴入未经审核的第三方脚本。
+
+**验证方式**：
+
+```powershell
+$env:ASTRO_TELEMETRY_DISABLED='1'; npm run build
+Select-String -Path dist\index.html -Pattern 'data-yoru-player'
+Select-String -Path dist\posts\embed-media\index.html -Pattern 'prose-media','<video','<audio','<iframe'
+```
+
+关闭 `player.enabled` 后重新构建，`dist/index.html` 不应出现 `data-yoru-player` 容器。
+
+### L. 故障排查
 
 | 症状 | 原因 | 处理 |
 | :-- | :-- | :-- |
@@ -760,6 +834,7 @@ Select-String -Path dist\about\index.html -Pattern 'page-head-icon'
 | `markdown` | 渲染器（astro / mdx） | 常用 15 |
 | `footer` | 页脚文案、链接与版权 | 常用 8 |
 | `comments` | 评论 provider 与参数 | 常用 14 |
+| `player` | 全局音乐播放器（APlayer / MetingJS） | 进阶 K |
 | `theme` | 品牌色、明暗默认值、标题栏薄片 | 进阶 A/B |
 | `nav` | 导航项、下拉、外溢「更多」 | 进阶 C |
 | `layout` | 内容宽度与作者侧栏 | 进阶 D |
@@ -769,3 +844,4 @@ Select-String -Path dist\about\index.html -Pattern 'page-head-icon'
 | `pages` | 页面模板图标 | 进阶 J |
 | `seo` | sitemap / RSS / robots 产物 | 进阶 F |
 | `i18n` | 文章级多语言语言列表 | 进阶 G |
+
