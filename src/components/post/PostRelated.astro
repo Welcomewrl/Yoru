@@ -22,7 +22,7 @@ const { posts } = Astro.props;
           const summary = toPostSummary(entry);
           return (
             <li>
-              <a class="post-related-link acrylic acrylic--interactive" data-acrylic href={summary.url}>
+              <a class="post-related-link acrylic acrylic--interactive" data-acrylic data-magnet="card" href={summary.url}>
                 <span class="post-related-main">
                   <span class="post-related-name">{summary.title}</span>
                   <span class="post-related-meta">
