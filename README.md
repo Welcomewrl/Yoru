@@ -1,8 +1,19 @@
 # Yoru
 
+<p>
+  <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
+  <a href="https://unocss.dev"><img src="https://img.shields.io/badge/UnoCSS-66-333333?logo=unocss&logoColor=white" alt="UnoCSS"></a>
+  <a href="https://commonmark.org"><img src="https://img.shields.io/badge/Markdown-supported-000000?logo=markdown&logoColor=white" alt="Markdown"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 22+"></a>
+  <a href="https://github.com/Welcomewrl/Yoru"><img src="https://img.shields.io/badge/status-unusable-red" alt="项目状态：不可用"></a>
+  <a href="https://github.com/Welcomewrl/Yoru/blob/main/package.json"><img src="https://img.shields.io/badge/version-0.0.1-informational" alt="版本 0.0.1"></a>
+</p>
+
 这是一个正在开发的 Astro 主题。
 
-框架 / 语言：Astro 7 + TypeScript，交互部分用了少量 React 岛，样式用 UnoCSS，内容支持 Markdown，可选 MDX。
+框架 / 语言：[Astro 7](https://astro.build) + [TypeScript](https://www.typescriptlang.org)，交互部分用了少量 [React](https://react.dev) 岛，样式用 [UnoCSS](https://unocss.dev)，内容支持 [Markdown](https://commonmark.org)，可选 [MDX](https://mdxjs.com)。
 
 这是一个简单、易用（目标）的 Astro 主题，旨在给个人博客一个配置集中、拿到手就能改成自己样子的静态站点。目前离“易用”还有距离，先说清楚。
 
@@ -86,6 +97,14 @@ npm run verify      # 以上检查加构建一次跑完
 - `docs/feature-spec.md`：功能规格和验收口径
 - `docs/design-language.md`：设计语言
 - `CODE_STYLE.md`：源码规范
+
+## 相关链接
+
+- 仓库：<https://github.com/Welcomewrl/Yoru>
+- 问题反馈：<https://github.com/Welcomewrl/Yoru/issues>
+- Astro 文档：<https://docs.astro.build>
+- UnoCSS 文档：<https://unocss.dev/guide/>
+- MDX 文档：<https://mdxjs.com/docs/>
 
 ## 备注
 
