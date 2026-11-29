@@ -1,6 +1,7 @@
 ---
 // src/components/hero/HeroMedia.astro — hero media window for image and video sources.
 import type { HeroMedia as HeroMediaConfig } from '../../config/site.config';
+import { t } from '../../i18n';
 
 interface Props {
   media: HeroMediaConfig;
@@ -46,7 +47,7 @@ const isVideo = media.type === 'video';
               class="hero-media-play acrylic acrylic--interactive"
               data-hero-play
               data-acrylic
-              aria-label="播放首屏视频"
+              aria-label={t('home.hero.playVideo')}
             >
               <svg
                 viewBox="0 0 20 20"

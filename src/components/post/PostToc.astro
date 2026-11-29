@@ -20,7 +20,7 @@ const { links } = Astro.props;
 
 <details class="post-toc-disclosure">
   <summary class="post-toc-summary">
-    <MetaLabel text="目录" />
+    <MetaLabel text={t('post.toc.title')} />
     <span class="post-toc-count" aria-hidden="true">{links.length}</span>
   </summary>
   <TocList links={links} />

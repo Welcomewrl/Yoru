@@ -1,6 +1,7 @@
 ---
 // src/components/home/PostFeed.astro — list of post cards with reveal and floating back-to-top.
 import type { PostEntry } from '../../lib/blog';
+import { t } from '../../i18n';
 import BackToTop from '../common/BackToTop.astro';
 import PostCard from '../post/PostCard.astro';
 
@@ -13,7 +14,7 @@ interface Props {
   emptyText?: string;
 }
 
-const { posts, emptyText = '还没有文章。' } = Astro.props;
+const { posts, emptyText = t('common.empty.posts') } = Astro.props;
 ---
 
 {

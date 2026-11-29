@@ -129,6 +129,8 @@ export const zhCN = {
     },
     /** Related posts section heading (components/post/PostRelated.astro). */
     related: '相关文章',
+    /** Language switcher `aria-label` (components/post/LanguageSwitch.astro). */
+    languageLabel: '文章语言',
   },
 
   /* --- taxonomy --- */

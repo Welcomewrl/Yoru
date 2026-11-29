@@ -2,6 +2,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 
+import { t } from '../../i18n';
 import {
   STORAGE_KEY,
   THEME_ATTRIBUTE,
@@ -105,8 +106,8 @@ export default function ThemeToggle(): ReactElement {
       type="button"
       className="theme-toggle"
       aria-pressed={isDark}
-      aria-label="切换明暗主题"
-      title={isDark ? '切换到浅色模式' : '切换到深色模式'}
+      aria-label={t('common.theme.toggle')}
+      title={isDark ? t('common.theme.toLight') : t('common.theme.toDark')}
       data-dark={isDark ? 'true' : undefined}
       data-acrylic data-magnet-depth="2"
       onClick={onToggle}

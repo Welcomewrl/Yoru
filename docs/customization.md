@@ -98,7 +98,7 @@ site: {
 **影响范围**：
 
 - `description`：页面 `<meta name="description">` 的默认值（页面/文章可用自身 `description` 覆盖）、`og:description`、`twitter:description`、RSS channel 描述、`WebSite` JSON-LD。
-- `lang`：`<html lang>`、`og:locale`（`-` 会换成 `_`）、RSS 的 `<language>`、日期本地化（[`src/lib/date.ts`](../src/lib/date.ts) 用 `Intl.DateTimeFormat`），以及文章级多语言的默认语言（见进阶 G）。界面文案来自 `src/i18n/<lang>.ts` 词典：当前已接线文章页（阅读时间、更新、标签、目录、上下篇、相关文章、评论 aria）、导航外链提示、返回顶部、404 与首页「最新文章」标题；未覆盖的模板文案仍为中文，可仿照 `t('post.readingTime')` 的用法继续接入。
+- `lang`：`<html lang>`、`og:locale`（`-` 会换成 `_`）、RSS 的 `<language>`、日期本地化（[`src/lib/date.ts`](../src/lib/date.ts) 用 `Intl.DateTimeFormat`），以及文章级多语言的默认语言（见进阶 G）。界面文案来自 `src/i18n/<lang>.ts` 词典：当前已接线文章页（阅读时间、更新、标签、目录、上下篇、相关文章、评论 aria、语言切换）、导航外链提示、导航抽屉、返回顶部、明暗切换、首页侧栏/分页/最新文章、页脚列、404 与 Hero 播放按钮；未覆盖的模板文案（分类/标签/归档模板、搜索弹窗、友链空状态）仍为中文，可仿照 `t('post.readingTime')` 的用法继续接入。
 
 **注意**：`lang` 不会翻译文章内容；它只影响上面这些产物与日期格式。界面文案字典位于 `src/i18n/`（zh-CN / en 两套，缺 key 会编译失败）。
 

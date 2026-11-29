@@ -74,6 +74,7 @@ export const en: Dictionary = {
       label: 'Comments',
     },
     related: 'Related posts',
+    languageLabel: 'Article language',
   },
 
   taxonomy: {

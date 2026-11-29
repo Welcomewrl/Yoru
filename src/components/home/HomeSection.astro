@@ -6,6 +6,7 @@ import SectionHeader from '../common/SectionHeader.astro';
 import HomeSidebar from './HomeSidebar.astro';
 import Pagination from './Pagination.astro';
 import PostFeed from './PostFeed.astro';
+import { t } from '../../i18n';
 
 interface Props {
   posts: PostEntry[];
@@ -42,7 +43,7 @@ const { layout } = siteConfig;
 
     {
       layout.showSidebar && (
-        <aside class="home-side" aria-label="站点信息">
+        <aside class="home-side" aria-label={t('home.sidebarLabel')}>
           <HomeSidebar tags={tags} />
         </aside>
       )

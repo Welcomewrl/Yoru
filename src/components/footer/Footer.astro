@@ -4,6 +4,7 @@ import siteConfig from '../../config/site.config';
 import { isExternalHref } from '../../lib/nav';
 import BackToTop from '../common/BackToTop.astro';
 import MetaLabel from '../common/MetaLabel.astro';
+import { t } from '../../i18n';
 
 const { site, footer, nav } = siteConfig;
 
@@ -50,8 +51,8 @@ const metaLinks: FooterEntry[] = [
 });
 
 const columns: FooterColumn[] = [
-  { name: '站点页面', heading: '站点页', links: siteLinks },
-  { name: '元信息', heading: '元信息', links: metaLinks },
+  { name: t('footer.siteColumn'), heading: t('footer.siteColumnHeading'), links: siteLinks },
+  { name: t('footer.metaColumn'), heading: t('footer.metaColumnHeading'), links: metaLinks },
 ].filter((column) => column.links.length > 0);
 ---
 

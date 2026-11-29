@@ -1,5 +1,7 @@
 ---
 // src/components/home/Pagination.astro — paged feed navigation.
+import { t } from '../../i18n';
+
 interface Props {
   page: number;
   totalPages: number;
@@ -35,9 +37,9 @@ const pad = (value: number): string => String(value).padStart(2, '0');
 
 {
   totalPages > 1 && (
-    <nav class="pagination" aria-label="分页">
+    <nav class="pagination" aria-label={t('home.pagination.label')}>
       {page > 1 ? (
-        <a class="pagination-step" href={pagePath(page - 1)} aria-label="上一页" rel="prev" data-acrylic>
+        <a class="pagination-step" href={pagePath(page - 1)} aria-label={t('home.pagination.prev')} rel="prev" data-acrylic>
           ←
         </a>
       ) : (
@@ -69,7 +71,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
       </ul>
 
       {page < totalPages ? (
-        <a class="pagination-step" href={pagePath(page + 1)} aria-label="下一页" rel="next" data-acrylic>
+        <a class="pagination-step" href={pagePath(page + 1)} aria-label={t('home.pagination.next')} rel="next" data-acrylic>
           →
         </a>
       ) : (
