@@ -3,7 +3,7 @@ import type { RehypePlugins, RemarkPlugins } from '@astrojs/markdown-remark';
 import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 
 import { rehypeProseFootnotes } from './footnotes';
-import { rehypeProseHeadingAnchors } from './headings';
+import { rehypeProseHeadingAnchors, rehypeProseHeadingDemote } from './headings';
 import { rehypeProseImages } from './images';
 import { rehypeProseLinks } from './links';
 import { rehypeProseRawHtml } from './raw-html';
@@ -18,6 +18,7 @@ export const PROSE_RAW_REHYPE_PLUGIN = rehypeProseRawHtml;
 
 /** Rehype plugins that run after the math plugins, in execution order. */
 export const PROSE_REHYPE_PLUGINS: RehypePlugins = [
+  rehypeProseHeadingDemote,
   rehypeHeadingIds,
   rehypeProseHeadingAnchors,
   rehypeProseLinks,

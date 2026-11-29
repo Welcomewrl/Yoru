@@ -47,4 +47,16 @@ export function rehypeProseHeadingAnchors() {
   };
 }
 
+/** Rehype plugin: demote body h1 to h2 so the page keeps a single h1 (the title). */
+export function rehypeProseHeadingDemote() {
+  return function rehypeProseHeadingDemoteTransform(tree: Root): void {
+    walkElements(tree, (element) => {
+      if (element.tagName === 'h1') {
+        element.tagName = 'h2';
+      }
+      return undefined;
+    });
+  };
+}
+
 export default rehypeProseHeadingAnchors;

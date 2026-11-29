@@ -35,6 +35,7 @@ export async function GET(context: APIContext): Promise<Response> {
     })),
     customData: [
       `<language>${site.lang}</language>`,
+      `<link>${new URL('/', site.url).href}</link>`,
       `<link href="${feedUrl}" rel="self" type="application/rss+xml"/>`,
     ].join(''),
   });

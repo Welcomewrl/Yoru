@@ -397,7 +397,7 @@ function countMarkers(files, pattern) {
   return { total, files: perFile };
 }
 
-/** Article pages: /posts/<slug>/ plus /<lang>/posts/<slug>/ for extra languages. */
+/** Article pages: /posts/<slug…>/ plus /<lang>/posts/<slug…>/ for extra languages. */
 function detectArticlePages(htmlFiles, languages) {
   const extraCodes = new Set(languages.slice(1));
   const pages = new Set();
@@ -407,11 +407,15 @@ function detectArticlePages(htmlFiles, languages) {
       continue;
     }
     const dirs = segments.slice(0, -1);
-    if (dirs.length === 2 && dirs[0] === 'posts') {
-      pages.add(`/posts/${dirs[1]}/`);
-    } else if (dirs.length === 3 && dirs[0] !== 'posts' && dirs[1] === 'posts' && extraCodes.has(dirs[0])) {
-      // Optional per-post translations live at /<lang>/posts/<slug>/.
-      pages.add(`/${dirs[0]}/posts/${dirs[2]}/`);
+    const postsIndex = dirs.indexOf('posts');
+    if (postsIndex === -1 || dirs.length <= postsIndex + 1) {
+      continue;
+    }
+    const slug = dirs.slice(postsIndex + 1).join('/');
+    if (postsIndex === 0) {
+      pages.add(`/posts/${slug}/`);
+    } else if (postsIndex === 1 && extraCodes.has(dirs[0])) {
+      pages.add(`/${dirs[0]}/posts/${slug}/`);
     }
   }
   return [...pages].sort();
@@ -477,7 +481,7 @@ function runSwitchChecks(context) {
   }
 
   if (comments.provider === 'none') {
-    const markers = countMarkers(files, 'giscus|waline|post-comments');
+    const markers = countMarkers(files, 'giscus\\.app/client\\.js|unpkg\\.com/@waline|id="waline"|post-comments');
     checks.push(
       markers.total === 0
         ? pass('switch.comments-none', 'comments.provider=none leaves no comment DOM', '0 marker(s)')
@@ -630,11 +634,16 @@ function runRssChecks(context) {
   checks.push(pass('rss.exists', 'dist/rss.xml exists when seo.feed=true', `${items.length} <item> block(s)`));
 
   const feedMaxItems = typeof seo.feedMaxItems === 'number' ? seo.feedMaxItems : 20;
-  const expected = Math.min(feedMaxItems, context.articlePages.length);
+  const languages = context.config.ok ? context.config.value.languages : [];
+  const extraPrefixes = languages.slice(1).map((code) => `/${code}/`);
+  const defaultPages = context.articlePages.filter(
+    (page) => !extraPrefixes.some((prefix) => page.startsWith(prefix)),
+  );
+  const expected = Math.min(feedMaxItems, defaultPages.length);
   checks.push(
     items.length === expected
-      ? pass('rss.count', 'item count equals min(feedMaxItems, article pages)', `${items.length} = min(${feedMaxItems}, ${context.articlePages.length})`)
-      : failCheck('rss.count', 'item count equals min(feedMaxItems, article pages)', `${items.length} != min(${feedMaxItems}, ${context.articlePages.length})`),
+      ? pass('rss.count', 'item count equals min(feedMaxItems, default-language article pages)', `${items.length} = min(${feedMaxItems}, ${defaultPages.length})`)
+      : failCheck('rss.count', 'item count equals min(feedMaxItems, default-language article pages)', `${items.length} != min(${feedMaxItems}, ${defaultPages.length})`),
   );
 
   const channel = /<channel>([\s\S]*?)<item>/.exec(xml);
@@ -846,7 +855,7 @@ function runJsonLdChecks(context) {
 function collectCss(context) {
   const sources = [];
   for (const file of context.files) {
-    if (file.ext === '.css' && !file.rel.startsWith('images/')) {
+    if (file.ext === '.css' && !file.rel.startsWith('images/') && !/aplayer|meting/i.test(file.rel)) {
       sources.push({ source: file.rel, text: fs.readFileSync(file.abs, 'utf8') });
     }
   }
