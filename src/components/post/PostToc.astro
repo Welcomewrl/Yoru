@@ -3,6 +3,7 @@
 import MetaLabel from '../common/MetaLabel.astro';
 import type { TocLink } from '../../lib/toc';
 import TocList from './TocList.astro';
+import { t } from '../../i18n';
 
 interface Props {
   /** Flat TOC entries from src/lib/toc.ts (h2–h4, document order). */
@@ -12,8 +13,8 @@ interface Props {
 const { links } = Astro.props;
 ---
 
-<aside class="post-toc-rail" aria-label="文章目录">
-  <MetaLabel text="目录" />
+<aside class="post-toc-rail" aria-label={t('post.toc.label')}>
+  <MetaLabel text={t('post.toc.title')} />
   <TocList links={links} />
 </aside>
 

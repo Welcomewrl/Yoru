@@ -127,6 +127,8 @@ export const zhCN = {
       /** Section `aria-label`. */
       label: '评论',
     },
+    /** Related posts section heading (components/post/PostRelated.astro). */
+    related: '相关文章',
   },
 
   /* --- taxonomy --- */

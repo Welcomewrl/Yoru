@@ -2,21 +2,22 @@
 // src/pages/404.astro — not-found page.
 import Button from '../components/common/Button.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { t } from '../i18n';
 ---
 
-<BaseLayout title="页面不存在">
+<BaseLayout title={t('common.notFound.title')}>
   <section class="not-found page-container">
     <span class="not-found-ghost" aria-hidden="true">404</span>
 
     <div class="not-found-copy" data-enter>
-      <p class="not-found-kicker">not found</p>
-      <h1 class="not-found-title">这一页走丢了</h1>
-      <p class="not-found-text">地址可能拼错了，链接可能过期了，或者它从来就没有存在过。</p>
+      <p class="not-found-kicker">{t('common.notFound.kicker')}</p>
+      <h1 class="not-found-title">{t('common.notFound.heading')}</h1>
+      <p class="not-found-text">{t('common.notFound.text')}</p>
 
       <div class="not-found-actions">
-        <Button variant="secondary" href="/">返回首页</Button>
+        <Button variant="secondary" href="/">{t('common.notFound.home')}</Button>
         <a class="not-found-secondary" href="/archives/">
-          <span>看看归档</span>
+          <span>{t('common.notFound.archive')}</span>
           <span aria-hidden="true">→</span>
         </a>
       </div>

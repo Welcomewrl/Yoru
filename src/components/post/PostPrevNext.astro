@@ -2,6 +2,7 @@
 // src/components/post/PostPrevNext.astro — previous/next article navigation.
 import MetaLabel from '../common/MetaLabel.astro';
 import { getPostUrl, type PostEntry } from '../../lib/blog';
+import { t } from '../../i18n';
 
 interface Props {
   prev: PostEntry | null;
@@ -14,7 +15,7 @@ const hasAny = prev !== null || next !== null;
 
 {
   hasAny && (
-    <nav class="post-prev-next" aria-label="上一篇与下一篇">
+    <nav class="post-prev-next" aria-label={t('post.prevNext.label')}>
       {prev && (
         <a
           class="post-prev-next-card acrylic acrylic--interactive"
@@ -23,7 +24,7 @@ const hasAny = prev !== null || next !== null;
         >
           <span class="post-prev-next-label">
             <span aria-hidden="true">←</span>
-            <MetaLabel text="上一篇" />
+            <MetaLabel text={t('post.prevNext.prev')} />
           </span>
           <span class="post-prev-next-title">{prev.data.title}</span>
         </a>
@@ -35,7 +36,7 @@ const hasAny = prev !== null || next !== null;
           data-acrylic
         >
           <span class="post-prev-next-label">
-            <MetaLabel text="下一篇" />
+            <MetaLabel text={t('post.prevNext.next')} />
             <span aria-hidden="true">→</span>
           </span>
           <span class="post-prev-next-title">{next.data.title}</span>

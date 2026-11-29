@@ -6,6 +6,7 @@ import type { PostEntry, PostSummary } from '../../lib/blog';
 import { getPostLang } from '../../lib/blog';
 import { formatDate, toISODateString } from '../../lib/date';
 import { toTaxonomyPath } from '../../lib/taxonomy';
+import { t } from '../../i18n';
 import siteConfig from '../../config/site.config';
 import LanguageSwitch from './LanguageSwitch.astro';
 import PostCover from './PostCover.astro';
@@ -50,14 +51,14 @@ const categoryPath = category ? toTaxonomyPath('category', category) : null;
       <span class="post-meta-sep" aria-hidden="true">
         ·
       </span>
-      <MetaLabel text={`${summary.readingTime} 分钟`} />
+      <MetaLabel text={t('post.readingTime', { count: summary.readingTime })} />
       {
         updatedAt && (
           <>
             <span class="post-meta-sep" aria-hidden="true">
               ·
             </span>
-            <MetaLabel text={`更新 ${updatedAt}`} />
+            <MetaLabel text={t('post.updated', { date: updatedAt })} />
           </>
         )
       }
@@ -69,7 +70,7 @@ const categoryPath = category ? toTaxonomyPath('category', category) : null;
 
     {
       summary.tags.length > 0 && (
-        <ul class="post-tags" aria-label="文章标签">
+        <ul class="post-tags" aria-label={t('post.tagsLabel')}>
           {summary.tags.map((tag) => (
             <li>
               <Tag text={tag} href={toTaxonomyPath('tag', tag)} size="sm" />

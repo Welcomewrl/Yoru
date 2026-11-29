@@ -1,5 +1,7 @@
 ---
 // src/components/nav/NavLink.astro — inline top-level navigation link.
+import { t } from '../../i18n';
+
 interface Props {
   label: string;
   href: string;
@@ -39,7 +41,7 @@ const { label, href, external = false, active = false } = Astro.props;
           <path d="M13 3 7.5 8.5" />
           <path d="M12 10.5V13H3V4h2.5" />
         </svg>
-        <span class="visually-hidden">（在新标签页打开）</span>
+        <span class="visually-hidden">{t('nav.externalHint')}</span>
       </>
     )
   }

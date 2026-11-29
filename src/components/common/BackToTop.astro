@@ -1,5 +1,7 @@
 ---
 // src/components/common/BackToTop.astro — back-to-top button with footer and floating variants.
+import { t } from '../../i18n';
+
 interface Props {
   /** Accessible label of the button. */
   label?: string;
@@ -9,7 +11,7 @@ interface Props {
   threshold?: number | 'viewport';
 }
 
-const { label = '回到顶部', variant = 'footer', threshold = 320 } = Astro.props;
+const { label = t('common.backToTop'), variant = 'footer', threshold = 320 } = Astro.props;
 const thresholdAttr = threshold === 'viewport' ? 'viewport' : String(threshold);
 ---
 

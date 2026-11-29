@@ -15,6 +15,7 @@ import '../common/chrome.css';
 import NavDropdown from './NavDropdown';
 import NavDrawer from './NavDrawer';
 import NavLink from './NavLink.astro';
+import { t } from '../../i18n';
 
 interface Props {
   /** True on pages whose first section is a full-bleed hero. */
@@ -47,7 +48,7 @@ const initialState = heroOverlay === true ? 'overlay' : 'auto';
       </a>
       <span class="nav-divider" aria-hidden="true"></span>
 
-      <nav class="nav-links" aria-label="主导航">
+      <nav class="nav-links" aria-label={t('nav.mainLabel')}>
         {
           visibleEntries.map((entry) =>
             entry.children.length > 0 ? (

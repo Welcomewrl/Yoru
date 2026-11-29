@@ -4,6 +4,7 @@ import type { ActiveComments } from '../../lib/comments';
 import { resolveComments } from '../../lib/comments';
 import GiscusComments from './GiscusComments.astro';
 import WalineComments from './WalineComments.astro';
+import { t } from '../../i18n';
 
 interface Props {
   /** Frontmatter `comments` flag of the current post. */
@@ -18,7 +19,7 @@ const provider: ActiveComments | null = resolveComments(enabled);
   provider !== null && (
     <section
       class="post-comments acrylic mt-[var(--space-section)] p-[var(--space-5)]"
-      aria-label="评论"
+      aria-label={t('post.comments.label')}
     >
       {provider.provider === 'giscus' && <GiscusComments config={provider} />}
       {provider.provider === 'waline' && <WalineComments config={provider} />}

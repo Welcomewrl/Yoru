@@ -3,6 +3,7 @@
 import { formatDate, toISODateString } from '../../lib/date';
 import { toPostSummary, type PostEntry } from '../../lib/blog';
 import MetaLabel from '../common/MetaLabel.astro';
+import { t } from '../../i18n';
 
 interface Props {
   posts: PostEntry[];
@@ -15,7 +16,7 @@ const { posts } = Astro.props;
   posts.length > 0 && (
     <section class="post-related" aria-labelledby="post-related-title">
       <h2 id="post-related-title" class="post-related-title">
-        <MetaLabel text="相关文章" />
+        <MetaLabel text={t('post.related')} />
       </h2>
       <ul class="post-related-list">
         {posts.map((entry) => {

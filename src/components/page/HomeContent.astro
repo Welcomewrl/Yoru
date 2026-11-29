@@ -4,6 +4,7 @@ import Hero from '../hero/Hero.astro';
 import HomeSection from '../home/HomeSection.astro';
 import siteConfig from '../../config/site.config';
 import { getAllPublishedPosts, getAllTags, getPostLang, getPublishedPosts } from '../../lib/blog';
+import { t } from '../../i18n';
 
 interface Props {
   lang?: string;
@@ -31,5 +32,5 @@ const totalPages = Math.max(1, Math.ceil(posts.length / perPage));
   page={1}
   totalPages={totalPages}
   index="01"
-  title="最新文章"
+  title={t('home.latestTitle')}
 />

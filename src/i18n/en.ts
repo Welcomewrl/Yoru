@@ -73,6 +73,7 @@ export const en: Dictionary = {
     comments: {
       label: 'Comments',
     },
+    related: 'Related posts',
   },
 
   taxonomy: {
