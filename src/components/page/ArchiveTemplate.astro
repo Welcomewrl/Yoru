@@ -5,6 +5,7 @@ import type { ResolvedPageConfig } from '../../lib/pages';
 import ArchiveYearSection from './ArchiveYear.astro';
 import { toArchiveTree } from './archive-tree';
 import PageHeader from './PageHeader.astro';
+import { t } from '../../i18n';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -16,7 +17,8 @@ const { page, intro = '' } = Astro.props;
 
 const years = toArchiveTree(await getArchiveGroups());
 const totalPosts = years.reduce((sum, year) => sum + year.count, 0);
-const meta = years.length > 0 ? `${years.length} 年 · ${totalPosts} 篇` : undefined;
+const meta =
+  years.length > 0 ? t('taxonomy.archive.meta', { years: years.length, posts: totalPosts }) : undefined;
 ---
 
 <PageHeader page={page} intro={intro} meta={meta} />
@@ -24,11 +26,11 @@ const meta = years.length > 0 ? `${years.length} 年 · ${totalPosts} 篇` : und
 <section class="page-section page-container">
   {
     years.length === 0 ? (
-      <p class="empty-state">还没有文章，归档是空的。</p>
+      <p class="empty-state">{t('taxonomy.archive.empty')}</p>
     ) : (
       <div class="archive-layout">
-        <nav class="archive-index" aria-label="年份索引">
-          <p class="archive-index-caption">年份</p>
+        <nav class="archive-index" aria-label={t('taxonomy.archive.yearIndex')}>
+          <p class="archive-index-caption">{t('taxonomy.archive.yearCaption')}</p>
           <ul class="archive-index-list" data-archive-links>
             {years.map((year) => (
               <li>

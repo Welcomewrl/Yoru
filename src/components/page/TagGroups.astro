@@ -3,6 +3,7 @@
 import type { PostEntry, TagCount } from '../../lib/blog';
 import { getPostUrl } from '../../lib/blog';
 import { toTaxonomyPath } from '../../lib/taxonomy';
+import { t } from '../../i18n';
 
 interface Props {
   tags: TagCount[];
@@ -23,7 +24,7 @@ const { tags, postsByTag, previewLimit = 3 } = Astro.props;
         <li class="tag-group" data-reveal>
           <a class="tag-group-head" href={toTaxonomyPath('tag', tag.name)}>
             <span class="tag-group-name">{tag.name}</span>
-            <span class="tag-group-count">{tag.count} 篇</span>
+            <span class="tag-group-count">{t('common.counts.posts', { count: tag.count })}</span>
             <span class="tag-group-arrow" aria-hidden="true">
               →
             </span>

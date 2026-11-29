@@ -137,6 +137,8 @@ export const zhCN = {
   taxonomy: {
     /** Section title of the detail listing shared by tag and category routes. */
     postListTitle: '文章',
+    /** Caption of the first-character section index. */
+    groupCaption: '首字母 / 汉字首字',
     /** Tag detail route (pages/tags/[tag].astro). */
     tag: {
       /** Document title suffix; `{name}` is the tag name. */
@@ -169,6 +171,8 @@ export const zhCN = {
       cloud: '标签云',
       /** Grouped preview section title. */
       groups: '分组预览',
+      /** Section index accessible name. */
+      groupLabel: '标签分组索引',
       /** Empty state of the whole tag index. */
       empty: '还没有标签。给文章 frontmatter 加 tags 即可。',
     },
@@ -182,6 +186,8 @@ export const zhCN = {
       meta: '{count} 分类 · {posts} 篇',
       /** Unit rendered after the padded count inside a category card. */
       postUnit: '篇',
+      /** Section index accessible name. */
+      groupLabel: '分类分组索引',
     },
     /** Archive template (components/page/ArchiveTemplate.astro, ArchiveYear.astro). */
     archive: {
@@ -193,6 +199,8 @@ export const zhCN = {
       meta: '{years} 年 · {posts} 篇',
       /** Suffix after the numeric month label (e.g. `04 月`). */
       monthUnit: '月',
+      /** Visible caption of the year index. */
+      yearCaption: '年份',
     },
   },
 
@@ -231,6 +239,8 @@ export const zhCN = {
       items: '共 {count} 个',
       /** `7 篇` — per-tag row count; `{count}` posts. */
       posts: '{count} 篇',
+      /** `共 7 篇` — full-list meta; `{count}` posts. */
+      postsTotal: '共 {count} 篇',
     },
     /** Empty states used outside a single template. */
     empty: {

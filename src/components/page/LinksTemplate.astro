@@ -3,6 +3,7 @@
 import { isExternalHref } from '../../lib/nav';
 import type { FriendLink, ResolvedPageConfig } from '../../lib/pages';
 import PageHeader from './PageHeader.astro';
+import { t } from '../../i18n';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -34,7 +35,7 @@ const links: ResolvedLink[] = page.links.map((link) => ({
   initial: link.name.trim().slice(0, 1).toUpperCase(),
 }));
 
-const meta = links.length > 0 ? `共 ${links.length} 个` : undefined;
+const meta = links.length > 0 ? t('common.counts.items', { count: links.length }) : undefined;
 ---
 
 <PageHeader page={page} intro={intro} meta={meta} />
@@ -43,8 +44,8 @@ const meta = links.length > 0 ? `共 ${links.length} 个` : undefined;
   {
     links.length === 0 ? (
       <p class="empty-state">
-        <span>还没有友链。</span>
-        <span>在 src/content/pages/links/config.ts 的 links 数组里添加。</span>
+        <span>{t('common.empty.links')}</span>
+        <span>{t('common.empty.linksHint')}</span>
       </p>
     ) : (
       <ul class="link-grid">

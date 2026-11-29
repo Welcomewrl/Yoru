@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import type { NavEntry } from '../../lib/nav';
+import { t } from '../../i18n';
 import { requestSearchOpen, SEARCH_OPEN_EVENT } from '../search/search-events';
 import ThemeToggle from '../theme/ThemeToggle';
 
@@ -132,7 +133,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
         ref={triggerRef}
         type="button"
         className="nav-drawer-trigger"
-        aria-label="打开导航菜单"
+        aria-label={t('nav.drawer.open')}
         aria-expanded={open && !closing}
         aria-controls={panelId}
         data-acrylic data-magnet-depth="2"
@@ -155,16 +156,16 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
             className="acrylic acrylic--raised nav-drawer-panel"
             role="dialog"
             aria-modal="true"
-            aria-label="导航菜单"
+            aria-label={t('nav.drawer.label')}
             data-acrylic-surface
             data-closing={closing ? 'true' : undefined}
           >
             <div className="nav-drawer-head">
-              <span className="nav-drawer-title">菜单</span>
+              <span className="nav-drawer-title">{t('nav.drawer.title')}</span>
               <button
                 type="button"
                 className="nav-drawer-close"
-                aria-label="关闭导航菜单"
+                aria-label={t('nav.drawer.close')}
                 onClick={() => closeDrawer(true)}
               >
                 <CloseIcon />
@@ -186,7 +187,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
                             className="nav-drawer-expand"
                             aria-expanded={isExpanded}
                             aria-controls={submenuId}
-                            aria-label={`${isExpanded ? '收起' : '展开'}${entry.label}`}
+                            aria-label={t(isExpanded ? 'nav.drawer.collapse' : 'nav.drawer.expand', { label: entry.label })}
                             onClick={() => setExpanded(isExpanded ? null : entry.href)}
                           >
                             <ChevronIcon />
@@ -212,7 +213,7 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
               <button
                 type="button"
                 className="nav-drawer-search"
-                aria-label="搜索"
+                aria-label={t('search.trigger')}
                 data-acrylic data-magnet-depth="2"
                 onClick={() => {
                   closeDrawer(false);
@@ -220,10 +221,10 @@ export default function NavDrawer({ items }: NavDrawerProps): ReactElement {
                 }}
               >
                 <SearchIcon />
-                <span className="nav-drawer-foot-label">搜索</span>
+                <span className="nav-drawer-foot-label">{t('search.trigger')}</span>
               </button>
               <div className="nav-drawer-theme">
-                <span className="nav-drawer-foot-label">主题</span>
+                <span className="nav-drawer-foot-label">{t('nav.drawer.theme')}</span>
                 <ThemeToggle />
               </div>
             </div>

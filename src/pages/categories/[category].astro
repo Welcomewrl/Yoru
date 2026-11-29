@@ -6,6 +6,7 @@ import { resolveTemplateIcon } from '../../config/page-icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories, getPostsByCategory } from '../../lib/blog';
 import { toTaxonomySlug } from '../../lib/taxonomy';
+import { t } from '../../i18n';
 
 export async function getStaticPaths() {
   const categories = await getAllCategories();
@@ -29,12 +30,12 @@ interface Props {
 
 const { category } = Astro.props;
 const posts = await getPostsByCategory(category);
-const description = `收录在「${category}」分类下的文章，共 ${posts.length} 篇。`;
+const description = t('taxonomy.category.description', { name: category, count: posts.length });
 ---
 
-<BaseLayout title={`${category} · 分类`} description={description}>
+<BaseLayout title={t('taxonomy.category.documentTitle', { name: category })} description={description}>
   <PageHead
-    kicker="category"
+    kicker={t('taxonomy.category.kicker')}
     title={category}
     description={description}
     icon={resolveTemplateIcon('categories')}
@@ -42,9 +43,9 @@ const description = `收录在「${category}」分类下的文章，共 ${posts.
   <PostList
     posts={posts}
     index="01"
-    title="文章"
+    title={t('taxonomy.postListTitle')}
     href="/categories/"
-    linkLabel="全部分类"
-    emptyText="这个分类下还没有文章。"
+    linkLabel={t('taxonomy.category.back')}
+    emptyText={t('taxonomy.category.empty')}
   />
 </BaseLayout>

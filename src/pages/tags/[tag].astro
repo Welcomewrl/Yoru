@@ -6,6 +6,7 @@ import { resolveTemplateIcon } from '../../config/page-icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllTags, getPostsByTag } from '../../lib/blog';
 import { toTaxonomySlug } from '../../lib/taxonomy';
+import { t } from '../../i18n';
 
 export async function getStaticPaths() {
   const tags = await getAllTags();
@@ -29,12 +30,12 @@ interface Props {
 
 const { tag } = Astro.props;
 const posts = await getPostsByTag(tag);
-const description = `带有「${tag}」标签的文章，共 ${posts.length} 篇。`;
+const description = t('taxonomy.tag.description', { name: tag, count: posts.length });
 ---
 
-<BaseLayout title={`${tag} · 标签`} description={description}>
+<BaseLayout title={t('taxonomy.tag.documentTitle', { name: tag })} description={description}>
   <PageHead
-    kicker="tag"
+    kicker={t('taxonomy.tag.kicker')}
     title={tag}
     description={description}
     icon={resolveTemplateIcon('tags')}
@@ -42,9 +43,9 @@ const description = `带有「${tag}」标签的文章，共 ${posts.length} 篇
   <PostList
     posts={posts}
     index="01"
-    title="文章"
+    title={t('taxonomy.postListTitle')}
     href="/tags/"
-    linkLabel="全部标签"
-    emptyText="这个标签下还没有文章。"
+    linkLabel={t('taxonomy.tag.back')}
+    emptyText={t('taxonomy.tag.empty')}
   />
 </BaseLayout>

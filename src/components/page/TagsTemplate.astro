@@ -8,6 +8,7 @@ import SectionIndex from './SectionIndex.astro';
 import TagCloud from './TagCloud.astro';
 import TagGroups from './TagGroups.astro';
 import { groupByInitial } from './group-index';
+import { t } from '../../i18n';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -34,7 +35,7 @@ for (const post of posts) {
 }
 
 const groups = groupByInitial(tags, (tag) => tag.name);
-const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
+const meta = tags.length > 0 ? t('common.counts.items', { count: tags.length }) : undefined;
 ---
 
 <PageHeader page={page} intro={intro} meta={meta} />
@@ -42,21 +43,21 @@ const meta = tags.length > 0 ? `共 ${tags.length} 个` : undefined;
 <section class="page-section page-container">
   {
     tags.length === 0 ? (
-      <p class="empty-state">还没有标签。给文章 frontmatter 加 tags 即可。</p>
+      <p class="empty-state">{t('taxonomy.tags.empty')}</p>
     ) : (
       <>
-        <SectionHeader index="01" title="标签云" />
+        <SectionHeader index="01" title={t('taxonomy.tags.cloud')} />
         <TagCloud tags={tags} />
 
-        <SectionHeader index="02" title="按首字分组" />
+        <SectionHeader index="02" title={t('taxonomy.tags.groups')} />
         <SectionIndex
           entries={groups.map((group) => ({
             key: group.key,
             id: group.id,
             count: group.count,
           }))}
-          label="标签分组索引"
-          caption="首字母 / 汉字首字"
+          label={t('taxonomy.tags.groupLabel')}
+          caption={t('taxonomy.groupCaption')}
         />
 
         {groups.map((group) => (

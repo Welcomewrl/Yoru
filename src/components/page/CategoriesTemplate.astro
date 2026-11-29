@@ -7,6 +7,7 @@ import SectionHeader from '../common/SectionHeader.astro';
 import PageHeader from './PageHeader.astro';
 import SectionIndex from './SectionIndex.astro';
 import { groupByInitial } from './group-index';
+import { t } from '../../i18n';
 
 interface Props {
   page: ResolvedPageConfig;
@@ -19,7 +20,10 @@ const { page, intro = '' } = Astro.props;
 const categories = await getAllCategories();
 const pad = (value: number): string => String(value).padStart(2, '0');
 const totalPosts = categories.reduce((sum, category) => sum + category.count, 0);
-const meta = categories.length > 0 ? `${pad(categories.length)} 分类 · ${totalPosts} 篇` : undefined;
+const meta =
+  categories.length > 0
+    ? t('taxonomy.categories.meta', { count: pad(categories.length), posts: totalPosts })
+    : undefined;
 const groups = groupByInitial(categories, (category) => category.name);
 ---
 
@@ -28,18 +32,18 @@ const groups = groupByInitial(categories, (category) => category.name);
 <section class="page-section page-container">
   {
     categories.length === 0 ? (
-      <p class="empty-state">还没有分类。给文章 frontmatter 加 category 即可。</p>
+      <p class="empty-state">{t('taxonomy.categories.empty')}</p>
     ) : (
       <>
-        <SectionHeader index="01" title="全部分类" />
+        <SectionHeader index="01" title={t('taxonomy.categories.all')} />
         <SectionIndex
           entries={groups.map((group) => ({
             key: group.key,
             id: group.id,
             count: group.count,
           }))}
-          label="分类分组索引"
-          caption="首字母 / 汉字首字"
+          label={t('taxonomy.categories.groupLabel')}
+          caption={t('taxonomy.groupCaption')}
         />
 
         {groups.map((group) => (
@@ -61,7 +65,7 @@ const groups = groupByInitial(categories, (category) => category.name);
                     <span class="category-count">
                       <span class="category-count-value">{pad(category.count)}</span>
                       <span class="category-count-unit" aria-hidden="true">
-                        篇
+                        {t('taxonomy.categories.postUnit')}
                       </span>
                     </span>
                     <span class="category-arrow" aria-hidden="true">

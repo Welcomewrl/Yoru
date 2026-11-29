@@ -1,6 +1,7 @@
 ---
 // src/components/page/ArchiveYear.astro — one year of the archive timeline.
 import type { ArchiveYear } from './archive-tree';
+import { t } from '../../i18n';
 
 interface Props {
   year: ArchiveYear;
@@ -23,7 +24,7 @@ const headingId = `y${year.year}-label`;
           <h3 class="archive-month-label">
             <span>{month.label}</span>
             <span class="archive-month-unit" aria-hidden="true">
-              月
+              {t('taxonomy.archive.monthUnit')}
             </span>
           </h3>
           <ul class="archive-entries">

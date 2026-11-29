@@ -79,6 +79,7 @@ export const en: Dictionary = {
 
   taxonomy: {
     postListTitle: 'Posts',
+    groupCaption: 'Initial / first character',
     tag: {
       documentTitle: '{name} · tag',
       kicker: 'tag',
@@ -96,6 +97,7 @@ export const en: Dictionary = {
     tags: {
       cloud: 'Tag cloud',
       groups: 'Grouped preview',
+      groupLabel: 'Tag groups',
       empty: 'No tags yet. Add tags to a post’s frontmatter.',
     },
     categories: {
@@ -103,12 +105,14 @@ export const en: Dictionary = {
       empty: 'No categories yet. Add a category to a post’s frontmatter.',
       meta: '{count} categories · {posts} posts',
       postUnit: 'posts',
+      groupLabel: 'Category groups',
     },
     archive: {
       empty: 'No posts yet — the archive is empty.',
       yearIndex: 'Year index',
       meta: '{years} years · {posts} posts',
-      monthUnit: '',
+      monthUnit: 'month',
+      yearCaption: 'Year',
     },
   },
 
@@ -131,6 +135,7 @@ export const en: Dictionary = {
     counts: {
       items: '{count} in total',
       posts: '{count} posts',
+      postsTotal: '{count} posts in total',
     },
     empty: {
       posts: 'No posts yet.',
