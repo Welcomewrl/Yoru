@@ -62,7 +62,14 @@ const isVideo = media.type === 'video';
           </div>
         </>
       ) : (
-        <img class="hero-media-object" src={src} alt="" aria-hidden="true" decoding="async" />
+        <img
+          class="hero-media-object"
+          src={src}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchpriority="high"
+        />
       )}
     </div>
   )

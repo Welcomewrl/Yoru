@@ -56,6 +56,8 @@ npm run dev
 | `npm run preview` | 本地预览 `dist/` 产物 |
 | `npm run check` | Astro 模板与类型检查（`astro check`） |
 | `npm run check:style` | 源码规范检查（文件头、注释长度、TODO/emoji、尾随空格），规则见 [`CODE_STYLE.md`](CODE_STYLE.md) |
+| `npm run qa` | 构建产物审计（开关、搜索索引、RSS、robots、sitemap、JSON-LD、h1） |
+| `npm run verify` | `check` + `check:style` + `build` + `qa` 一次跑完 |
 | `npx tsc --noEmit` | 纯 TypeScript 类型检查（不经过 Astro 编译器） |
 | `npm run astro -- <args>` | 直接调用 Astro CLI，例如 `npm run astro -- --version` |
 

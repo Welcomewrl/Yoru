@@ -11,6 +11,8 @@
     "preview": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs preview",
     "check": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs check",
     "check:style": "node scripts/check-style.mjs",
+    "qa": "node scripts/qa/audit.mjs",
+    "verify": "npm run check && npm run check:style && npm run build && npm run qa",
     "astro": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs"
   },
   "dependencies": {
