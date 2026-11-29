@@ -57,7 +57,7 @@ const jsonLd = [
   buildArticleJsonLd(summary, language),
   buildBreadcrumbJsonLd([
     { name: siteConfig.site.title, url: '/' },
-    { name: postsLabel, url: `/${language}/` },
+    { name: postsLabel, url: '/posts/' },
     { name: summary.title },
   ]),
 ];
