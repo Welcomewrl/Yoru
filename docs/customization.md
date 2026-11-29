@@ -799,6 +799,8 @@ player: {
 
 `video` / `audio` 的 `controls` 会由 `src/scripts/prose-media.ts` 接管，替换为与主题一致的播放条（播放/进度/时间/音量/全屏，样式见 `src/styles/prose-media.css`）；`iframe` 内部样式由第三方页面决定。内联 `<script>` 原样输出并执行，仅对可信内容开放，不要贴入未经审核的第三方脚本。
 
+**支持平台与限制**：`server` 可选 `netease`（网易云）、`tencent`（QQ 音乐）、`kugou`（酷狗）、`baidu`（百度）、`xiami`（虾米，已停服）。MetingJS 只负责把这些平台交给 Meting API 解析成音频直链，能否播放取决于 API 与曲目权限：VIP/版权、地区限制、平台反爬都会导致无直链；公共 API 可能限流或下线，正式站点建议自建 Meting API（Vercel / Docker）并填写 `api`。已实测 `netease` 歌单可列出 544 首、`tencent` 歌单可列出曲目；播放需要用户手势（浏览器自动播放策略）。拿不到直链的曲目可改用 `provider: 'aplayer'` 直接填 `audio[].url`（任何平台的直链或自托管文件）。
+
 **验证方式**：
 
 ```powershell
