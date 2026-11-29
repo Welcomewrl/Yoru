@@ -1,5 +1,5 @@
 ---
-// src/pages/[lang]/posts/[slug].astro — translated article page.
+// src/pages/[lang]/posts/[...slug].astro — translated article page.
 import Comments from '../../../components/comments/Comments.astro';
 import '../../../components/post/post.css';
 // KaTeX styles and fonts arrive through a build-time virtual module (empty
@@ -8,7 +8,9 @@ import 'virtual:yoru-math-styles';
 import PostBody from '../../../components/post/PostBody.astro';
 import PostHeader from '../../../components/post/PostHeader.astro';
 import PostPrevNext from '../../../components/post/PostPrevNext.astro';
+import PostRelated from '../../../components/post/PostRelated.astro';
 import PostToc from '../../../components/post/PostToc.astro';
+import ReadingProgress from '../../../components/post/ReadingProgress.astro';
 import siteConfig from '../../../config/site.config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
@@ -17,6 +19,7 @@ import {
   getPostSlug,
   getPostUrl,
   getPrevNext,
+  getRelatedPosts,
   getTranslations,
   toPostSummary,
   type PostEntry,
@@ -51,6 +54,8 @@ const tocLinks = siteConfig.posts.toc.enabled ? getTocLinks(headings) : [];
 const neighbours = siteConfig.posts.showPrevNext
   ? await getPrevNext(post)
   : { prev: null, next: null };
+const related =
+  siteConfig.posts.relatedPosts > 0 ? await getRelatedPosts(post, siteConfig.posts.relatedPosts) : [];
 const postsLabel = siteConfig.nav.items.find((item) => item.href === '/posts')?.label ?? 'Posts';
 
 const jsonLd = [
@@ -78,6 +83,7 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
     data-pipeline={MARKDOWN_PIPELINE.renderer}
     data-math={mathMode}
   >
+    {siteConfig.posts.readingProgress && <ReadingProgress />}
     <PostHeader entry={post} summary={summary} translations={translations} />
 
     <div class="article-layout">
@@ -86,6 +92,8 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
         <Content />
       </PostBody>
     </div>
+
+    {related.length > 0 && <PostRelated posts={related} />}
 
     {siteConfig.posts.showPrevNext && <PostPrevNext prev={neighbours.prev} next={neighbours.next} />}
 

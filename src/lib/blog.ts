@@ -268,3 +268,45 @@ export function toPostSummary(entry: PostEntry): PostSummary {
     wordCount: stats.wordCount,
   };
 }
+
+/** Posts sharing tags or the category with `entry`, ranked and capped. */
+export async function getRelatedPosts(entry: PostEntry, limit = 3): Promise<PostEntry[]> {
+  if (limit <= 0) {
+    return [];
+  }
+  const lang = getPostLang(entry);
+  const tags = new Set(entry.data.tags);
+  const category = entry.data.category;
+  const candidates = (await getAllPublishedPosts()).filter(
+    (post) => post.id !== entry.id && getPostLang(post) === lang,
+  );
+
+  const ranked = candidates
+    .map((post) => {
+      const sharedTags = post.data.tags.filter((tag) => tags.has(tag)).length;
+      const sameCategory = category !== undefined && post.data.category === category ? 1 : 0;
+      return { post, score: sharedTags * 2 + sameCategory };
+    })
+    .filter((item) => item.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf() ||
+        a.post.id.localeCompare(b.post.id),
+    );
+
+  const picked = ranked.slice(0, limit).map((item) => item.post);
+  if (picked.length < limit) {
+    const seen = new Set([entry.id, ...picked.map((post) => post.id)]);
+    for (const post of candidates) {
+      if (picked.length >= limit) {
+        break;
+      }
+      if (!seen.has(post.id)) {
+        picked.push(post);
+        seen.add(post.id);
+      }
+    }
+  }
+  return picked;
+}

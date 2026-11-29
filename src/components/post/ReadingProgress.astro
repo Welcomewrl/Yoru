@@ -1,0 +1,63 @@
+---
+// src/components/post/ReadingProgress.astro — article reading progress bar.
+---
+
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
+  const body = document.querySelector<HTMLElement>('[data-post-body]');
+
+  if (bar && body) {
+    let frame = 0;
+
+    const update = (): void => {
+      frame = 0;
+      const start = body.getBoundingClientRect().top + window.scrollY;
+      const distance = body.offsetHeight - window.innerHeight;
+      if (distance <= 0) {
+        bar.removeAttribute('data-visible');
+        return;
+      }
+      const progress = Math.min(Math.max((window.scrollY - start) / distance, 0), 1);
+      bar.style.setProperty('--progress', progress.toFixed(4));
+      bar.toggleAttribute('data-visible', progress > 0 && progress < 1);
+    };
+
+    const schedule = (): void => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+  }
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--z-toast);
+    height: 3px;
+    background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
+
+  .reading-progress[data-visible] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reading-progress {
+      display: none;
+    }
+  }
+</style>

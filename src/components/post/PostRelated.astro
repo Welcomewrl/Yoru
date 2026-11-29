@@ -1,0 +1,117 @@
+---
+// src/components/post/PostRelated.astro — related posts under an article.
+import { formatDate, toISODateString } from '../../lib/date';
+import { toPostSummary, type PostEntry } from '../../lib/blog';
+import MetaLabel from '../common/MetaLabel.astro';
+
+interface Props {
+  posts: PostEntry[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section class="post-related" aria-labelledby="post-related-title">
+      <h2 id="post-related-title" class="post-related-title">
+        <MetaLabel text="相关文章" />
+      </h2>
+      <ul class="post-related-list">
+        {posts.map((entry) => {
+          const summary = toPostSummary(entry);
+          return (
+            <li>
+              <a class="post-related-link acrylic acrylic--interactive" data-acrylic href={summary.url}>
+                <span class="post-related-main">
+                  <span class="post-related-name">{summary.title}</span>
+                  <span class="post-related-meta">
+                    <MetaLabel as="time" text={formatDate(summary.pubDate, 'medium')} datetime={toISODateString(summary.pubDate)} />
+                    {summary.category && (
+                      <span class="post-related-category">{summary.category}</span>
+                    )}
+                  </span>
+                </span>
+                <span class="post-related-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .post-related {
+    margin-block-start: var(--space-section);
+  }
+
+  .post-related-title {
+    margin: 0 0 var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--color-text-muted);
+  }
+
+  .post-related-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-related-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    color: var(--color-text);
+  }
+
+  .post-related-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .post-related-name {
+    font-size: var(--text-body);
+    font-weight: 540;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .post-related-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .post-related-arrow {
+    flex: none;
+    color: var(--color-text-muted);
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .post-related-link:hover .post-related-name {
+    color: var(--color-primary);
+  }
+
+  .post-related-link:hover .post-related-arrow {
+    transform: translateX(2px);
+  }
+
+  @media (min-width: 640px) {
+    .post-related-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

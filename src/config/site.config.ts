@@ -169,6 +169,10 @@ export interface PostConfig {
   perPage: number;
   /** Render previous/next links. */
   showPrevNext: boolean;
+  /** Show the reading-progress bar on article pages. */
+  readingProgress: boolean;
+  /** Related-post count under an article; 0 disables the section. */
+  relatedPosts: number;
   toc: {
     /** Render the article TOC. */
     enabled: boolean;
@@ -527,6 +531,8 @@ const siteConfig: SiteConfig = {
   posts: {
     perPage: 6,
     showPrevNext: true,
+    readingProgress: true,
+    relatedPosts: 3,
     toc: {
       enabled: true,
     },
