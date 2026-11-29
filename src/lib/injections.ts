@@ -61,13 +61,18 @@ function resolvePackageDirectory(packageName: string): string | null {
   }
 }
 
+/** Read a UTF-8 file without a leading BOM (Windows tooling often writes one). */
+function readUtf8(path: string): string {
+  return readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
+}
+
 function readManifest(packageName: string, packageDir: string): PackageManifest {
   const manifestPath = join(packageDir, 'package.json');
   if (!existsSync(manifestPath)) {
     fail(`npm package "${packageName}" has no package.json at ${manifestPath}`);
   }
   try {
-    return JSON.parse(readFileSync(manifestPath, 'utf8')) as PackageManifest;
+    return JSON.parse(readUtf8(manifestPath)) as PackageManifest;
   } catch (error) {
     fail(`npm package "${packageName}" has an unreadable package.json: ${String(error)}`);
   }
@@ -118,7 +123,7 @@ function renderNpmEntry(entry: NpmInjectionEntry): string {
   }
 
   const filePath = resolveNpmFile(entry, packageDir);
-  const source = readFileSync(filePath, 'utf8');
+  const source = readUtf8(filePath);
   const attributes = entry.attributes;
 
   if (filePath.endsWith('.css')) {
