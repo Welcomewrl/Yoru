@@ -3,7 +3,7 @@ import { unified } from '@astrojs/markdown-remark';
 import type { MarkdownRenderer } from '@astrojs/markdown-remark';
 
 import siteConfig from '../config/site.config';
-import type { HeroMedia, HeroOverlay, PageTemplateId } from '../config/site.config';
+import type { AuthorProfile, HeroMedia, HeroOverlay, PageTemplateId } from '../config/site.config';
 import { rehypePlugins, remarkPlugins } from './markdown/pipeline';
 
 export type { PageTemplateId };
@@ -62,6 +62,8 @@ export interface PageConfig {
   links?: FriendLink[];
   /** Mono kicker above the title; omitted = template default kicker. */
   kicker?: string;
+  /** Page-level author override (about template); omitted = siteConfig.site.author. */
+  author?: Partial<AuthorProfile>;
 }
 
 /** Identity helper used by every page `config.ts`. */
@@ -347,6 +349,8 @@ export interface ResolvedPageConfig {
   /** Navigation metadata; `null` when the page declares no `nav`. */
   nav: ResolvedPageNav | null;
   links: FriendLink[];
+  /** Author card data: site default merged with the page override. */
+  author: AuthorProfile;
   /** Raw Markdown body; render it with {@link renderPageContent}. */
   content: string;
 }
@@ -449,6 +453,7 @@ export async function resolvePageConfig(slug: string): Promise<ResolvedPageConfi
     hero,
     nav: config.nav ? resolvePageNav(config.nav, title) : null,
     links: config.links ? [...config.links] : [],
+    author: { ...siteConfig.site.author, ...(config.author ?? {}) },
     content: definition.content,
   };
 }

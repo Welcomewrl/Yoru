@@ -303,8 +303,15 @@ export default definePageConfig({
     overlay: { strength: 0.5 }, // 只覆盖需要改的字段，其余沿用 siteConfig.hero.overlay
   },
   links: [],                    // 仅 links 模板使用：FriendLink[]（name/url/description?/avatar?）
+  author: {                     // 仅 about 模板使用：页面级作者卡覆盖，缺省用 siteConfig.site.author
+    name: '志乃 葵',
+    bio: '14 岁，九年级。',
+    avatar: '/images/blogupon/avatar.png',
+  },
 });
 ```
+
+`author` 只覆盖写出的字段，`socials` 等未写字段继续沿用全局配置；导入页/独立作者页可用它避免改全局站点信息。
 
 内置模板（`template` 取值与默认文案）：
 
@@ -317,7 +324,7 @@ export default definePageConfig({
 | `tags` | 标签 | `tags` | 标签云 + 分组预览 |
 | `archive` | 归档 | `archives` | 年份 + 月份时间轴 |
 
-**影响范围**：目录自动成为 `/<目录名>/`（或 `slug` 指定的路径）。会与真实路由冲突的 slug（`posts`、`tags`、`categories`、`page`、`404`、`images`、`media` 等，完整列表见 `src/lib/pages.ts` 的 `RESERVED_SLUGS`）会被跳过，不会破坏站点。页面只负责生成路由，导航仍由 `siteConfig.nav.items` 配置（见进阶 C）。
+**影响范围**：目录自动成为 `/<目录名>/`（或 `slug` 指定的路径）。会与真实路由冲突的 slug（`posts`、`tags`、`categories`、`page`、`404`、`images`、`media` 等，完整列表见 `src/lib/pages.ts` 的 `RESERVED_SLUGS`）会被跳过，不会破坏站点。页面只负责生成路由，导航仍由 `siteConfig.nav.items` 配置（见进阶 C）；声明 `nav` 后会自动并入导航。
 
 **验证方式**：
 

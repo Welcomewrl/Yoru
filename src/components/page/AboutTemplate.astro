@@ -1,8 +1,7 @@
 ---
 // src/components/page/AboutTemplate.astro — about page template.
-import siteConfig from '../../config/site.config';
-import { isExternalHref } from '../../lib/nav';
 import type { ResolvedPageConfig } from '../../lib/pages';
+import { isExternalHref } from '../../lib/nav';
 import PageHeader from './PageHeader.astro';
 
 interface Props {
@@ -12,7 +11,7 @@ interface Props {
 }
 
 const { page, intro = '' } = Astro.props;
-const { author } = siteConfig.site;
+const { author } = page;
 ---
 
 <PageHeader page={page} />
