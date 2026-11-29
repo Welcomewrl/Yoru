@@ -283,6 +283,7 @@ function readConfig(configPath) {
     const site = readBlock(source, 'site');
     const math = readBlock(source, 'math');
     const comments = readBlock(source, 'comments');
+    const player = readBlock(source, 'player');
     const seo = readBlock(source, 'seo');
     const i18n = readBlock(source, 'i18n');
 
@@ -300,6 +301,9 @@ function readConfig(configPath) {
       },
       comments: {
         provider: readScalar(comments, 'provider'),
+      },
+      player: {
+        enabled: readScalar(player, 'enabled'),
       },
       seo: {
         sitemap: readScalar(seo, 'sitemap'),
@@ -451,7 +455,7 @@ function runSwitchChecks(context) {
     return [pending('switch.config', 'switch values readable', config.error)];
   }
   const checks = [];
-  const { math, comments, seo } = config.value;
+  const { math, comments, player, seo } = config.value;
 
   if (math.enabled === false) {
     const mathMarkers = countMarkers(files, 'katex|mathjax|mjx|language-math');
@@ -493,6 +497,31 @@ function runSwitchChecks(context) {
         'switch.comments-none',
         'comments.provider=none leaves no comment DOM',
         `comments.provider=${String(comments.provider)} — switch not exercised`,
+      ),
+    );
+  }
+
+  if (player.enabled === false) {
+    const assets = files.filter((file) => /aplayer|meting/i.test(file.rel));
+    const mounted = context.htmlFiles.filter((file) =>
+      (context.readText(file) ?? '').includes('data-yoru-player'),
+    );
+    checks.push(
+      assets.length === 0 && mounted.length === 0
+        ? pass('switch.player-off', 'player.enabled=false leaves no player assets or markup', '0 asset, 0 mount')
+        : failCheck(
+            'switch.player-off',
+            'player.enabled=false leaves no player assets or markup',
+            `${assets.length} asset(s), ${mounted.length} mounted page(s)`,
+            [...assets.slice(0, 4).map((file) => file.rel), ...mounted.slice(0, 4).map((file) => file.rel)],
+          ),
+    );
+  } else {
+    checks.push(
+      skip(
+        'switch.player-off',
+        'player.enabled=false leaves no player assets or markup',
+        `player.enabled=${String(player.enabled)} — switch not exercised`,
       ),
     );
   }

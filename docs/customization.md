@@ -757,7 +757,7 @@ Select-String -Path dist\about\index.html -Pattern 'page-head-icon'
 
 ```ts
 player: {
-  enabled: true,                 // 关闭时不渲染容器、不加载播放器库
+  enabled: true,                 // 关闭时不渲染容器、不加载播放器库，构建产物也不含播放器资源
   provider: 'aplayer',           // 'aplayer' 用 audio 列表；'meting' 用 Meting API
   position: 'bottom-left',       // 固定面板角落：bottom-left / bottom-right
   mini: false,                   // true = 只显示封面小条

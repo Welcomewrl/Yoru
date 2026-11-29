@@ -1,0 +1,73 @@
+---
+// src/components/player/MusicPlayerClient.astro — lazy APlayer/Meting loader.
+---
+
+<script>
+  declare const __YORU_PLAYER_ENABLED__: boolean;
+
+  const root = document.querySelector<HTMLElement>('[data-yoru-player]');
+  if (__YORU_PLAYER_ENABLED__ && root) {
+    const configNode = root.querySelector<HTMLScriptElement>('[data-player-config]');
+    const config = JSON.parse(configNode?.textContent ?? '{}') as {
+      provider: 'aplayer' | 'meting';
+      mini: boolean;
+      volume: number;
+      theme: string;
+      storageKey: string;
+      audio: Array<Record<string, string>>;
+    };
+    const loadScript = (url: string): Promise<void> =>
+      new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`failed to load ${url}`));
+        document.head.append(script);
+      });
+    const loadStyle = (url: string): void => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.append(link);
+    };
+
+    void (async () => {
+      const [{ default: aplayerUrl }, { default: aplayerCssUrl }, { default: skinCssUrl }] =
+        await Promise.all([
+          import('aplayer/dist/APlayer.min.js?url'),
+          import('aplayer/dist/APlayer.min.css?url'),
+          import('./player.css?url'),
+        ]);
+      loadStyle(aplayerCssUrl);
+      loadStyle(skinCssUrl);
+      await loadScript(aplayerUrl);
+
+      if (config.provider === 'meting') {
+        const { default: metingUrl } = await import('meting/dist/Meting.min.js?url');
+        await loadScript(metingUrl);
+        return;
+      }
+
+      const APlayer = (window as unknown as { APlayer?: new (options: unknown) => unknown }).APlayer;
+      const mount = root.querySelector<HTMLElement>('[data-player-mount]');
+      if (!APlayer || !mount) return;
+      const hasLrc = config.audio.some(
+        (track) => typeof track.lrc === 'string' && track.lrc.length > 0,
+      );
+      new APlayer({
+        container: mount,
+        audio: config.audio,
+        mini: config.mini,
+        autoplay: false,
+        fixed: false,
+        listFolded: true,
+        volume: config.volume,
+        theme: config.theme,
+        storageName: config.storageKey,
+        lrcType: hasLrc ? 3 : 0,
+        preload: 'metadata',
+      });
+    })().catch(() => undefined);
+  }
+</script>

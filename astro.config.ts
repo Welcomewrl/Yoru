@@ -112,6 +112,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [mathStylesPlugin()],
+    define: {
+      // Lets Rollup drop the player's dynamic imports (and their assets) when off.
+      __YORU_PLAYER_ENABLED__: JSON.stringify(siteConfig.player.enabled),
+    },
     server: {
       watch: {
         // Ignore scratch builds and generated output.
