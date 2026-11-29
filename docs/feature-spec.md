@@ -18,12 +18,14 @@
 | 文章渲染终点（TOC/前后篇/代码/图片） | ✅（t5/t17） |
 | 阅读进度与相关文章 | ✅（`posts.readingProgress` / `posts.relatedPosts`） |
 | 正文图片大图预览 | ✅（`posts.imageZoom`，Esc / 点击背景关闭，焦点圈定 + 背景 inert） |
+| 文章级覆盖 | ✅（frontmatter `toc` / `related` / `readingProgress` / `imageZoom`，缺省回退站点配置） |
 | 可发现性（canonical/OG） | ✅ |
-| 可发现性（sitemap/RSS/robots/JSON-LD） | ✅（t14；文章 Article/Breadcrumb、模板 WebPage/Breadcrumb） |
+| 可发现性（sitemap/RSS/robots/JSON-LD） | ✅（t14；sitemap 文章带 lastmod，文章 Article/Breadcrumb、模板 WebPage/Breadcrumb） |
 | 搜索 | ✅（t13） |
-| 多语言 | ✅（t16 文章级可选） |
-| 全局音乐播放器 | ✅（APlayer / MetingJS，按需加载） |
+| 多语言 | ✅（t16 文章级可选；界面文案走 `src/i18n`） |
+| 全局音乐播放器 | ✅（APlayer / MetingJS，按需加载；关闭时产物零资源） |
 | 文章内嵌媒体与脚本 | ✅（video/audio 主题化控件、iframe、内联 script） |
+| 性能与降级 | ✅（KaTeX 按页加载、图片固有尺寸、播放器资源裁剪、reduced-motion/transparency） |
 
 ---
 
