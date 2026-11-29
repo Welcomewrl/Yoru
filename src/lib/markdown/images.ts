@@ -3,6 +3,7 @@ import type { Element, Properties, Root } from 'hast';
 import type { VFile } from 'vfile';
 
 import { PROSE_LABELS } from './labels';
+import { probeLocalImageSize } from './image-size';
 import {
   hasOwn,
   type MdxJsxElementNode,
@@ -86,7 +87,19 @@ function transformImageElement(
     delete properties.title;
   }
 
-  // 2) alt / decorative handling.
+  // 2) Probe local assets so lazy images reserve their aspect ratio (no CLS).
+  const src = typeof properties.src === 'string' ? properties.src : '';
+  const intrinsic = probeLocalImageSize(src);
+  if (intrinsic) {
+    if (toDimension(properties.width) === undefined) {
+      properties.width = intrinsic.width;
+    }
+    if (toDimension(properties.height) === undefined) {
+      properties.height = intrinsic.height;
+    }
+  }
+
+  // 3) alt / decorative handling.
   const altAttribute = properties.alt;
   const hasAlt = hasOwn(properties, 'alt') && (typeof altAttribute === 'string' || altAttribute === null);
   const alt = typeof altAttribute === 'string' ? altAttribute.trim() : '';
@@ -167,6 +180,17 @@ function transformMdxImage(
       }
     }
     image.attributes = image.attributes.filter((attribute) => attribute.name !== 'title');
+  }
+
+  // Intrinsic size for local assets, as in `.md`.
+  const intrinsic = probeLocalImageSize(readAttribute('src') ?? '');
+  if (intrinsic) {
+    if (toDimension(readAttribute('width')) === undefined) {
+      setAttribute('width', String(intrinsic.width));
+    }
+    if (toDimension(readAttribute('height')) === undefined) {
+      setAttribute('height', String(intrinsic.height));
+    }
   }
 
   const hasAlt = findAttribute('alt') !== undefined;

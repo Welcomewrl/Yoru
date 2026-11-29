@@ -39,7 +39,7 @@
 ## 2. 正文图片
 
 - 管线统一补：`loading="lazy"`、`decoding="async"`、`max-width:100%`、`height:auto`。
-- 尺寸约定：markdown 图片 title 以 `=宽x高` 开头时解析为 `width`/`height` 并移除 title（`![架构图](/images/a.png "=1200x675")`）；也允许内联 `<img width height>`。
+- 尺寸约定：markdown 图片 title 以 `=宽x高` 开头时解析为 `width`/`height` 并移除 title（`![架构图](/images/a.png "=1200x675")`）；也允许内联 `<img width height>`。未写尺寸的本地图片（`/images/…`、`/media/…`）在构建期探测 PNG/GIF/JPEG/WebP/SVG 头，自动补 `width`/`height`，避免懒加载引发布局跳动。
 - alt 策略：空 alt（`![]()`）视为装饰图 → `alt=""` + `aria-hidden="true"`；内联 `<img>` 缺 alt 时构建期警告并按装饰图处理。**不**用文件名冒充 alt。
 - 灯箱：正文图片点击打开 `<dialog>` 放大（Esc/遮罩关闭、焦点圈定与还焦、caption 用 alt）；reduced-motion 无动画；封面不参与。
 - 占位：不做 LQIP/自动优化管线；无尺寸时用 `--color-code-bg` 作为骨架底色，避免布局跳动（由尺寸约定保证）。
