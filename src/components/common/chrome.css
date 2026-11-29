@@ -17,7 +17,7 @@
   --chrome-motion-drawer-close: 200ms;
   --chrome-motion-tag: 140ms;
   --chrome-motion-backtop: 180ms;
-  
+
   --chrome-ease-magnet: var(--ease-magnet, var(--ease-in-out));
 }
 
@@ -279,7 +279,7 @@ html:has([data-hero]) .nav-shell[data-nav-state='auto'] .nav-bar :is(.nav-search
 /* Hero 模式下的深色玻璃背景 */
 .nav-dropdown-panel[data-surface='media'] {
   --titlebar-text: var(--color-on-overlay);
-  background-color: color-mix(in oklab, #0f172a 85%, transparent) !important; 
+  background-color: color-mix(in oklab, #0f172a 85%, transparent) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
   color: var(--color-on-overlay) !important;

@@ -52,10 +52,10 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
   const syncPanelPosition = useCallback((): void => {
     const trigger = triggerRef.current;
     if (!trigger) return;
-    
+
     const rect = trigger.getBoundingClientRect();
     const top = rect.bottom + 8;
-    
+
     const validLeft = Number.isNaN(rect.left) ? 0 : Math.max(8, rect.left);
     const validRight = Number.isNaN(window.innerWidth - rect.right) ? 8 : Math.max(8, window.innerWidth - rect.right);
 
@@ -81,9 +81,9 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
 
   useEffect(() => {
     if (!open) return;
-    
+
     syncPanelPosition();
-    
+
     let frame = 0;
     const schedule = (): void => {
       if (frame === 0) {
@@ -107,12 +107,12 @@ export default function NavDropdown(props: NavDropdownProps): ReactElement {
           const navState = navbar?.dataset.navState;
           const heroVisible = hero ? hero.getBoundingClientRect().bottom > 0 : false;
           const isMedia = navState === 'overlay' || (navState === 'auto' && heroVisible);
-          
+
           setOverMedia((prev) => (prev !== isMedia ? isMedia : prev));
         });
       }
     };
-    
+
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     return () => {

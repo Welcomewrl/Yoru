@@ -23,8 +23,7 @@ const classes = [
   .filter(Boolean)
   .join(' ');
 
-// 【修复】使用布尔值 true 替代空字符串，确保 JS 引擎准确抓取。
-const acrylicAttr = isGhost ? undefined : true; 
+const acrylicAttr = isGhost ? undefined : true;
 ---
 
 {
@@ -54,7 +53,6 @@ const acrylicAttr = isGhost ? undefined : true;
     text-align: center;
     white-space: nowrap;
     cursor: pointer;
-    /* 【新增】开启 3D 渲染上下文，防止伪元素层级问题 */
     transform-style: preserve-3d;
   }
 

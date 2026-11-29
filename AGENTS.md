@@ -1,5 +1,7 @@
 ## Development
 
+Source conventions (headers, comments, config layering) live in [`CODE_STYLE.md`](CODE_STYLE.md). Run `npm run check:style` before committing.
+
 When starting the dev server, use background mode:
 
 ```

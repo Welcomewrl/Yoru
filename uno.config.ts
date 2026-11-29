@@ -1,26 +1,10 @@
+// uno.config.ts — UnoCSS utilities mapped to design tokens.
 import { defineConfig, presetWind3 } from 'unocss';
 
 /**
- * UnoCSS configuration for Yoru (see docs/design-language.md).
- *
- * Every color, radius, shadow, blur, duration and typographic scale maps to a
- * CSS variable from src/styles/tokens.css, so utilities follow the light/dark
- * theme and the accessibility fallbacks automatically. Components must never
- * write raw colors, blur values or durations: use these utilities or
- * var(--token) directly.
- *
- * Utility names (examples):
- * - colors:   bg-bg, bg-bg-deep, bg-surface, border-line, border-edge,
- *             text-fg, text-fg-soft, text-fg-muted, text-primary, text-accent
- * - radius:   rounded-sheet | sheet-sm | raised | button | dropdown | pill
- * - shadow:   shadow-float
- * - type:     display, title-h1, title-h2, title-h3, meta, hairline
- * - sheets:   acrylic, acrylic-raised, acrylic-interactive
- * - focus:    focus-ring
- * - layout:   page-container
- *
- * Do not use opacity modifiers on token colors (e.g. bg-surface/50): the values
- * are CSS variables, introduce a dedicated token instead.
+ * UnoCSS config: utilities map to tokens in src/styles/tokens.css.
+ * Components use these utilities or var(--token), never raw colors or durations.
+ * Do not add opacity modifiers to token colors; add a token instead.
  */
 export default defineConfig({
   presets: [presetWind3()],

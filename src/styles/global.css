@@ -92,7 +92,7 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 
 /* 交互面板。Hover 与 Press 共同驱动颜色和物理形变 */
 .acrylic--interactive {
-  /* 
+  /*
    * 底色混合公式：
    * Hover 时混入 15% 背景色，Press 时混入 60% 背景色。
    * 两者相加最高不会超过 100%。
@@ -103,15 +103,15 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
     var(--color-bg) min(100%, (var(--press, 0) * 60% + var(--hover, 0) * 15%))
   );
 
-  /* 
+  /*
    * 跟随指针的局部凹陷光晕：
-   * Hover 时产生 15% 的浅光晕，Press 时加深到 80% 
+   * Hover 时产生 15% 的浅光晕，Press 时加深到 80%
    */
   background-image: radial-gradient(
     circle at calc(50% + var(--px, 0) * 50%) calc(50% + var(--py, 0) * 50%),
     color-mix(
-      in srgb, 
-      var(--color-bg) min(100%, calc(var(--press, 0) * 80% + var(--hover, 0) * 15%)), 
+      in srgb,
+      var(--color-bg) min(100%, calc(var(--press, 0) * 80% + var(--hover, 0) * 15%)),
       transparent
     ) 0%,
     transparent 65%

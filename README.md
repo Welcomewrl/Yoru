@@ -55,6 +55,7 @@ npm run dev
 | `npm run build` | 构建静态站点到 `dist/`（按配置产出 `rss.xml`、`robots.txt`、`search-index.json`、sitemap 等） |
 | `npm run preview` | 本地预览 `dist/` 产物 |
 | `npm run check` | Astro 模板与类型检查（`astro check`） |
+| `npm run check:style` | 源码规范检查（文件头、注释长度、TODO/emoji、尾随空格），规则见 [`CODE_STYLE.md`](CODE_STYLE.md) |
 | `npx tsc --noEmit` | 纯 TypeScript 类型检查（不经过 Astro 编译器） |
 | `npm run astro -- <args>` | 直接调用 Astro CLI，例如 `npm run astro -- --version` |
 
@@ -118,6 +119,7 @@ npm run dev
 - [`docs/directory-structure.md`](docs/directory-structure.md)：真实目录树、目录职责、常改/不改标注与六条最短路径。
 - [`docs/feature-spec.md`](docs/feature-spec.md)：功能规格（代码块、图片、搜索、评论、SEO、页面系统、多语言等验收口径）。
 - [`docs/design-language.md`](docs/design-language.md)：设计语言（材质、颜色、动效、磁力场、无障碍与验收要点）。
+- [`CODE_STYLE.md`](CODE_STYLE.md)：源码规范与配置分层（文件头、注释、命名、验证流程）。
 
 ## 演示素材
 

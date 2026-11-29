@@ -10,6 +10,7 @@
     "build": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs build",
     "preview": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs preview",
     "check": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs check",
+    "check:style": "node scripts/check-style.mjs",
     "astro": "node --require ./scripts/vite-windows-sandbox-shim.cjs ./node_modules/astro/bin/astro.mjs"
   },
   "dependencies": {

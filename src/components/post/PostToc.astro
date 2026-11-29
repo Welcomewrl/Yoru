@@ -77,7 +77,7 @@ const { links } = Astro.props;
     function update(): void {
       const readingLine = readReadingLine();
       let current = targets[0].slug;
-      
+
       // 遍历找出最后一个位于阅读线上方的标题
       for (const target of targets) {
         if (target.heading.getBoundingClientRect().top <= readingLine) {
@@ -105,7 +105,7 @@ const { links } = Astro.props;
       rootMargin: `-${readReadingLine()}px 0px -40% 0px`,
       threshold: 0,
     });
-    
+
     for (const target of targets) {
       observer.observe(target.heading);
     }

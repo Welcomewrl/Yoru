@@ -1,49 +1,8 @@
 #!/usr/bin/env node
+// scripts/qa/audit.mjs — audit a built dist/ against the theme contract.
 /**
- * Yoru QA — build output audit.
- *
- * Audits an already-built `dist/` (or any directory produced by
- * `astro build`) against the theme contract. Everything is checked from the
- * build artifacts plus the switch values read from
- * `src/config/site.config.ts` — no Astro runtime, no third-party packages.
- *
- * Groups (run a subset with --groups):
- *   switch    switch-off guarantees: no math markers when math.enabled=false,
- *             no comment markers when comments.provider=none, no feed file or
- *             <link rel="alternate"> when seo.feed=false.
- *   search    dist/search-index.json vs article pages, field completeness and
- *             URL parity.
- *   rss       dist/rss.xml existence, item count, RFC 822 dates, channel fields.
- *   robots    dist/robots.txt and its Sitemap line.
- *   sitemap   sitemap-*.xml existence, absolute URLs, 404/search-index/rss/
- *             robots exclusion, parity with built pages.
- *   jsonld    every page has >= 1 JSON-LD block and each block JSON.parses.
- *   structure dist CSS material markers: standard backdrop-filter (never
- *             -webkit-only), @view-transition, [data-acrylic-surface], and no
- *             static will-change.
- *   h1        exactly one <h1> per page (simple regex count).
- *
- * Usage:
- *   node scripts/qa/audit.mjs [options]
- *
- * Options:
- *   --dist <dir>        build output to audit            (default: dist)
- *   --config <file>     site config with the switches    (default: src/config/site.config.ts)
- *   --out <file>        JSON report                      (default: .tmp/qa-audit.json)
- *   --groups <a,b>      only run these groups            (default: all)
- *   --allow-pending     treat pending checks as non-fatal (feature not built yet)
- *   --verbose           list every page/entry behind a check
- *   --json-only         write the JSON report, keep stdout silent
- *   --list              print group ids and exit
- *   -h, --help          show this help
- *
- * Output: the JSON report at --out plus a human summary on stdout.
- * Exit:   0 = every check passed (pending checks ignored only with
- *             --allow-pending), 1 = at least one failure, 2 = bad usage or
- *             missing build output.
- *
- * Planned consumer: t9 (acceptance run) calls this after each build and reads
- * `.tmp/qa-audit.json` for the machine-checkable part of the acceptance report.
+ * Groups: switch, search, rss, robots, sitemap, jsonld, structure, h1.
+ * Run `node scripts/qa/audit.mjs --help` for options.
  */
 import fs from 'node:fs';
 import path from 'node:path';
