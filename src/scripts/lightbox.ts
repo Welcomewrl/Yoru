@@ -1,23 +1,4 @@
-/**
- * Body-image lightbox controller (docs/feature-spec.md §2 "灯箱",
- * docs/design-language.md §12 "灯箱打开/关闭").
- *
- * The trigger buttons are generated at build time by
- * src/lib/markdown/images.ts (`button[data-lightbox-trigger]` around every
- * meaningful body image); this script only owns the single native `<dialog>`
- * rendered by src/components/post/Lightbox.astro.
- *
- * Why a controller instead of per-image components:
- * - one dialog per article, so opening an image never grows the DOM;
- * - `<button>` triggers are keyboard reachable for free and the click is
- *   delegated, so images added by a future pipeline need no extra wiring;
- * - `showModal()` provides Esc, focus containment and the top-layer backdrop
- *   natively; the script adds backdrop-click dismissal, focus restoration,
- *   caption wiring, a body scroll lock and a close animation whose length is
- *   read from the computed CSS (so `prefers-reduced-motion` closes instantly).
- *
- * Decorative images never reach this script: the pipeline does not wrap them.
- */
+// src/scripts/lightbox.ts — body-image lightbox controller.
 const TRIGGER_SELECTOR = '[data-lightbox-trigger]';
 const DIALOG_SELECTOR = '[data-lightbox]';
 const IMAGE_SELECTOR = '[data-lightbox-image]';
@@ -49,13 +30,7 @@ function findLightbox(doc: Document): LightboxElements | null {
   };
 }
 
-/**
- * Current duration of the dialog's close animation, in milliseconds.
- *
- * Reads the computed `animation-duration` (which the reduced-motion rules set
- * to `none`/`1ms`) instead of hard-coding a number, so the JS never outruns the
- * CSS transition it is waiting for.
- */
+/** Current duration of the dialog's close animation, in milliseconds. */
 function readCloseDuration(dialog: HTMLElement): number {
   const value = getComputedStyle(dialog).animationDuration;
   const first = value.split(',')[0]?.trim() ?? '';
@@ -76,10 +51,7 @@ function triggerSource(trigger: Element): { src: string; alt: string } | null {
   return src ? { src, alt: image.alt.trim() } : null;
 }
 
-/**
- * Wire the body-image lightbox. Returns a teardown function (used by nothing
- * today; kept so the initialiser can be composed in tests).
- */
+/** Wire the body-image lightbox; returns a teardown function. */
 export function initLightbox(doc: Document = document): () => void {
   const elements = findLightbox(doc);
   if (!elements) {
@@ -159,8 +131,7 @@ export function initLightbox(doc: Document = document): () => void {
       open(trigger);
       return;
     }
-    // A click on the dialog element itself is a click on the backdrop: the
-    // figure (and everything inside it) sits on top of the dialog.
+    // A click on the dialog itself is a click on the backdrop.
     if (dialog.open && event.target === dialog) {
       requestClose();
     }

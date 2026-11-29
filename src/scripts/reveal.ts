@@ -1,15 +1,4 @@
-/**
- * Entrance and scroll-reveal choreography (see docs/design-language.md §10.3).
- *
- * - [data-enter]: one-time entrance for the first screen. Delay is
- *   index * --enter-stagger, at most 6 elements.
- * - [data-reveal]: IntersectionObserver reveal (threshold .15, once), with a
- *   40ms stagger inside the same parent group, at most 6 elements.
- *
- * Elements stay visible without JavaScript: the "ready" classes that hide them
- * are only added by this script, and prefers-reduced-motion skips it entirely.
- * No dependencies; delegated observers only, no per-element listeners.
- */
+// src/scripts/reveal.ts — entrance and scroll-reveal choreography.
 export interface RevealOptions {
   /** Maximum number of staggered entrance elements (default 6). */
   maxEnterItems?: number;

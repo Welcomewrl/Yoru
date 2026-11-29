@@ -1,18 +1,4 @@
-/**
- * Copy-to-clipboard behaviour for Yoru code blocks.
- *
- * Injected verbatim (as an inline module script) into documents that contain
- * code blocks by src/lib/markdown/code-block.ts; a future client island may
- * import it too, so the IIFE is idempotent (`window.__yoruCodeCopy`).
- *
- * Contract (docs/feature-spec.md §1, §13):
- * - copies `code.textContent`, i.e. the original code only: line numbers are CSS
- *   pseudo-elements, and the file name / language labels live outside <code>;
- * - one delegated click listener, real <button type="button"> targets;
- * - success is announced through the sr-only aria-live="polite" node, the icon
- *   crossfades, and both reset after 1.6 s;
- * - failures keep a readable status message instead of a silent no-op.
- */
+// src/scripts/code-copy.js — copy-to-clipboard behaviour for code blocks.
 (function () {
   if (typeof window === 'undefined' || window.__yoruCodeCopy) {
     return;
