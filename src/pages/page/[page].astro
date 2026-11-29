@@ -4,6 +4,7 @@ import HomeSection from '../../components/home/HomeSection.astro';
 import siteConfig from '../../config/site.config';
 import { getAllTags, getPublishedPosts } from '../../lib/blog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { t } from '../../i18n';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -27,13 +28,13 @@ const posts = await getPublishedPosts();
 const tags = await getAllTags();
 const totalPages = Math.max(1, Math.ceil(posts.length / perPage));
 const pagePosts = posts.slice((page - 1) * perPage, page * perPage);
-const pageLabel = `第 ${page} 页`;
+const pageLabel = t('home.pageLabel', { page });
 const pad = (value: number): string => String(value).padStart(2, '0');
 ---
 
-<BaseLayout title={pageLabel} description={`${siteConfig.site.description}（${pageLabel}）`}>
+<BaseLayout title={pageLabel} description={`${siteConfig.site.description} · ${pageLabel}`}>
   <header class="page-container page-heading">
-    <p class="meta text-fg-muted">page {pad(page)} / {pad(totalPages)}</p>
+    <p class="meta text-fg-muted">{t('home.pageIndicator', { current: pad(page), total: pad(totalPages) })}</p>
     <h1 class="title-h1 mt-3">{pageLabel}</h1>
   </header>
 

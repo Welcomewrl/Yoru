@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
+import { t } from '../../i18n';
 import { searchIndex, type SearchHit, type SearchIndexEntry } from '../../lib/search';
 import { CloseIcon, SearchIcon } from '../nav/icons';
 import SearchResult from './SearchResult';
@@ -17,8 +18,8 @@ const CLOSE_DURATION = 160;
 /** Input debounce (feature-spec §5). */
 const DEBOUNCE_MS = 120;
 
-const EMPTY_HINT = '输入关键词开始检索 · ↑↓ 选择 · Enter 打开';
-const EMPTY_RESULT_HINT = '没有匹配结果。仅检索标题、标签、分类、小标题与描述，正文不参与检索。';
+const EMPTY_HINT = t('search.emptyHint');
+const EMPTY_RESULT_HINT = t('search.emptyResultHint');
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -232,15 +233,15 @@ export default function SearchDialog(): ReactElement {
 
   const liveMessage = useMemo((): string => {
     if (status === 'loading') {
-      return '正在加载搜索索引';
+      return t('search.loadingAnnounce');
     }
     if (status === 'error') {
-      return '搜索索引加载失败，可重试';
+      return t('search.errorAnnounce');
     }
     if (query.trim().length === 0) {
       return '';
     }
-    return hits.length > 0 ? `找到 ${hits.length} 条结果` : '没有匹配结果';
+    return hits.length > 0 ? t('search.resultsCount', { count: hits.length }) : t('search.noResults');
   }, [status, query, hits.length]);
 
   const activeOptionId = hits.length > 0 ? `${listId}-${active}` : undefined;
@@ -253,7 +254,7 @@ export default function SearchDialog(): ReactElement {
         type="button"
         className="search-trigger acrylic acrylic--interactive"
         data-acrylic data-magnet-depth="2"
-        aria-label="搜索"
+        aria-label={t('search.trigger')}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => (open ? closeDialog(true) : openDialog())}
@@ -277,7 +278,7 @@ export default function SearchDialog(): ReactElement {
                 className="search-dialog acrylic acrylic--raised"
                 role="dialog"
                 aria-modal="true"
-                aria-label="站内搜索"
+                aria-label={t('search.dialogLabel')}
                 data-acrylic-surface
                 data-closing={closing ? 'true' : undefined}
                 onKeyDown={onKeyDown}
@@ -295,8 +296,8 @@ export default function SearchDialog(): ReactElement {
                     aria-controls={listId}
                     aria-autocomplete="list"
                     aria-activedescendant={activeOptionId}
-                    aria-label="搜索文章"
-                    placeholder="搜索标题、标签、分类或小标题"
+                    aria-label={t('search.inputLabel')}
+                    placeholder={t('search.placeholder')}
                     autoComplete="off"
                     spellCheck={false}
                     data-search-focusable
@@ -306,7 +307,7 @@ export default function SearchDialog(): ReactElement {
                   <button
                     type="button"
                     className="search-close"
-                    aria-label="关闭搜索"
+                    aria-label={t('search.close')}
                     data-search-focusable
                     onClick={() => closeDialog(true)}
                   >
@@ -315,12 +316,12 @@ export default function SearchDialog(): ReactElement {
                 </div>
 
                 <div className="search-body">
-                  {status === 'loading' && <p className="search-message">正在加载索引…</p>}
+                  {status === 'loading' && <p className="search-message">{t('search.loading')}</p>}
                   {status === 'error' && (
                     <div className="search-message">
-                      <p>索引加载失败，请检查网络后重试。</p>
+                      <p>{t('search.error')}</p>
                       <button type="button" className="search-retry" onClick={retry}>
-                        重试
+                        {t('search.retry')}
                       </button>
                     </div>
                   )}
@@ -331,7 +332,7 @@ export default function SearchDialog(): ReactElement {
                     <p className="search-message">{EMPTY_RESULT_HINT}</p>
                   )}
                   {hits.length > 0 && (
-                    <ul className="search-list" id={listId} role="listbox" aria-label="搜索结果">
+                    <ul className="search-list" id={listId} role="listbox" aria-label={t('search.listLabel')}>
                       {hits.map((hit, index) => (
                         <SearchResult
                           key={hit.url}

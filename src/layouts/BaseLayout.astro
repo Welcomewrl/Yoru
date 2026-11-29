@@ -17,6 +17,7 @@ import MusicPlayer from '../components/player/MusicPlayer.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
 import { themeColors } from '../config/theme.config';
+import { t } from '../i18n';
 import { THEME_COLOR_META } from '../lib/theme';
 import { getThemeInitScript } from '../lib/theme-init';
 
@@ -142,7 +143,7 @@ const customThemeStyle = `
   <body class="flex min-h-[100dvh] flex-col bg-bg text-fg">
     <BodyStartInjections />
     <PageLoader />
-    <a class="skip-link" href="#main">跳到主要内容</a>
+    <a class="skip-link" href="#main">{t('common.skipToContent')}</a>
     <Navbar heroOverlay={heroOverlay} />
     <main id="main" class="flex-1">
       <slot />

@@ -62,7 +62,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
             </li>
           ) : (
             <li>
-              <a class="pagination-page" href={pagePath(item)} aria-label={`第 ${item} 页`} data-acrylic>
+              <a class="pagination-page" href={pagePath(item)} aria-label={t('home.pageLabel', { page: item })} data-acrylic>
                 {pad(item)}
               </a>
             </li>
