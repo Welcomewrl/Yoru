@@ -1,0 +1,100 @@
+/* src/styles/prose-media.css — themed controls for prose video/audio. */
+
+.prose .prose-media {
+  margin: 1.25em 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sheet-sm);
+  background-color: var(--color-bg-deep);
+}
+
+.prose .prose-media video,
+.prose .prose-media audio {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  background-color: var(--color-bg-deep);
+}
+
+.prose .prose-media-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--hairline);
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+}
+
+.prose .prose-media[data-kind='audio'] .prose-media-bar {
+  border-top: 0;
+}
+
+.prose .prose-media-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sheet-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.prose .prose-media-button:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--sheet-border));
+  color: var(--color-primary);
+}
+
+.prose .prose-media-time {
+  flex: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prose .prose-media-range {
+  min-width: 0;
+  height: 4px;
+  flex: 1;
+  appearance: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-line);
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.prose .prose-media-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.prose .prose-media-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.prose .prose-media-volume {
+  flex: 0 1 90px;
+}
+
+@media (max-width: 479.98px) {
+  .prose .prose-media-volume {
+    display: none;
+  }
+}

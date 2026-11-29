@@ -1,0 +1,63 @@
+---
+// src/components/common/PageLoader.astro — top load progress bar.
+---
+
+<div class="page-loader" data-page-loader aria-hidden="true"></div>
+
+<script is:inline>
+  (() => {
+    const bar = document.querySelector('[data-page-loader]');
+    if (!bar) return;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      bar.setAttribute('data-done', 'true');
+      window.setTimeout(() => bar.remove(), 300);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', finish, { once: true });
+    } else {
+      finish();
+    }
+    window.setTimeout(finish, 1500);
+  })();
+</script>
+
+<style>
+  .page-loader {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-toast);
+    width: 0;
+    height: 2px;
+    background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary) 48%, transparent);
+    animation: page-loader-grow 1.1s var(--ease-out) forwards;
+    pointer-events: none;
+  }
+
+  .page-loader[data-done='true'] {
+    width: 100%;
+    opacity: 0;
+    transition:
+      width var(--motion-2) var(--ease-out),
+      opacity var(--motion-3) var(--ease-out);
+  }
+
+  @keyframes page-loader-grow {
+    from {
+      width: 0;
+    }
+    to {
+      width: 72%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-loader {
+      display: none;
+    }
+  }
+</style>

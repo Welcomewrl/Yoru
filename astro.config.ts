@@ -110,6 +110,10 @@ if (!siteConfig.seo.feed) {
 export default defineConfig({
   site: siteConfig.site.url,
   integrations,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   markdown: {
     processor: unified({ remarkPlugins, rehypePlugins }),
     // Shiki stays the highlighter. The theme pair lives in

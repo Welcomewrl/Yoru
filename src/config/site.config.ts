@@ -295,6 +295,55 @@ export interface NpmInjectionEntry extends ScriptInjectionBase {
 /** One injection entry. */
 export type InjectionEntry = InlineInjectionEntry | ModuleInjectionEntry | NpmInjectionEntry;
 
+/* --- Player ---------------------------------------------------------------- */
+
+/** Music player provider. */
+export type PlayerProvider = 'aplayer' | 'meting';
+
+/** One APlayer track; `url` accepts an absolute URL or a /public path. */
+export interface PlayerAudio {
+  name: string;
+  artist?: string;
+  url: string;
+  cover?: string;
+  lrc?: string;
+}
+
+/** MetingJS playlist source (server/type/id are the Meting API fields). */
+export interface PlayerMeting {
+  /** Meting API endpoint; omit for the public API. */
+  api?: string;
+  /** Music platform: netease, tencent, kugou, xiami, baidu. */
+  server: string;
+  /** Playlist kind: playlist, song, album, search, artist. */
+  type: string;
+  /** Platform id (playlist id, song id, …). */
+  id: string;
+  /** `auto` lets Meting expand the response into a track list. */
+  auto?: string;
+}
+
+/** Site-wide fixed music player. */
+export interface PlayerConfig {
+  /** Mount the player (libraries load only when true). */
+  enabled: boolean;
+  provider: PlayerProvider;
+  /** Fixed corner of the mini player. */
+  position: 'bottom-right' | 'bottom-left';
+  /** Start collapsed to the mini bar. */
+  mini: boolean;
+  /** Initial volume, 0–1. */
+  volume: number;
+  /** Accent colour for APlayer controls. */
+  theme: string;
+  /** localStorage key for volume and playlist state. */
+  storageKey: string;
+  /** Tracks for provider `aplayer`; ignored by meting. */
+  audio: PlayerAudio[];
+  /** Playlist source for provider `meting`. */
+  meting?: PlayerMeting;
+}
+
 /* --- Footer ---------------------------------------------------------------- */
 
 /** Footer link. */
@@ -361,6 +410,7 @@ export interface SiteConfig {
   math: MathConfig;
   comments: CommentsConfig;
   injections: InjectionEntry[];
+  player: PlayerConfig;
   footer: FooterConfig;
   pages: PagesConfig;
   seo: SeoConfig;
@@ -423,6 +473,18 @@ const siteConfig: SiteConfig = {
   // Provider templates: docs/customization.md (comments section).
   comments: {
     provider: 'none',
+  },
+
+  // Example setup: docs/customization.md (player section).
+  player: {
+    enabled: false,
+    provider: 'aplayer',
+    position: 'bottom-left',
+    mini: false,
+    volume: 0.7,
+    theme: '#5b74e8',
+    storageKey: 'yoru-player',
+    audio: [],
   },
 
   theme: {

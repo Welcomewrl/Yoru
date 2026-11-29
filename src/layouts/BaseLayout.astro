@@ -3,14 +3,17 @@
 import '@unocss/reset/tailwind.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/prose-media.css';
 import 'uno.css';
 
 import Footer from '../components/footer/Footer.astro';
+import PageLoader from '../components/common/PageLoader.astro';
 import BodyEndInjections from '../components/injections/BodyEndInjections.astro';
 import BodyStartInjections from '../components/injections/BodyStartInjections.astro';
 import FooterInjections from '../components/injections/FooterInjections.astro';
 import HeadInjections from '../components/injections/HeadInjections.astro';
 import Navbar from '../components/nav/Navbar.astro';
+import MusicPlayer from '../components/player/MusicPlayer.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
 import { themeColors } from '../config/theme.config';
@@ -138,6 +141,7 @@ const customThemeStyle = `
 
   <body class="flex min-h-[100dvh] flex-col bg-bg text-fg">
     <BodyStartInjections />
+    <PageLoader />
     <a class="skip-link" href="#main">跳到主要内容</a>
     <Navbar heroOverlay={heroOverlay} />
     <main id="main" class="flex-1">
@@ -146,9 +150,11 @@ const customThemeStyle = `
     <Footer>
       <FooterInjections slot="footer-extra" />
     </Footer>
+    <MusicPlayer />
     <script>
       import '../scripts/acrylic';
       import '../scripts/reveal';
+      import '../scripts/prose-media';
     </script>
     <BodyEndInjections />
   </body>

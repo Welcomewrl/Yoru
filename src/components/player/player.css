@@ -1,0 +1,92 @@
+/* src/components/player/player.css — theme skin for APlayer / MetingJS. */
+
+.yoru-player {
+  position: fixed;
+  z-index: var(--z-sticky);
+  width: min(400px, calc(100vw - 2 * var(--space-5)));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+}
+
+.yoru-player[data-position='bottom-left'] {
+  left: max(var(--space-5), env(safe-area-inset-left, 0px));
+}
+
+.yoru-player[data-position='bottom-right'] {
+  right: max(var(--space-5), env(safe-area-inset-right, 0px));
+}
+
+.yoru-player-mount {
+  width: 100%;
+}
+
+.yoru-player .aplayer,
+meting-js .aplayer {
+  width: 100%;
+  border: 1px solid var(--sheet-border);
+  border-radius: var(--radius-raised);
+  background-color: var(--sheet-bg);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.yoru-player .aplayer-body,
+meting-js .aplayer-body {
+  background-color: transparent;
+}
+
+.yoru-player .aplayer .aplayer-info,
+meting-js .aplayer .aplayer-info {
+  border-top: 1px solid var(--hairline);
+  color: var(--color-text);
+}
+
+.yoru-player .aplayer .aplayer-list,
+meting-js .aplayer .aplayer-list {
+  background-color: var(--sheet-bg);
+  border-top: 1px solid var(--hairline);
+}
+
+.yoru-player .aplayer-list ol,
+meting-js .aplayer-list ol {
+  max-height: 220px;
+}
+
+.aplayer .aplayer-list ol li {
+  border-top: 1px solid var(--hairline);
+  color: var(--color-text-soft);
+}
+
+.aplayer .aplayer-list ol li:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.aplayer .aplayer-list ol li.aplayer-list-light {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.aplayer .aplayer-list ol li .aplayer-list-index,
+.aplayer .aplayer-list ol li .aplayer-list-author,
+.aplayer .aplayer-time {
+  color: var(--color-text-muted);
+}
+
+.aplayer .aplayer-info .aplayer-music .aplayer-title,
+.aplayer .aplayer-info .aplayer-music .aplayer-author {
+  color: var(--color-text);
+}
+
+.aplayer .aplayer-lrc p {
+  color: var(--color-text-soft);
+}
+
+.aplayer .aplayer-lrc p.aplayer-lrc-current {
+  color: var(--color-text);
+}
+
+.aplayer .aplayer-miniswitcher {
+  background-color: var(--color-surface);
+  color: var(--color-text-soft);
+}
