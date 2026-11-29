@@ -23,7 +23,7 @@ const Icon = resolveTemplateIcon(page.template);
       <PageBanner hero={page.hero} kicker={page.kicker} icon={Icon} />
       {intro && (
         <div class="page-container">
-          <div class="prose page-intro" set:html={intro} />
+          <div class="prose page-intro" set:html={intro} data-enter />
         </div>
       )}
     </>

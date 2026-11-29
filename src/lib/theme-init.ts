@@ -58,6 +58,7 @@ export function getThemeInitScript({ defaultMode, colors = THEME_COLOR_META }: T
     mode = 'light';
   }
   var root = document.documentElement;
+  root.classList.add('js');
   root.setAttribute('${THEME_ATTRIBUTE}', mode);
   root.style.colorScheme = mode;
   var color = '';

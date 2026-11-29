@@ -41,7 +41,6 @@ export function initReveal(doc: Document = document, options: RevealOptions = {}
   const enterItems = Array.from(doc.querySelectorAll<HTMLElement>('[data-enter]')).slice(0, maxEnterItems);
   enterItems.forEach((element, index) => {
     element.style.setProperty('--enter-delay', `${index * enterStagger}ms`);
-    element.setAttribute('data-enter-ready', '');
   });
 
   if (enterItems.length > 0) {
@@ -56,7 +55,6 @@ export function initReveal(doc: Document = document, options: RevealOptions = {}
   revealItems.forEach((element) => {
     const index = groupIndex(element, '[data-reveal]', maxRevealItems);
     element.style.setProperty('--reveal-delay', `${index * revealStagger}ms`);
-    element.setAttribute('data-reveal-ready', '');
   });
 
   if (revealItems.length === 0) {

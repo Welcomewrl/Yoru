@@ -161,22 +161,22 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 
 /* 入场与滚动显现 */
 
-[data-enter-ready] {
+html.js [data-enter]:not(.is-entered) {
   opacity: 0;
   transform: translate3d(0, var(--enter-distance), 0);
 }
-[data-enter-ready].is-entered {
+html.js [data-enter].is-entered {
   opacity: 1;
   transform: none;
   transition: opacity var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms),
               transform var(--enter-duration) var(--ease-out) var(--enter-delay, 0ms);
 }
 
-[data-reveal-ready] {
+html.js [data-reveal]:not(.is-revealed) {
   opacity: 0;
   transform: translate3d(0, var(--reveal-distance), 0);
 }
-[data-reveal-ready].is-revealed {
+html.js [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
   transition: opacity var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0ms),
@@ -266,5 +266,5 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
     transition-duration: 1ms !important;
   }
   .acrylic--interactive { transform: none; }
-  [data-enter-ready], [data-reveal-ready] { opacity: 1; transform: none; transition: none; }
+  [data-enter], [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

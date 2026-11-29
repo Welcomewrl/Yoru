@@ -151,6 +151,17 @@ const customThemeStyle = `
       <FooterInjections slot="footer-extra" />
     </Footer>
     <MusicPlayer />
+    <script is:inline>
+      // Safety net: never leave entrance-marked content hidden if the module fails.
+      window.setTimeout(function () {
+        document.querySelectorAll('[data-enter]:not(.is-entered)').forEach(function (el) {
+          el.classList.add('is-entered');
+        });
+        document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach(function (el) {
+          el.classList.add('is-revealed');
+        });
+      }, 2500);
+    </script>
     <script>
       import '../scripts/acrylic';
       import '../scripts/reveal';

@@ -33,10 +33,10 @@ const { kicker, title, description, icon: Icon, meta, intro } = Astro.props;
     {meta && <p class="page-head-meta">{meta}</p>}
   </div>
 
-  <h1 class="page-head-title">{title}</h1>
+  <h1 class="page-head-title" data-enter>{title}</h1>
 
-  {description && <p class="page-head-description">{description}</p>}
-  {intro && <div class="prose page-head-intro" set:html={intro} />}
+  {description && <p class="page-head-description" data-enter>{description}</p>}
+  {intro && <div class="prose page-head-intro" set:html={intro} data-enter />}
 </header>
 
 <style>

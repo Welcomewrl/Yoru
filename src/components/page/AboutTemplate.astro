@@ -18,7 +18,7 @@ const { author } = siteConfig.site;
 <PageHeader page={page} />
 
 <section class="page-section page-container">
-  <div class="about-identity acrylic">
+  <div class="about-identity acrylic" data-reveal>
     <img
       class="about-avatar"
       src={author.avatar}
@@ -52,7 +52,7 @@ const { author } = siteConfig.site;
     }
   </div>
 
-  {intro && <div class="prose about-body" set:html={intro} />}
+  {intro && <div class="prose about-body" set:html={intro} data-reveal />}
 </section>
 
 <style>
