@@ -1,5 +1,9 @@
 # Yoru
 
+> **状态：不可用。项目仍有很多 BUG，请勿用于生产环境。**
+>
+> Status: not usable — many known bugs remain. Do not use it in production.
+
 > 夜色为纸，代码为光。
 
 Yoru 是一个配置驱动的 Astro 博客主题：悬浮亚克力薄片（局部液态玻璃）、磁力交互、明暗主题、克制的排版节奏，以及一套「改配置就能用」的导航 / 首页 / 内容管线 / 页面模板 / 评论 / 插件注入机制。
