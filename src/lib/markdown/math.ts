@@ -1,18 +1,4 @@
-/**
- * Math pipeline: turns `siteConfig.math` into remark/rehype plugin entries.
- *
- * Both engines render at build time, never in the browser:
- * - `katex`: remark-math parses `$…$` / `$$…$$`, rehype-katex emits KaTeX HTML
- *   (plus MathML for assistive technology). The KaTeX stylesheet is imported by
- *   src/components/math/MathStyles.astro, which the article page only renders
- *   when this pipeline says KaTeX is active.
- * - `mathjax`: remark-math parses, rehype-mathjax converts TeX into
- *   self-contained SVG (font paths travel with each formula, no CDN and no font
- *   injection, so no stylesheet is needed).
- *
- * With `siteConfig.math.enabled === false` both lists stay empty: unified never
- * runs a math plugin and the build never pulls KaTeX/MathJax into any page.
- */
+// src/lib/markdown/math.ts — math plugin entries derived from `siteConfig.math`.
 import type { RehypePlugins, RemarkPlugins } from '@astrojs/markdown-remark';
 import rehypeKatex from 'rehype-katex';
 import rehypeMathjax from 'rehype-mathjax';
@@ -36,10 +22,7 @@ export interface MathPipeline {
 /** KaTeX emits HTML for layout and MathML for screen readers. */
 const KATEX_OPTIONS = { output: 'htmlAndMathml' } as const;
 
-/**
- * MathJax SVG with `fontCache: 'none'`: every formula carries its own glyph
- * definitions, so a page never depends on shared `<style>`/font files.
- */
+/** MathJax SVG with a per-formula font cache (no shared font files). */
 const MATHJAX_OPTIONS = { svg: { fontCache: 'none' } } as const;
 
 function createMathPipeline(): MathPipeline {

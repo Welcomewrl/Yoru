@@ -1,25 +1,4 @@
-/**
- * GFM footnotes (docs/feature-spec.md §3 "脚注：GFM footnotes（参考区 + 返回链接）
- * 样式完整", §13 "Markdown").
- *
- * GFM is enabled by the Markdown processor itself (`gfm: true` is Astro's
- * default, see @astrojs/markdown-remark), so the parsing, the `user-content-`
- * ids, the reference superscript and the back-link already exist when this
- * plugin runs. What is missing is everything a reader actually sees:
- *
- * - the label GFM emits is `<h2 class="sr-only">Footnotes</h2>`, an English
- *   string that would render *visibly* without `.sr-only` styles and would be
- *   wrong for a `zh-CN` site → translated here (labels.ts), kept visually
- *   hidden (post/prose.css owns `.sr-only`) and demoted to a `<div>` so it does
- *   not leak into the article TOC (see `createLabelDiv`);
- * - back-links carry an English `aria-label="Back to reference 1"` → the prefix
- *   is translated while the reference numbers stay untouched;
- * - hooks (`prose-footnotes`, `prose-footnote-ref`, `prose-footnote-backref`)
- *   are added so the stylesheet has something stable to target.
- *
- * The plugin never rewrites footnote bodies, so authors keep full control of
- * the definition text.
- */
+// src/lib/markdown/footnotes.ts — localised GFM footnote section.
 import type { Element, Root } from 'hast';
 
 import { PROSE_LABELS } from './labels';
@@ -31,18 +10,7 @@ const BACK_LABEL_PATTERN = /^Back to reference\s+/;
 /** Headings that GFM may use for the label (it defaults to h2). */
 const LABEL_HEADINGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 
-/**
- * Turn GFM's hidden label heading into a hidden `<div>` with the same id.
- *
- * Why not keep the `<h2>`: Astro collects *every* h1–h6 into the article
- * `headings` metadata, which the TOC and this theme's heading ids are built
- * from. GFM appends `Footnotes` there, so the TOC of any article with footnotes
- * would grow an English entry pointing at a 1px heading. Dropping the heading
- * semantics removes that artefact while the element keeps its id, so
- * `aria-describedby="footnote-label"` on every reference still resolves; the
- * section itself gets an `aria-label` (below) so assistive technology still
- * gets a named region.
- */
+/** Turn GFM's hidden label heading into a hidden `<div>` with the same id. */
 function createLabelDiv(element: Element): Element {
   return {
     type: 'element',
@@ -55,9 +23,7 @@ function createLabelDiv(element: Element): Element {
   };
 }
 
-/**
- * Rehype plugin: localise and mark up the GFM footnote section.
- */
+/** Rehype plugin: localise and mark up the GFM footnote section. */
 export function rehypeProseFootnotes() {
   return function rehypeProseFootnotesTransform(tree: Root): void {
     walkElements(tree, (element) => {

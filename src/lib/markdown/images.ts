@@ -1,34 +1,4 @@
-/**
- * Body image pipeline (docs/feature-spec.md §2, §13 "正文图片",
- * docs/design-language.md §12 "正文图片加载 / 灯箱").
- *
- * Every image in an article body — Markdown `![]()` and inline `<img>` — leaves
- * this plugin with the same contract:
- *
- * 1. `loading="lazy"` + `decoding="async"`, filled in only when the author did
- *    not choose otherwise (`loading="eager"` on an inline `<img>` is respected).
- * 2. Size convention: a Markdown image `title` starting with `=宽x高`
- *    (`![架构图](/images/a.png "=1200x675")`) is parsed into `width`/`height`.
- *    The theme **does not support image title tooltips**: the title slot is
- *    owned by the size convention and the attribute is removed, so a leftover
- *    title is dropped instead of leaking a browser tooltip.
- * 3. alt: `alt=""` (or whitespace) is an explicit decorative image →
- *    `aria-hidden="true"`, no lightbox wrapper, never in the tab order.
- *    An inline `<img>` *without* an `alt` attribute is a build-time warning and
- *    is then treated as decorative (the file name is never used as alt).
- * 4. Non-decorative images are wrapped in a `<button data-lightbox-trigger>`,
- *    which is what makes "click a body image to zoom" keyboard reachable: the
- *    button carries `aria-label`, the native `<dialog>` lightbox
- *    (src/components/post/Lightbox.astro) reads `alt` for the caption. Images
- *    that are already a link target (`<a><img></a>`) keep their link and are
- *    not wrapped — clicking them must still navigate.
- * 5. Code blocks are opaque: `<pre>`, `<code>` and `figure[data-code-block]`
- *    are never entered (see walk.ts), so the code-block pipeline owns them.
- *
- * Inline HTML in `.md` is parsed before this plugin runs (raw-html.ts). In
- * `.mdx`, inline `<img>` is a JSX element, so a second pass applies the same
- * rules to `mdxJsxTextElement` / `mdxJsxFlowElement` nodes.
- */
+// src/lib/markdown/images.ts — body image normalisation and lightbox triggers.
 import type { Element, Properties, Root } from 'hast';
 import type { VFile } from 'vfile';
 
@@ -62,7 +32,7 @@ function toDimension(value: unknown): number | undefined {
   return undefined;
 }
 
-/** Parsed `=宽x高` size plus the title with the size prefix removed. */
+/** Parsed `=宽x高` size of an image title. */
 function parseSizeTitle(title: string): { width: number; height: number } | null {
   const match = SIZE_PATTERN.exec(title.trim());
   if (!match) {
@@ -93,11 +63,7 @@ function describeSource(properties: Properties): string {
   return typeof src === 'string' ? src : '(no src)';
 }
 
-/**
- * Apply the body-image contract to a hast `<img>` element.
- *
- * Returns the replacement wrapper (or `undefined` to keep the image in place).
- */
+/** Apply the body-image rules to a hast `<img>`; returns a wrapper or `undefined`. */
 function transformImageElement(
   image: Element,
   parent: { type: string; tagName?: string },
@@ -105,7 +71,7 @@ function transformImageElement(
 ): Element | undefined {
   const properties: Properties = image.properties ?? (image.properties = {});
 
-  // 1) `=宽x高` in the title slot -> width/height, title removed (no tooltips).
+  // 1) `=宽x高` in the title slot -> width/height; the title is dropped.
   const title = typeof properties.title === 'string' ? properties.title : '';
   if (title.length > 0) {
     const size = parseSizeTitle(title);
@@ -126,7 +92,6 @@ function transformImageElement(
   const alt = typeof altAttribute === 'string' ? altAttribute.trim() : '';
 
   if (!hasAlt) {
-    // Only a *missing* alt warns; `alt=""` is an explicit decorative image.
     const location = file?.path ?? 'unknown file';
     console.warn(
       `[yoru] <img> without alt in ${location} is treated as a decorative image ` +
@@ -142,7 +107,7 @@ function transformImageElement(
     properties.ariaHidden = 'true';
   }
 
-  // 3) Lazy loading / async decoding, unless the author chose otherwise.
+  // 3) Lazy loading and async decoding.
   if (properties.loading === undefined) {
     properties.loading = 'lazy';
   }
@@ -150,7 +115,7 @@ function transformImageElement(
     properties.decoding = 'async';
   }
 
-  // 4) Lightbox trigger (decorative images and linked images stay plain).
+  // 4) Lightbox trigger; decorative and linked images stay plain.
   const insideLink = parent.type === 'element' && (parent.tagName === 'a' || parent.tagName === 'button');
   if (decorative || insideLink) {
     return undefined;
@@ -189,7 +154,7 @@ function transformMdxImage(
     image.attributes.push({ type: 'mdxJsxAttribute', name, value });
   };
 
-  // Size convention + "no image tooltips" behave exactly like `.md`.
+  // Size convention, as in `.md`.
   const title = readAttribute('title');
   if (title !== undefined) {
     const size = parseSizeTitle(title);
@@ -230,7 +195,7 @@ function transformMdxImage(
     return undefined;
   }
 
-  // Same rule as `.md`: a linked image keeps its link, nothing to wrap.
+  // A linked image keeps its link, nothing to wrap.
   const parentName = (parent as { name?: unknown; tagName?: unknown }).name ?? (parent as { tagName?: unknown }).tagName;
   if (parentName === 'a' || parentName === 'button') {
     return undefined;
@@ -249,10 +214,7 @@ function transformMdxImage(
   };
 }
 
-/**
- * Rehype plugin: normalise every body image (lazy/async, sizes, alt semantics)
- * and wrap meaningful ones in the lightbox trigger.
- */
+/** Rehype plugin: normalise every body image and wrap meaningful ones. */
 export function rehypeProseImages() {
   return function rehypeProseImagesTransform(tree: Root, file: VFile): void {
     walkElements(tree, (element, context) => {

@@ -1,21 +1,4 @@
-/**
- * Single description of the Markdown pipeline: renderer, math engine and the
- * plugin lists the build hands to `unified()`.
- *
- * Why this module exists: the rendered pipeline is decided at build time, so
- * the plugins must be known by astro.config.ts before any content is compiled.
- * Writing them here (instead of inline in the config) keeps one source of truth
- * that pages and page templates can import as well: the article page uses
- * `MARKDOWN_PIPELINE.math` to decide whether KaTeX styles are needed, and the
- * `data-pipeline`/`data-math` attributes it renders are what the QA build audit
- * greps for.
- *
- * Renderer switching stays declarative:
- * - astro.config.ts installs @astrojs/mdx only when `renderer === 'mdx'`;
- * - content.config.ts only accepts `.mdx` files in that mode;
- * - src/lib/renderer.ts calls `render()` once for both, because the compiled
- *   entry already knows which compiler produced it.
- */
+// src/lib/markdown/pipeline.ts — renderer, math engine and plugin lists.
 import type { RehypePlugins, RemarkPlugins } from '@astrojs/markdown-remark';
 
 import siteConfig from '../../config/site.config';
@@ -26,12 +9,7 @@ import { PROSE_RAW_REHYPE_PLUGIN, PROSE_REHYPE_PLUGINS, PROSE_REMARK_PLUGINS } f
 
 export { CODE_THEMES, codeMetaTransformer };
 
-/**
- * Code block pipeline: the Shiki transformer stamps fence meta on the tree
- * during highlighting (configured in astro.config.ts via `codeMetaTransformer`),
- * and this rehype plugin wraps the highlighted blocks with the chrome and
- * injects the shared copy script/styles once per rendered document.
- */
+/** Code block chrome: wraps the highlighted blocks and injects the copy assets. */
 export const CODE_REHYPE_PLUGINS: RehypePlugins = [rehypeCodeBlocks];
 
 /** Everything a page needs to know about the active Markdown pipeline. */
@@ -48,23 +26,7 @@ export interface MarkdownPipeline {
 
 const RENDERER: MarkdownRenderer = siteConfig.markdown.renderer;
 
-/**
- * Full plugin lists in execution order.
- *
- * remark: prose additions first, then the math plugins (TeX delimiters must be
- * parsed before MathJax/KaTeX run; the prose pipeline itself adds no remark
- * plugins today because GFM comes from the processor's `gfm: true`).
- *
- * rehype, in order:
- * 1. inline HTML is parsed first (raw-html.ts) — Astro's own pass runs *after*
- *    user plugins, so without this `<img>`/`<a>`/`<table>` written inline in a
- *    `.md` file would be invisible to everything below;
- * 2. math output (KaTeX HTML / MathJax SVG);
- * 3. code-block chrome (t22) — it wraps `<pre>` in `figure[data-code-block]`,
- *    which the prose walker then treats as opaque;
- * 4. prose details — heading ids before the anchors that link to them, and
- *    images last so nothing rewrites the lightbox wrapper afterwards.
- */
+/** Full plugin lists in execution order. */
 const REMARK_PLUGINS: RemarkPlugins = [...PROSE_REMARK_PLUGINS, ...MATH_PIPELINE.remarkPlugins];
 
 const REHYPE_PLUGINS: RehypePlugins = [

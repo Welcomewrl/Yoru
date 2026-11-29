@@ -1,13 +1,4 @@
-/**
- * User-facing strings for the prose extras (heading anchors, table scroll
- * regions, footnotes, task lists, image lightbox).
- *
- * The prose plugins run at build time and cannot use the UI dictionary of the
- * site: they are executed by `astro.config.ts` before any page renders. The
- * strings are therefore resolved from `siteConfig.site.lang` here, in one
- * place, so that only this file changes when the typed dictionary lands (t25)
- * or when a site switches language.
- */
+// src/lib/markdown/labels.ts — user-facing strings for the prose extras.
 import siteConfig from '../../config/site.config';
 
 export interface ProseLabels {

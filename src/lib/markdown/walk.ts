@@ -1,23 +1,4 @@
-/**
- * Minimal hast traversal helpers shared by the prose plugins.
- *
- * The prose plugins (images, links, headings, footnotes, tables, task lists)
- * all need the same two things: a depth-first walk over elements, and the
- * ability to replace a node with a wrapper. `unist-util-visit` would do it, but
- * it is only a transitive dependency of Astro's Markdown stack, so the theme
- * keeps its own ~60-line walker instead of importing a package it does not
- * declare. The walker also centralises one rule the plugins must agree on:
- * **code blocks are opaque**. Nothing inside `<pre>`, `<code>`, `<script>`,
- * `<style>` or `figure[data-code-block]` is ever rewritten, so the code-block
- * pipeline (line numbers, copy button, diff highlighting) stays the only owner
- * of that subtree.
- *
- * MDX note: in `.mdx` files inline JSX elements are `mdxJsxFlowElement` /
- * `mdxJsxTextElement` nodes rather than hast elements. `walkMdxJsxElements`
- * exposes them with a small structural type so the image plugin can treat
- * `<img src="…" />` in MDX like an `<img>` element; the rest of the prose
- * plugins only ever see real hast elements, which is enough for Markdown.
- */
+// src/lib/markdown/walk.ts — hast traversal helpers shared by the prose plugins.
 import type { Element, ElementContent, Root } from 'hast';
 import type { VFile } from 'vfile';
 
@@ -27,10 +8,7 @@ export type HastParent = Root | Element;
 /** Elements whose subtree the prose plugins never touch. */
 const OPAQUE_TAGS = new Set(['pre', 'code', 'kbd', 'samp', 'script', 'style', 'textarea']);
 
-/**
- * Attributes that mark an opaque subtree. `data-code-block` is the marker the
- * code-block pipeline puts on its `figure` wrapper (t22).
- */
+/** Attributes that mark an opaque subtree (`data-code-block` on its `figure`). */
 const OPAQUE_PROPERTIES = ['dataCodeBlock'];
 
 export interface WalkContext {
@@ -40,13 +18,7 @@ export interface WalkContext {
   index: number;
 }
 
-/**
- * Visitor result:
- * - `undefined` / `null`: keep the node and continue into its children;
- * - `'skip'`: keep the node but do not descend;
- * - an element or array of elements: replace the node (replacements are not
- *   re-visited, so a wrapper cannot trigger an infinite wrap).
- */
+/** Visitor result: keep the node, keep it without descending, or replace it. */
 export type ReplaceResult = void | null | 'skip' | Element | Element[];
 
 /** Whether a node is a hast element (const-narrowing helper). */
@@ -63,14 +35,7 @@ export function isOpaque(element: Element): boolean {
   return OPAQUE_PROPERTIES.some((name) => name in properties);
 }
 
-/**
- * Depth-first walk over elements, with optional node replacement.
- *
- * Non-element children (text, comments, raw HTML) are skipped by the visitor
- * but still traversed as part of their parent; raw HTML nodes are only visible
- * here before the HTML is parsed, which is why the pipeline runs
- * `rehypeProseRawHtml` first (see raw-html.ts).
- */
+/** Depth-first walk over elements, with optional node replacement. */
 export function walkElements(parent: HastParent, visitor: (element: Element, context: WalkContext) => ReplaceResult): void {
   const children = parent.children;
   for (let index = 0; index < children.length; index += 1) {
@@ -130,14 +95,7 @@ export function isMdxFile(file: VFile | undefined): boolean {
   return typeof path === 'string' && path.toLowerCase().endsWith('.mdx');
 }
 
-/**
- * Whether a tree already contains MDX nodes.
- *
- * Safety net next to `isMdxFile`: the MDX integration runs `rehype-raw` before
- * user plugins, so raw nodes are already gone there and re-running the HTML
- * parser over MDX JSX nodes would be wrong (and could throw). Detecting the
- * node types makes the skip independent of how the vfile path was populated.
- */
+/** Whether a tree already contains MDX nodes. */
 export function containsMdxNodes(tree: unknown): boolean {
   if (Array.isArray(tree)) {
     return tree.some((node) => containsMdxNodes(node));
@@ -179,22 +137,10 @@ export function isMdxJsxElement(node: unknown): node is MdxJsxElementNode {
 /** Owner of an MDX JSX node: a node with a `children` array (root, element, JSX). */
 export type MdxParentNode = { children: unknown[] };
 
-/**
- * Visitor result for MDX JSX elements:
- * - `undefined`: keep and descend;
- * - `'skip'`: keep, do not descend;
- * - a node: replace it (replacements are not re-visited).
- */
+/** Visitor result for MDX JSX elements: keep, skip descent, or replace. */
 export type MdxReplaceResult = void | 'skip' | MdxJsxElementNode;
 
-/**
- * Visit every MDX JSX element in a tree (including nested ones).
- *
- * MDX children arrays mix JSX nodes, hast elements and expressions, so the walk
- * treats every object child uniformly and only narrows on the JSX node types.
- * Parent nodes are passed through so a plugin can decide based on context (for
- * example: never wrap an `<img>` that already sits inside an `<a>`).
- */
+/** Visit every MDX JSX element in a tree, including nested ones. */
 export function walkMdxJsxElements(
   node: unknown,
   visitor: (element: MdxJsxElementNode, parent: MdxParentNode, index: number) => MdxReplaceResult,
@@ -224,7 +170,7 @@ export function walkMdxJsxElements(
   }
 }
 
-/** `Object.hasOwn` without requiring the ES2022 lib for the plugin files. */
+/** `Object.hasOwn` without requiring the ES2022 lib. */
 export function hasOwn(target: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(target, key);
 }

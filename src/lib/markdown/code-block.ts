@@ -1,22 +1,4 @@
-/**
- * Build-time code block chrome for Yoru (docs/feature-spec.md §1, §13).
- *
- * Why a rehype plugin instead of an Astro component: Markdown-rendered posts
- * are serialized to HTML by the unified pipeline, and Astro components or
- * islands cannot be mounted inside that HTML. So the chrome (figure, header,
- * file/language labels, copy button) is produced here, once, at build time;
- * the copy behaviour ships as one inline module script and the styles as one
- * inline stylesheet per page that actually contains a code block.
- *
- * Pipeline position: this plugin runs after Astro's Shiki step (user rehype
- * plugins always run after the built-in highlighter), so it receives the
- * highlighted `<pre class="astro-code">` tree. A Shiki transformer
- * (`codeMetaTransformer`) runs during highlighting and stamps the parsed meta
- * (title / diff / line-number mode) plus per-line classes on that tree.
- *
- * No nonce is generated for the injected style/script; strict CSP sites must
- * allow inline styles/scripts for code blocks (same policy as src/lib/injections).
- */
+// src/lib/markdown/code-block.ts — build-time code block chrome.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,12 +7,7 @@ import type { ShikiTransformer } from 'shiki';
 
 import { isHighlightedLine, parseCodeMeta, type CodeMeta } from './code-meta';
 
-/**
- * Shiki dual themes, centralised here so both astro.config.ts and the stylesheet
- * agree on the theme pair. `defaultColor: false` makes Shiki emit only
- * `--shiki-light`/`--shiki-dark` custom properties, which code-block.css maps to
- * the site theme without `!important` overrides.
- */
+/** Shiki dual themes, shared with the stylesheet. */
 export const CODE_THEMES = { light: 'github-light', dark: 'github-dark' } as const;
 
 /** Stylesheet and behaviour script injected into pages that contain code blocks. */
@@ -117,10 +94,7 @@ function rawNode(value: string): RootContent {
   return { type: 'raw', value } as unknown as RootContent;
 }
 
-/**
- * Shiki transformer: stamps the parsed meta on the `<pre>` element and marks
- * highlighted / diff lines, so the rehype plugin only has to wrap the block.
- */
+/** Shiki transformer: stamps the fence meta and the line classes on the tree. */
 export function codeMetaTransformer(): ShikiTransformer {
   return {
     name: 'yoru-code-meta',
@@ -144,7 +118,6 @@ export function codeMetaTransformer(): ShikiTransformer {
     },
     line(node, line) {
       const diffMode = this.options.lang === 'diff';
-      // A plain fence has neither meta nor diff language: nothing to mark.
       if (rawMeta(this.options.meta).length === 0 && !diffMode) {
         return;
       }
@@ -175,8 +148,7 @@ function escapeHtml(value: string): string {
 }
 
 function readProperty(node: Element, name: string): string | null {
-  // Shiki/hast normalise `data-*` properties to camelCase (`dataCodeTitle`),
-  // while the serializer turns them back into `data-code-title`; accept both.
+  // Accept both the dashed and the camelCase property name.
   const camelName = name.replace(/-([a-z])/g, (_match, letter: string) => letter.toUpperCase());
   const value = node.properties?.[name] ?? node.properties?.[camelName];
   if (typeof value === 'string' && value.length > 0) {
@@ -188,11 +160,7 @@ function readProperty(node: Element, name: string): string | null {
   return null;
 }
 
-/**
- * Remove Shiki's own background/overflow declarations from the `<pre>` inline
- * style: the block background comes from `--color-code-bg` and horizontal
- * scrolling belongs to the wrapper, so the two never fight.
- */
+/** Drop Shiki's inline background/overflow so the stylesheet owns them. */
 function cleanPreStyle(node: Element): void {
   const style = node.properties?.style;
   if (typeof style !== 'string') {
@@ -300,10 +268,7 @@ function collectCodeBlocks(tree: Root): Array<{ pre: Element; parent: CodeBlockP
   return found;
 }
 
-/**
- * rehype plugin: wrap every highlighted `<pre>` into the code block chrome and
- * inject the shared stylesheet/behaviour script once per document.
- */
+/** Rehype plugin: wrap every highlighted `<pre>` and inject the shared assets. */
 export function rehypeCodeBlocks(): (tree: Root) => void {
   return (tree) => {
     const blocks = collectCodeBlocks(tree);

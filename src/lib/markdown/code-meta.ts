@@ -1,18 +1,4 @@
-/**
- * Parser for fenced code block meta (docs/feature-spec.md §1, §13).
- *
- * Supported, order-independent syntax on the fence info string:
- * - `title="src/lib/blog.ts"` (or `title=src/lib/blog.ts`) — file name label;
- * - `{1,4-6}` — highlighted line ranges, 1-based and inclusive;
- * - `diff` — mark lines that start with `+` / `-` with add/remove colours;
- * - `showLineNumbers` / `noLineNumbers` — force line numbers on/off. Without
- *   either, line numbers follow the viewport: on from 768px up, off below (the
- *   switch is pure CSS, see code-block.css).
- *
- * The parser is a pure function: the same module is used by the Shiki
- * transformer at build time and is independent of the Astro/MDX renderer
- * switch, so a meta string means the same thing in both pipelines.
- */
+// src/lib/markdown/code-meta.ts — parser for fenced code block meta.
 
 /** How line numbers are decided for one block. */
 export type LineNumberMode = 'auto' | 'on' | 'off';
@@ -66,11 +52,7 @@ function parseLineRanges(group: string): number[] {
   return [...lines].sort((a, b) => a - b);
 }
 
-/**
- * Parse a fence meta string.
- *
- * @param meta Raw info string after the language (may be undefined).
- */
+/** Parse a fence meta string (the info string after the language). */
 export function parseCodeMeta(meta: string | null | undefined): CodeMeta {
   let rest = (meta ?? '').trim();
 
