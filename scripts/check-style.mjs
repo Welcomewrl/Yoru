@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
-const SCAN_DIRS = ['src', 'scripts', 'migration'];
+const SCAN_DIRS = ['src', 'scripts'];
 const SCAN_FILES = ['astro.config.ts', 'uno.config.ts'];
 const SOURCE_EXT = /\.(ts|tsx|astro|css|mjs|cjs|py)$/;
 const COMMENT_LIMIT = 10;

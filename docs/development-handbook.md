@@ -178,7 +178,7 @@ posts = defineCollection({
 ```
 
 - **草稿**：`draft: true` 在 `import.meta.env.PROD` 下被 blog.ts 过滤；dev 可见。
-- **多语言约定**：默认语言文章放 `src/content/posts/<slug>.md`；某语言翻译放 `src/content/posts/<lang-code>/<slug>.md`（如 `en/foo.md`），**同 slug 配对**。`blog.ts` 只在首段目录命中 `i18n.languages` 时识别为译文，其它目录作为普通子路径进入 slug（`blogupon/foo.md` → `/posts/blogupon/foo/`）。默认语言无前缀、其它语言走 `/<code>/posts/<slug>/`。列表页只列默认语言；搜索索引含全语言；`hreflang` 由 `BaseLayout` 的 `alternates` prop 输出。
+- **多语言约定**：默认语言文章放 `src/content/posts/<slug>.md`；某语言翻译放 `src/content/posts/<lang-code>/<slug>.md`（如 `en/foo.md`），**同 slug 配对**。`blog.ts` 只在首段目录命中 `i18n.languages` 时识别为译文，其它目录作为普通子路径进入 slug（`notes/foo.md` → `/posts/notes/foo/`）。默认语言无前缀、其它语言走 `/<code>/posts/<slug>/`。列表页只列默认语言；搜索索引含全语言；`hreflang` 由 `BaseLayout` 的 `alternates` prop 输出。
 - **日期**：`pubDate` 以 UTC 零点解析（`src/lib/date.ts`），格式化按 `site.lang`。
 - **taxonomy slug**：`src/lib/taxonomy.ts` 的 `toTaxonomySlug`（NFKC → trim → 小写 → 空白转 `-` → 去 `/ ? # % \` → 保中文）；路由与链接必须同源。
 

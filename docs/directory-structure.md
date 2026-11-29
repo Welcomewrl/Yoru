@@ -16,7 +16,6 @@
 ├── scripts/
 │   └── vite-windows-sandbox-shim.cjs  # 沙箱兼容 shim（Vite 的 net use 探测 EPERM）
 ├── public/                  # 原样复制到产物根目录的静态资源
-├── migration/               # Hexo → Yoru 迁移脚本（只读源站；说明见 migration/README.md）
 ├── docs/                    # 文档
 ├── src/                     # 主题源码（见下文）
 ├── dist/                    # 构建产物（git 忽略，由 npm run build 生成）
@@ -36,11 +35,9 @@ src/
 ├── content/                         # 内容层（用户常改）
 │   ├── posts/                       # 文章：*.md（renderer=mdx 时也收 *.mdx）；_ 开头忽略
 │   │   ├── en/                      # 非默认语言的翻译稿（同名文件 = 配对 slug）
-│   │   └── blogupon/                # 嵌套内容示例：迁移自 Hexo，路由 /posts/blogupon/<slug>/
 │   └── pages/                       # 页面文件夹：<folder>/config.ts + content.md
 │       ├── about/                   # 关于（about 模板）
 │       ├── archives/                # 归档（archive 模板）
-│       ├── blogupon-about/          # 迁移的关于页（about 模板，声明页面级 nav）
 │       ├── categories/              # 分类总览（categories 模板）
 │       ├── links/                   # 友链（links 模板，含页面级 hero 示例）
 │       ├── posts/                   # 全部文章（list 模板）

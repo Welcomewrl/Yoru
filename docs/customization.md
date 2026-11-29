@@ -306,7 +306,7 @@ export default definePageConfig({
   author: {                     // 仅 about 模板使用：页面级作者卡覆盖，缺省用 siteConfig.site.author
     name: '志乃 葵',
     bio: '14 岁，九年级。',
-    avatar: '/images/blogupon/avatar.png',
+    avatar: '/images/avatar.svg',
   },
 });
 ```
@@ -658,7 +658,7 @@ i18n: {
 - 只有同一 slug 存在 ≥2 个语言版本时，文章页才出现语言切换器与 `hreflang`（含 `x-default`）；没有翻译的文章不产生额外路由。
 - 首页、`/posts/`、分类、标签、归档只列默认语言；搜索索引收录全部语言，链接指向各自语言的地址。
 - 关闭多语言（只留一项）时：不生成额外路由、无切换器、无 `hreflang`；内容目录里的语言子目录会被忽略，便于保留译稿。
-- 首段目录只有匹配 `i18n.languages` 的 code 时才视为译文；其它目录作为普通嵌套路径进入 slug（如 `src/content/posts/blogupon/foo.md` → `/posts/blogupon/foo/`）。因此可用子文件夹组织内容；若目录名恰好是语言 code，会被当作该语言译文。
+- 首段目录只有匹配 `i18n.languages` 的 code 时才视为译文；其它目录作为普通嵌套路径进入 slug（如 `src/content/posts/notes/foo.md` → `/posts/notes/foo/`）。因此可用子文件夹组织内容；若目录名恰好是语言 code，会被当作该语言译文。
 
 **注意**：这是**文章内容**级别的多语言，与界面文案字典（`src/i18n/`）是两件独立的事；内容不会自动翻译。
 

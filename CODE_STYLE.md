@@ -30,11 +30,11 @@
 - 命名直白：`getPublishedPosts` 而非 `fetchData`；避免无意义缩写（`nav`/`toc`/`cta` 等既有约定除外）。
 - 保持现有风格：2 空格缩进、单引号、尾随逗号、文件末尾一个换行。
 
-## 3. 内容与迁移
+## 3. 内容组织
 
 - 嵌套内容：`src/content/posts/<folder>/<slug>.md` → `/posts/<folder>/<slug>/`；首段目录命中 `i18n.languages` 时才当译文。
-- 迁移脚本只读源站，写入新目录；不复制 `.git`、`node_modules`、主题、`_config*.yml`、`db.json`。
-- 导入图片先压缩再入库（`migration/compress-images.py`）。
+- 嵌套目录用于组织内容：`src/content/posts/<folder>/<slug>.md` → `/posts/<folder>/<slug>/`。
+- 导入图片先压缩再入库；不要把站点专属内容放进主题仓库。
 
 ## 4. 验证与提交
 
