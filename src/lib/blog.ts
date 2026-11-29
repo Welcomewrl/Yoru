@@ -85,18 +85,7 @@ function getNestedDir(entry: PostEntry): string | null {
 /** Language of a post: `posts/<code>/<slug>.md` for non-default translations. */
 export function getPostLang(entry: PostEntry): string {
   const dir = getNestedDir(entry);
-  if (dir === null || dir === DEFAULT_LANG) {
-    return DEFAULT_LANG;
-  }
-  if (LANGUAGE_CODES.has(dir)) {
-    return dir;
-  }
-  if (isI18nEnabled) {
-    throw new Error(
-      `Unknown language directory "${dir}" in post "${entry.id}". Add "{ code: '${dir}', label: '${dir.toUpperCase()}' }" to siteConfig.i18n.languages (src/config/site.config.ts) or move the file out of that directory.`,
-    );
-  }
-  return DEFAULT_LANG;
+  return dir !== null && dir !== DEFAULT_LANG && LANGUAGE_CODES.has(dir) ? dir : DEFAULT_LANG;
 }
 
 /** Slug shared by translations: the id without its `/<lang>/` prefix. */
@@ -129,23 +118,13 @@ export function sortPostsDesc(posts: readonly PostEntry[]): PostEntry[] {
 /** All visible posts in every configured language, newest first (search, i18n). */
 export async function getAllPublishedPosts(): Promise<PostEntry[]> {
   const posts = await getCollection('posts', isPublishedEntry);
-  // Validates the configured language directories.
-  posts.forEach((entry) => getPostLang(entry));
-  return sortPostsDesc(
-    posts.filter((entry) => {
-      const dir = getNestedDir(entry);
-      return dir === null || LANGUAGE_CODES.has(dir);
-    }),
-  );
+  return sortPostsDesc(posts);
 }
 
 /** Visible default-language posts, newest first: every list and feed uses these. */
 export async function getDefaultLangPosts(): Promise<PostEntry[]> {
   const posts = await getAllPublishedPosts();
-  return posts.filter((entry) => {
-    const dir = getNestedDir(entry);
-    return dir === null || dir === DEFAULT_LANG;
-  });
+  return posts.filter((entry) => getPostLang(entry) === DEFAULT_LANG);
 }
 
 /** Backwards-compatible alias for the default-language listing. */

@@ -115,6 +115,7 @@
 - 可选、内容驱动：默认语言无前缀；非默认语言 `/<code>/posts/<slug>/`；无翻译则无切换器/hreflang/额外路由。
 - 首页、分类、标签、归档只列默认语言；搜索索引包含全语言（链接指向各自语言）。
 - 站点 UI（chrome）语言由 `site.lang` 决定，与文章语言切换解耦；`site.lang` 同时决定日期本地化（已由 date.ts 使用）。
+- 嵌套内容：首段目录未命中 `i18n.languages` 时视为 slug 路径（`blogupon/foo.md` → `/posts/blogupon/foo/`），用于按来源/主题组织文章；命中语言 code 的目录才作为译文。
 
 ---
 

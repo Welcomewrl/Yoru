@@ -651,7 +651,7 @@ i18n: {
 - 只有同一 slug 存在 ≥2 个语言版本时，文章页才出现语言切换器与 `hreflang`（含 `x-default`）；没有翻译的文章不产生额外路由。
 - 首页、`/posts/`、分类、标签、归档只列默认语言；搜索索引收录全部语言，链接指向各自语言的地址。
 - 关闭多语言（只留一项）时：不生成额外路由、无切换器、无 `hreflang`；内容目录里的语言子目录会被忽略，便于保留译稿。
-- 多语言开启后，`src/content/posts/` 里出现不在 `languages` 列表中的目录属于配置错误，构建会带路径报错。
+- 首段目录只有匹配 `i18n.languages` 的 code 时才视为译文；其它目录作为普通嵌套路径进入 slug（如 `src/content/posts/blogupon/foo.md` → `/posts/blogupon/foo/`）。因此可用子文件夹组织内容；若目录名恰好是语言 code，会被当作该语言译文。
 
 **注意**：这是**文章内容**级别的多语言，与界面文案字典（`src/i18n/`）是两件独立的事；内容不会自动翻译。
 
@@ -821,7 +821,7 @@ Select-String -Path dist\posts\embed-media\index.html -Pattern 'prose-media','<v
 | 切到 MDX 后文章消失或报扩展名错误 | `astro` 模式只收 `.md`，集成在配置加载时决定 | 把文章改成 `.mdx`，并重启 `npm run dev` |
 | 新建的页面目录没生成路由 | slug 与真实路由/静态文件冲突（`posts`、`tags`、`categories`、`page`、`404`、`images` 等） | 换目录名或写 `config.slug`；构建不会因此失败，只是跳过该页 |
 | 注入 npm 包时报 `contains import/export/require` | `npm` 注入只做原样内联，不打包 | 改用 UMD/IIFE 产物或 CSS 文件，或用 `type: 'module'` 指向 CDN |
-| 目录里出现了意料之外的语言目录报错 | 多语言开启后，`src/content/posts/` 下只允许 `languages` 里声明的目录 | 在 `i18n.languages` 补上该语言，或把译稿移出该目录 |
+| 内容子目录没生成预期路由 | 首段目录若等于 `i18n.languages` 的 code，会被当作译文；否则作为 slug 一部分 | 换目录名，或把该语言从 `i18n.languages` 移除；普通子目录会得到 `/posts/<目录>/<slug>/` |
 | 文章页日期格式不对 | 日期由 `site.lang` 的 `Intl` 格式化决定 | 改 `site.lang`，不要改组件 |
 | `npm run check` 通过但 `npx tsc --noEmit` 报错（或反之） | `astro check` 会检查 `.astro` 文件与类型，`tsc` 只检查纯 TS | 两个都跑；提交前至少跑 `npm run check` |
 

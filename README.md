@@ -22,7 +22,8 @@ Yoru 是一个配置驱动的 Astro 博客主题：悬浮亚克力薄片（局�
 - **文章渲染器切换与数学公式**：`markdown.renderer` 在 `astro` 与 `mdx` 之间切换（切到 MDX 需重启 dev）；`math.enabled` / `math.engine` 支持 KaTeX 与 MathJax，关闭数学时产物中不出现任何 KaTeX CSS/字体/JS。
 - **目录（TOC）**：`posts.toc.enabled` 控制；桌面为 sticky 右栏，移动端折叠为 `<details>`，滚动高亮由 IntersectionObserver 触发、几何判定定序。
 - **分类 / 标签 / 归档与详情路由**：`/categories/`、`/categories/<slug>/`、`/tags/`、`/tags/<slug>/`、`/archives/` 全部从已发布文章自动生成，slug 由 `src/lib/taxonomy.ts` 统一派生（NFKC → 小写 → 空白转 `-` → 去掉 URL 危险字符，保留中文）。
-- **页面文件夹 + 页面配置**：`src/content/pages/<folder>/{config.ts,content.md}` 自动成为 `/<folder>/`；6 个内置模板（`about` / `links` / `list` / `categories` / `tags` / `archive`），页面级可覆盖标题、描述、kicker、首屏与友链数据；会与真实路由冲突的 slug 自动跳过。
+- **页面文件夹 + 页面配置**：`src/content/pages/<folder>/{config.ts,content.md}` 自动成为 `/<folder>/`；6 个内置模板（`about` / `links` / `list` / `categories` / `tags` / `archive`），页面级可覆盖标题、描述、kicker、首屏、友链数据与导航元数据；会与真实路由冲突的 slug 自动跳过。
+- **嵌套内容与迁移**：`src/content/posts/<folder>/<slug>.md` 会成为 `/posts/<folder>/<slug>/`（首段目录命中 `i18n.languages` 时才视为译文）；`migration/hexo-blogupon.mjs` 演示从 Hexo 只读导入文章、图片与关于页，落到新文件夹。
 - **评论**：`comments.provider` 取 `none` / `giscus` / `waline`；`none` 时零容器、零脚本、零请求；单篇文章可用 frontmatter 的 `comments: false` 关掉。
 - **插件注入**：`injections` 支持 `head` / `body-start` / `body-end` / `footer` 四个挂载点 × `inline` / `module` / `npm` 三种方式；`npm` 方式从 `node_modules` 读取文件原样内联（不打包），无注入时不输出任何节点。
 - **站内搜索**：构建期生成 `/search-index.json`（只含已发布文章的标题、标签、分类、小标题与描述）；`Ctrl`/`Cmd + K` 或 `/` 打开命令面板，120ms 防抖、最多 12 条结果，索引按需懒加载并缓存。
@@ -68,7 +69,7 @@ npm run dev
 ├── src/
 │   ├── config/              # site.config.ts（唯一配置契约）+ theme.config.ts（基础颜色）+ page-icons.ts（图标注册表）
 │   ├── content.config.ts    # 文章 frontmatter schema
-│   ├── content/posts/       # 文章（Markdown / MDX）
+│   ├── content/posts/       # 文章（Markdown / MDX；en/ 为译稿，blogupon/ 为迁移示例）
 │   ├── content/pages/       # 页面文件夹（config.ts + content.md）
 │   ├── layouts/             # BaseLayout：<head>、SEO、主题引导、导航、页脚
 │   ├── components/          # 导航 / 搜索 / 首屏 / 首页 / 文章 / 页面模板 / 评论 / 注入 / 通用
@@ -76,8 +77,9 @@ npm run dev
 │   ├── lib/                 # 数据查询、日期、页面解析、导航、分类法、搜索、TOC、评论、注入
 │   ├── i18n/                # 类型化 UI 字典（zh-CN / en）
 │   ├── styles/              # tokens.css（设计 token 单一来源）+ global.css
-│   └── scripts/             # acrylic（材质/磁力引擎）、reveal（滚动显现）
-├── public/                  # 静态资源：favicon、头像、Hero 素材、文章封面、演示视频
+│   └── scripts/             # acrylic（材质/磁力引擎）、reveal（滚动显现）、prose-media（正文媒体）
+├── public/                  # 静态资源：favicon、头像、Hero 素材、文章封面、演示视频、迁移图片
+├── migration/               # Hexo → Yoru 迁移脚本（只读源站，写入新文件夹）
 ├── docs/                    # customization / directory-structure / feature-spec / design-language
 └── scripts/                 # Windows 沙箱兼容 shim
 ```

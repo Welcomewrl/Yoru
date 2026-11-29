@@ -178,7 +178,7 @@ posts = defineCollection({
 ```
 
 - **草稿**：`draft: true` 在 `import.meta.env.PROD` 下被 blog.ts 过滤；dev 可见。
-- **多语言约定**：默认语言文章放 `src/content/posts/<slug>.md`；某语言翻译放 `src/content/posts/<lang-code>/<slug>.md`（如 `en/foo.md`），**同 slug 配对**。`blog.ts` 由首段目录识别语言（未配置的语言目录会在构建期报错），默认语言无前缀、其它语言走 `/<code>/posts/<slug>/`。列表页只列默认语言；搜索索引含全语言；`hreflang` 由 `BaseLayout` 的 `alternates` prop 输出。
+- **多语言约定**：默认语言文章放 `src/content/posts/<slug>.md`；某语言翻译放 `src/content/posts/<lang-code>/<slug>.md`（如 `en/foo.md`），**同 slug 配对**。`blog.ts` 只在首段目录命中 `i18n.languages` 时识别为译文，其它目录作为普通子路径进入 slug（`blogupon/foo.md` → `/posts/blogupon/foo/`）。默认语言无前缀、其它语言走 `/<code>/posts/<slug>/`。列表页只列默认语言；搜索索引含全语言；`hreflang` 由 `BaseLayout` 的 `alternates` prop 输出。
 - **日期**：`pubDate` 以 UTC 零点解析（`src/lib/date.ts`），格式化按 `site.lang`。
 - **taxonomy slug**：`src/lib/taxonomy.ts` 的 `toTaxonomySlug`（NFKC → trim → 小写 → 空白转 `-` → 去 `/ ? # % \` → 保中文）；路由与链接必须同源。
 
@@ -469,7 +469,7 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 - **草稿**：过滤依赖 `import.meta.env.PROD`，dev 可见；分页/列表取数统一走 `getDefaultLangPosts`。
 - **时区**：日期以 UTC 解析，避免本地时区漂移。
 - **页面保留路径**：新增页面文件夹不要与 `/page`、`/posts`、`/tags`、`/categories`、`/search`、`/en` 等冲突。
-- **i18n 未知语言**：`resolveLang` 回退 zh-CN；文章目录里的未配置语言会在构建期报错。
+- **i18n 未知语言**：`resolveLang` 回退 zh-CN；文章目录只有命中 `i18n.languages` 的 code 才当作译文，其余目录作为嵌套 slug。
 - **不要对 `[data-acrylic]` 调 `setPointerCapture`**：会把卡片/链接的合成 click 目标改成捕获元素，导致"文章点不开"。按压状态用 document 级 `pointerup` 收尾即可（已修复）。
 - **Navbar 状态机**：`hiding` 状态下不要 `clearTimeout`，否则每次滚动都会取消"回到 overlay"的定时器，滚回顶部后导航不可见（已修复）。
 - **dev 与 build 并发**：共享 `.astro` 缓存可能瞬时抖动，重跑即可；截图前先等 build 完成（曾出现截图时资源缺失的假象）。
