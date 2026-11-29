@@ -4,7 +4,6 @@ import { rm } from 'node:fs/promises';
 import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 import UnoCSS from '@unocss/astro';
@@ -62,25 +61,32 @@ const feedGuard: AstroIntegration = {
   },
 };
 
-/** Integrations: React islands, UnoCSS, and MDX/sitemap/feed guards when enabled. */
+/** Removes static endpoint output when its `seo` switch is off. */
+const sitemapGuard: AstroIntegration = {
+  name: 'yoru-sitemap-guard',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      if (!siteConfig.seo.sitemap) {
+        await rm(new URL('sitemap-index.xml', dir), { force: true });
+        await rm(new URL('sitemap-0.xml', dir), { force: true });
+      }
+    },
+  },
+};
+
+/** Integrations: React islands, UnoCSS, and MDX plus endpoint guards. */
 const integrations: AstroIntegration[] = [react(), UnoCSS()];
 
 if (siteConfig.markdown.renderer === 'mdx') {
   integrations.push(mdx());
 }
 
-if (siteConfig.seo.sitemap) {
-  integrations.push(
-    sitemap({
-      // Only HTML routes are collected, but error pages and machine-readable
-      // endpoints are excluded explicitly so the sitemap stays human-page only.
-      filter: (page: string): boolean => !/\/(?:404|search-index\.json|rss\.xml|robots\.txt)\/?$/.test(page),
-    }),
-  );
-}
-
 if (!siteConfig.seo.feed) {
   integrations.push(feedGuard);
+}
+
+if (!siteConfig.seo.sitemap) {
+  integrations.push(sitemapGuard);
 }
 
 export default defineConfig({

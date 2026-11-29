@@ -625,7 +625,7 @@ seo: {
 },
 ```
 
-**影响范围**：`site.url` 决定 canonical、`og:url`、sitemap 与 RSS 的绝对地址。`sitemap` 为 `true` 时只收录页面路由（显式排除 `404`、`search-index.json`、`rss.xml`、`robots.txt`）；`feed` 为 `false` 时构建结束会删除 `rss.xml`，`<head>` 也不再输出 `alternate` 订阅链接；`robots.txt` 始终生成，只有 `sitemap: true` 时才带 `Sitemap:` 行。每个页面还有 `WebSite` JSON-LD、Open Graph 与 Twitter 卡片。
+**影响范围**：`site.url` 决定 canonical、`og:url`、sitemap 与 RSS 的绝对地址。`sitemap` 由 `src/pages/sitemap-0.xml.ts` 在构建期枚举全部可索引路由（首页、分页、页面文件夹、文章、分类/标签详情、多语言首页），文章条目输出 `lastmod = updatedDate ?? pubDate`，静态页不输出；`false` 时构建结束删除 `sitemap-index.xml` / `sitemap-0.xml`；`feed` 为 `false` 时构建结束会删除 `rss.xml`，`<head>` 也不再输出 `alternate` 订阅链接；`robots.txt` 始终生成，只有 `sitemap: true` 时才带 `Sitemap:` 行。每个页面还有 `WebSite` JSON-LD、Open Graph 与 Twitter 卡片。
 
 **验证方式**：
 
