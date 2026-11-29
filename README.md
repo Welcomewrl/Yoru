@@ -17,9 +17,9 @@
 
 这是一个简单、易用（目标）的 Astro 主题，旨在给个人博客一个配置集中、拿到手就能改成自己样子的静态站点。目前离“易用”还有距离，先说清楚。
 
-设计语言采用液态玻璃 / 亚克力材质，配一点轻微的磁力跟随，明暗两套主题，排版尽量克制。
+设计语言采用液态玻璃 / 亚克力材质。支持明暗主题。
 
-项目状态：开发中，不可用，BUG 很多。
+项目状态：开发中，暂时没有完成。建议不要投入使用。因为没有开发完成，暂不提供详细的编辑文档。如果想尝试，建议按下面配置。如果发现 BUG，也欢迎提交 issues。
 
 版本：0.0.1。
 
@@ -92,11 +92,9 @@ npm run verify      # 以上检查加构建一次跑完
 
 ## 文档
 
-- `docs/customization.md`：怎么改配置
-- `docs/directory-structure.md`：目录结构
-- `docs/feature-spec.md`：功能规格和验收口径
-- `docs/design-language.md`：设计语言
-- `CODE_STYLE.md`：源码规范
+还没有写完，暂时不提供详细的编辑文档。想改的话，先看 `src/config/site.config.ts` 里的注释，按下面配置试。
+
+发现 BUG 或者有建议，欢迎提 issue：<https://github.com/Welcomewrl/Yoru/issues>
 
 ## 相关链接
 
