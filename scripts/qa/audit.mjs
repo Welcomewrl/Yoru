@@ -458,11 +458,13 @@ function runSwitchChecks(context) {
   const { math, comments, player, seo } = config.value;
 
   if (math.enabled === false) {
-    const mathMarkers = countMarkers(files, 'katex|mathjax|mjx|language-math');
+    // Prose may mention "KaTeX" by name; only rendered math DOM and assets count.
+    const mathMarkers = countMarkers(files, 'class="katex|katex-display|language-math|mjx-container');
     const fonts = files.filter((file) => /katex.*\.(woff2?|ttf)$/i.test(file.rel));
-    const detail = `${mathMarkers.total} marker(s) in ${mathMarkers.files.length} file(s), ${fonts.length} KaTeX font file(s)`;
+    const assets = files.filter((file) => /katex.*\.(css|js)$/i.test(file.rel));
+    const detail = `${mathMarkers.total} marker(s) in ${mathMarkers.files.length} file(s), ${assets.length} asset(s), ${fonts.length} KaTeX font file(s)`;
     checks.push(
-      mathMarkers.total === 0 && fonts.length === 0
+      mathMarkers.total === 0 && assets.length === 0 && fonts.length === 0
         ? pass('switch.math-off', 'math.enabled=false leaves no math artifacts', detail, mathMarkers.files.slice(0, 8))
         : failCheck(
             'switch.math-off',
@@ -470,6 +472,7 @@ function runSwitchChecks(context) {
             detail,
             {
               markers: mathMarkers.files.slice(0, 8),
+              assets: assets.map((file) => file.rel).slice(0, 8),
               fonts: fonts.map((file) => file.rel).slice(0, 8),
             },
           ),

@@ -7,7 +7,6 @@ import react from '@astrojs/react';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 import UnoCSS from '@unocss/astro';
-import type { Plugin } from 'vite';
 
 import siteConfig from './src/config/site.config';
 import {
@@ -16,34 +15,6 @@ import {
   rehypePlugins,
   remarkPlugins,
 } from './src/lib/markdown/pipeline';
-
-/** Virtual module id for the build-time conditional math stylesheet. */
-const MATH_STYLES_ID = 'virtual:yoru-math-styles';
-
-const MATH_STYLES_RESOLVED_ID = `\0${MATH_STYLES_ID}`;
-
-/** Extra KaTeX layout rules that must only ship when KaTeX is active. */
-const KATEX_LAYOUT_STYLESHEET = '/src/components/math/katex-layout.css';
-
-/** Virtual module for KaTeX styles; empty unless math is on with KaTeX. */
-function mathStylesPlugin(): Plugin {
-  return {
-    name: 'yoru-math-styles',
-    resolveId(id: string) {
-      return id === MATH_STYLES_ID ? MATH_STYLES_RESOLVED_ID : undefined;
-    },
-    load(id: string) {
-      if (id !== MATH_STYLES_RESOLVED_ID) {
-        return undefined;
-      }
-      const katexActive = siteConfig.math.enabled && siteConfig.math.engine === 'katex';
-      if (!katexActive) {
-        return 'export {};';
-      }
-      return `import 'katex/dist/katex.min.css';\nimport '${KATEX_LAYOUT_STYLESHEET}';`;
-    },
-  };
-}
 
 /**
  * Static endpoints are always emitted, so a disabled RSS feed still produces
@@ -111,10 +82,13 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [mathStylesPlugin()],
     define: {
       // Lets Rollup drop the player's dynamic imports (and their assets) when off.
       __YORU_PLAYER_ENABLED__: JSON.stringify(siteConfig.player.enabled),
+      // Likewise for the KaTeX stylesheet imported by MathStyles.astro.
+      __YORU_MATH_ENABLED__: JSON.stringify(
+        siteConfig.math.enabled && siteConfig.math.engine === 'katex',
+      ),
     },
     server: {
       watch: {

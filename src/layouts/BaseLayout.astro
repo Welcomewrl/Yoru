@@ -14,6 +14,7 @@ import FooterInjections from '../components/injections/FooterInjections.astro';
 import HeadInjections from '../components/injections/HeadInjections.astro';
 import Navbar from '../components/nav/Navbar.astro';
 import MusicPlayer from '../components/player/MusicPlayer.astro';
+import MathStyles from '../components/math/MathStyles.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import siteConfig from '../config/site.config';
 import { themeColors } from '../config/theme.config';
@@ -29,6 +30,8 @@ interface Props {
   heroOverlay?: boolean;
   lang?: string;
   alternates?: { lang: string; href: string }[];
+  /** Render the KaTeX stylesheet links when the page content contains math. */
+  math?: boolean;
 }
 
 const {
@@ -39,6 +42,7 @@ const {
   heroOverlay = false,
   lang = siteConfig.site.lang,
   alternates,
+  math = false,
 } = Astro.props;
 const { site, theme } = siteConfig;
 const defaultLang = siteConfig.i18n.languages[0]?.code ?? site.lang;
@@ -148,6 +152,8 @@ const mediaLabels = {
     <script is:inline set:html={themeInitScript} />
 
     <style is:inline set:html={`:root { ${themeStyle} } ${customThemeStyle}`} />
+
+    {math && <MathStyles />}
 
     <HeadInjections />
   </head>

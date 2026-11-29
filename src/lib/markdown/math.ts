@@ -45,3 +45,24 @@ function createMathPipeline(): MathPipeline {
 }
 
 export const MATH_PIPELINE: MathPipeline = createMathPipeline();
+
+/** TeX delimiters that render to math; fenced/inline code is stripped first. */
+const MATH_PATTERNS = [
+  /\$\$[\s\S]*?\$\$/,
+  /\\\[[\s\S]*?\\\]/,
+  /\\\([\s\S]*?\\\)/,
+  /\$(?!\s)[^$\n]+?\$/,
+  /\\begin\{(?:equation|align|gather|multline|cases)\*?\}/,
+];
+
+/** Whether Markdown content needs the KaTeX stylesheet. */
+export function hasMathContent(markdown: string): boolean {
+  if (!MATH_PIPELINE.enabled) {
+    return false;
+  }
+  const stripped = markdown
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/~~~[\s\S]*?~~~/g, '')
+    .replace(/`[^`\n]*`/g, '');
+  return MATH_PATTERNS.some((pattern) => pattern.test(stripped));
+}

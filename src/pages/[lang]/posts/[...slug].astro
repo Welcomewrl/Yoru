@@ -2,9 +2,6 @@
 // src/pages/[lang]/posts/[...slug].astro — translated article page.
 import Comments from '../../../components/comments/Comments.astro';
 import '../../../components/post/post.css';
-// KaTeX styles and fonts arrive through a build-time virtual module (empty
-// unless math is enabled with the KaTeX engine).
-import 'virtual:yoru-math-styles';
 import PostBody from '../../../components/post/PostBody.astro';
 import PostHeader from '../../../components/post/PostHeader.astro';
 import PostPrevNext from '../../../components/post/PostPrevNext.astro';
@@ -25,6 +22,7 @@ import {
   type PostEntry,
 } from '../../../lib/blog';
 import { MARKDOWN_PIPELINE, renderPost } from '../../../lib/renderer';
+import { hasMathContent } from '../../../lib/markdown/math';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '../../../lib/seo';
 import { getTocLinks } from '../../../lib/toc';
 
@@ -70,6 +68,7 @@ const jsonLd = [
 ];
 
 const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine : 'none';
+const showMath = hasMathContent(post.body ?? '');
 ---
 
 <BaseLayout
@@ -78,6 +77,7 @@ const mathMode = MARKDOWN_PIPELINE.math.enabled ? MARKDOWN_PIPELINE.math.engine 
   ogType="article"
   lang={language}
   alternates={alternates.length > 1 ? alternates : undefined}
+  math={showMath}
   jsonLd={jsonLd}
 >
   <article

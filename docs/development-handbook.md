@@ -61,7 +61,7 @@ src/content/pages/*/ ────┤
                           ▼
   astro.config.ts: markdown.processor = unified({ remarkPlugins, rehypePlugins })
                    syntaxHighlight: shiki 双主题 + codeMetaTransformer
-                   vite.plugins: UnoCSS、virtual:yoru-math-styles
+                   vite.plugins: UnoCSS；define: __YORU_PLAYER_ENABLED__ / __YORU_MATH_ENABLED__
                           ▼
         Astro 页面（src/pages/**）→ 组件（src/components/**）→ BaseLayout
                           ▼
@@ -221,10 +221,10 @@ posts = defineCollection({
 
 - `remarkPlugins`：`remark-math`（math.enabled）+ 其它（见文件；prose 相关修复 `prose.ts`）。
 - `rehypePlugins`（顺序有意义）：`rehype-katex` / `rehype-mathjax`（按 engine）→ `rehype-raw`（内联 HTML）→ `headings`（锚点）→ `links`（外链 target/rel 判定）→ `images`（lazy/decoding/尺寸/lazy 淡入）→ `footnotes` → `tables`（包滚动容器）→ `task-lists`（checkbox disabled）→ `labels`（语言标签）→ `code-block`（包裹 + 注入样式/脚本，每页一次）。
-- `math.ts`：`siteConfig.math` → 插件数组；**关闭时数组为空**，且 KaTeX CSS 由 `virtual:yoru-math-styles`（astro.config）gate，关闭时产物无 katex CSS/字体/JS。
+- `math.ts`：`siteConfig.math` → 插件数组；**关闭时数组为空**。KaTeX 样式由 `components/math/MathStyles.astro` 用 `?url` 导入，按文章内容（`hasMathContent`）条件输出 `<link>`；`__YORU_MATH_ENABLED__` 让 Rollup 在关闭数学时整段 tree-shake，产物无 katex CSS/字体/JS。
 - `code-block.ts`：`CODE_THEMES`、`codeMetaTransformer()`（Shiki transformer，解析 fence meta）、`rehypeCodeBlocks()`（把 `<pre>` 包成 `figure.code-block`，注入 header、行号/高亮/diff 类、每页一次的 `<style>` + `<script>`）。`code-meta.ts` 解析 `title="..."`、`{1,4-6}`、`diff`、`showLineNumbers/noLineNumbers`。
 - `walk.ts`：hast 遍历/class/文本工具（被多个插件复用）。`images.ts` 还负责 `<img>` 的 `=宽x高` title 约定与 alt 规则。
-- `virtual.d.ts`：`virtual:yoru-math-styles` 类型声明。
+- `MathStyles.astro`：按页条件输出 KaTeX 样式表链接；只有含公式的页面才请求 28KB KaTeX CSS（无公式文章不再加载）。
 
 **代码块复制**：`src/scripts/code-copy.js`（IIFE、无模块语法、`window.__yoruCodeCopy` 幂等、document 事件委托 `[data-code-copy]`）；行号由 CSS 生成、不写入 DOM，因此 `code.textContent` 即纯代码。
 
@@ -463,7 +463,7 @@ html lang、title 模板、canonical/OG/Twitter、favicon、theme-color 双 meta
 ## 17. 已知坑（踩过）
 
 - **LightningCSS** 会把 `backdrop-filter` + `-webkit-backdrop-filter` 成对声明合并成只剩前缀版；只写标准属性（已在 `global.css` 修复）。
-- **Astro CSS 收集**：条件渲染组件/动态 import 也无法移除 KaTeX CSS；必须用 `virtual:yoru-math-styles` 虚拟模块 gate。
+- **Astro CSS 收集**：条件渲染组件仍会收集其静态 import 的 CSS；KaTeX 样式改用「CSS `?url` + `define` 门控 + 条件 `<link>`」才做到按页加载（`MathStyles.astro`）。
 - **hast `raw` 节点**：类型不在 `RootContent` 的常规联合里；`code-block.ts` 用 `rawNode()` + `as unknown as …`，改动时注意保持。
 - **backdrop-filter 嵌套**：transformed 祖先会截断 backdrop 根（下拉面板"实心板"的原因）；容器内层禁用 backdrop。
 - **草稿**：过滤依赖 `import.meta.env.PROD`，dev 可见；分页/列表取数统一走 `getDefaultLangPosts`。

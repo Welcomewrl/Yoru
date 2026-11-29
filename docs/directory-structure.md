@@ -146,8 +146,8 @@ src/
 │   ├── theme-init.ts                # 首屏无闪烁主题脚本与 theme-color 同步
 │   └── markdown/
 │       ├── pipeline.ts              # 渲染器 + 数学插件的单一描述
-│       ├── math.ts                  # math.enabled / engine → remark/rehype 插件
-│       └── virtual.d.ts             # 数学样式虚拟模块的类型声明
+│       ├── math.ts                  # math.enabled / engine → 插件数组 + hasMathContent 检测
+│       └── walk.ts                  # hast 遍历工具
 ├── i18n/                            # 类型化 UI 字典（文案来源）
 │   ├── index.ts                     # Lang、语言解析、t(key, params?) 与字典表
 │   ├── zh-CN.ts                     # 规范形状（as const）→ Dictionary 类型

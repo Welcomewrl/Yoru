@@ -1,0 +1,19 @@
+---
+// src/components/math/MathStyles.astro — KaTeX stylesheet links for pages that render math.
+declare const __YORU_MATH_ENABLED__: boolean;
+
+let katexCssUrl: string | null = null;
+let layoutCssUrl: string | null = null;
+
+if (__YORU_MATH_ENABLED__) {
+  katexCssUrl = (await import('katex/dist/katex.min.css?url')).default;
+  layoutCssUrl = (await import('./katex-layout.css?url')).default;
+}
+---
+
+{katexCssUrl && layoutCssUrl && (
+  <>
+    <link rel="stylesheet" href={katexCssUrl} />
+    <link rel="stylesheet" href={layoutCssUrl} />
+  </>
+)}

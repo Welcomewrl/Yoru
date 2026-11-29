@@ -3,6 +3,7 @@
 import PageTemplate from '../components/page/PageTemplate.astro';
 import siteConfig from '../config/site.config';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasMathContent } from '../lib/markdown/math';
 import { getPageRoutes, renderPageContent, resolvePageConfig } from '../lib/pages';
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from '../lib/seo';
 
@@ -28,12 +29,13 @@ if (!page) {
 }
 
 const intro = await renderPageContent(page.content);
+const showMath = hasMathContent(page.content);
 const jsonLd = [
   buildWebPageJsonLd(page.title, page.description, `/${slug}/`, siteConfig.site.lang),
   buildBreadcrumbJsonLd([{ name: siteConfig.site.title, url: '/' }, { name: page.title }]),
 ];
 ---
 
-<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+<BaseLayout title={page.title} description={page.description} math={showMath} jsonLd={jsonLd}>
   <PageTemplate page={page} intro={intro} />
 </BaseLayout>
