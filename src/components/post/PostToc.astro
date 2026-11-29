@@ -115,7 +115,19 @@ const { links } = Astro.props;
     update();
   }
 
+  /** Collapse the mobile disclosure once a link is chosen. */
+  function initDisclosure(): void {
+    document.querySelectorAll<HTMLDetailsElement>('.post-toc-disclosure').forEach((details) => {
+      details.addEventListener('click', (event) => {
+        if ((event.target as Element).closest('a')) {
+          details.open = false;
+        }
+      });
+    });
+  }
+
   initToc();
+  initDisclosure();
 </script>
 
 <style>
